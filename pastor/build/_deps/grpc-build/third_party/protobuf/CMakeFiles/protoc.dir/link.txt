@@ -1,0 +1,1 @@
+/usr/bin/c++ -pthread -fPIC -Wl,--no-as-needed -ldl -lboost_system -lboost_thread -fpermissive  -rdynamic CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o -o protoc-3.15.2.0  -Wl,-rpath,:::::::::::::: libprotoc.a libprotobuf.a 
