@@ -10,7 +10,6 @@
 #include <grpcpp/grpcpp.h>
 #include <thread>
 
-
 #include "../metadata/metadata_container_service.h"
 
 #ifdef BAZEL_BUILD

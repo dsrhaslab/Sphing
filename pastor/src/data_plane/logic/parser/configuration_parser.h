@@ -11,7 +11,6 @@
 #include <istream>
 #include <string>
 
-
 #ifdef BAZEL_BUILD
 #include <yaml-cpp/yaml.h>
 #else

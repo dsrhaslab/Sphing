@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 #if defined(INCLUDE_REMOTE)
-#include "../../../communication/grpc/data_plane/remote/pytorch_multiprocess/us_server_grpc.h"
+#include "../../../../communication/grpc/data_plane/remote/pytorch_multiprocess/us_server_grpc.h"
 #endif
 
 #include "us_client.h"

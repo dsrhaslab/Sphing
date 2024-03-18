@@ -5,7 +5,7 @@
 #ifndef THESIS_US_CLIENT_GRPC_H
 #define THESIS_US_CLIENT_GRPC_H
 
-#include "../../../../data_plane/logic/remote/pytorch_multiprocess/us_server.h"
+#include "us_server_grpc.h"
 #include <iostream>
 #include <netinet/in.h>
 #include <string>

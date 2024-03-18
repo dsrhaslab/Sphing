@@ -31,9 +31,11 @@ endif (HAVE_CLANG_THREAD_SAFETY)
 option(MONARCH_INSTALL "Install monarch" OFF)
 option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
 option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
-option(BUILD_LOCAL_TEST "Build Monarch test" OFF)
+option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" ON)
 
+find_package(absl REQUIRED
+        PATHS $ENV{INSTALL_DIR})
 find_package(Threads REQUIRED)
 
 # Include third_party hdr files
@@ -41,16 +43,14 @@ include_directories("third_party/utils"
                     "third_party/ctpl"
                     "third_party/tbb/include"
                     "third_party/parallel_hashmap"
-                    "$ENV{INSTALL_DIR}/yaml-cpp/include")
+                    "$ENV{INSTALL_DIR}/yaml-cpp/include"
+                    "$ENV{INSTALL_DIR}/abseil-cpp/build")
 
 set(CMAKE_POSITION_INDEPENDENT_CODE TRUE)
 
 find_library(TBB_LIBRARY
         NAMES libtbb.so
         PATHS third_party/tbb/lib)
-
-find_package(absl REQUIRED
-        PATHS $ENV{INSTALL_DIR})
 
 find_library(YAML_LIBRARY
         NAMES libyaml-cpp.a
@@ -100,15 +100,8 @@ target_link_libraries(monarch
         )
 
 
-
-
-
-
-
-
-
 if(USE_GRPC_SERVER)
-    add_compile_definitions(INCLUDE_GRPC_DHT) # shouldn't this be "INCLUDE_GRPC"? (now INCLUDE_REMOTE)
+    add_compile_definitions(INCLUDE_REMOTE)
     message(STATUS "Using gRPC via add_subdirectory (FetchContent).")
     include(FetchContent)
     FetchContent_Declare(
@@ -118,9 +111,11 @@ if(USE_GRPC_SERVER)
         # v1.25.0, v1.26.0 etc..
         # For the purpose of testing, we override the tag used to the commit
         # that's currently under test.
-        #GIT_TAG        v1.26.0)
-        GIT_TAG        v1.37.0)
-        #GIT_TAG        v1.54.0)
+        GIT_TAG        v1.37.0
+        #GIT_TAG        v1.37.0)
+        #GIT_TAG         v1.54.0
+        CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies # TODO: check this to have a general value instead of a specific one for my machine
+        )
     FetchContent_MakeAvailable(grpc)
 
     # Since FetchContent uses add_subdirectory under the hood, we can use
@@ -140,6 +135,7 @@ if(USE_GRPC_SERVER)
 
     # Proto file
     get_filename_component(hw_proto "protos/info_exchange_service.proto" ABSOLUTE)
+    get_filename_component(hw_proto "protos/controller_service.proto" ABSOLUTE)
     get_filename_component(hw_proto_path "${hw_proto}" PATH)
     #message(STATUS "hw_proto ${hw_proto}")
     #message(STATUS "hw_proto_path ${hw_proto_path}")
@@ -150,6 +146,22 @@ if(USE_GRPC_SERVER)
     set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.pb.h")
     set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.cc")
     set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.h")
+   
+    add_custom_command(
+        OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
+        COMMAND ${_PROTOBUF_PROTOC}
+        ARGS --grpc_out "${CMAKE_CURRENT_BINARY_DIR}"
+        --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
+        -I "${hw_proto_path}"
+        --plugin=protoc-gen-grpc="${_GRPC_CPP_PLUGIN_EXECUTABLE}"
+        "${hw_proto}"
+        DEPENDS "${hw_proto}")
+
+    set(hw_proto_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.cc")
+    set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.h")
+    set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.cc")
+    set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.h")
+
     add_custom_command(
         OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
         COMMAND ${_PROTOBUF_PROTOC}
@@ -181,15 +193,6 @@ if(USE_GRPC_SERVER)
         ${_GRPC_GRPCPP}
         ${_PROTOBUF_LIBPROTOBUF})
 endif(USE_GRPC_SERVER)
-
-
-
-
-
-
-
-
-
 
 
 if (BUILD_CONTROLLER_EXECUTABLE)

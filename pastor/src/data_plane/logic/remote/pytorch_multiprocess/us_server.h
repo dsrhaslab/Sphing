@@ -9,29 +9,28 @@
 
 class USServer {
 private:
-    struct sockaddr_un unix_socket;
-    int server_fd;
-    int addr_len;
+  struct sockaddr_un unix_socket;
+  int server_fd;
+  int addr_len;
 
-    void create_connection();
-    int accept();
-    void handle_request(int sock);
+  void create_connection();
+  int accept();
+  void handle_request(int sock);
 
-    [[noreturn]] void start_loop();
+  [[noreturn]] void start_loop();
 
-    void serialize_int(unsigned char *buffer, int value);
-    void serialize_size_t(unsigned char *buffer, size_t value);
+  void serialize_int(unsigned char *buffer, int value);
+  void serialize_size_t(unsigned char *buffer, size_t value);
 
 public:
-    USServer(){};
-    ~USServer(){}
+  USServer(){};
+  ~USServer() {}
 
+  struct bind_reply {
+    int ok;
+  };
 
-    struct bind_reply {
-        int ok;
-    };
-
-    void start();
+  void start();
 };
 
-#endif //THESIS_US_SERVER_H
+#endif // THESIS_US_SERVER_H

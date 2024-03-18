@@ -12,7 +12,7 @@
 #include "us_client.h"
 #include "us_server.h"
 
-#include "../../../communication/grpc/data_plane/remote/pytorch_multiprocess/us_client_grpc.h"
+#include "../../../../communication/grpc/data_plane/remote/pytorch_multiprocess/us_client_grpc.h"
 
 USClient::USClient() {
   // Create UNIX connection with the Pastor server

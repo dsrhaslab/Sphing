@@ -24,7 +24,6 @@
 #include "hierarchical_data_plane.h"
 #include "hierarchical_data_plane_builder.h"
 
-
 /*#if defined(INCLUDE_GRPC_DHT)
 #include "client.cpp"
 #include "server.hpp"
@@ -79,7 +78,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   char *val_temp = std::getenv("WRKS_ADDRS");
   std::cout << "WRKS_ADDRS: " << val_temp << std::endl;
   std::string s = std::string(val_temp);
-  const char *val = s.c_str();
+  char *val = (char *)s.c_str();
   std::cout << "WRKS_ADDRS: " << val << std::endl;
 
   char *p = strtok(val, ",");
