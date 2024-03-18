@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -44,23 +44,23 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/base/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/algorithm/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/container/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/debugging/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/flags/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/functional/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/hash/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/memory/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/meta/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/numeric/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/random/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/status/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/strings/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/synchronization/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/time/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/types/cmake_install.cmake")
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/utility/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/base/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/algorithm/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/container/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/debugging/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/flags/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/functional/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/hash/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/memory/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/meta/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/numeric/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/random/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/status/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/strings/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/synchronization/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/time/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/types/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/utility/cmake_install.cmake")
 
 endif()
 

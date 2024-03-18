@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 # Include any dependencies generated for this target.
 include _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/depend.make
@@ -72,58 +72,58 @@ include _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/flags.m
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/flags.make
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o: _deps/grpc-src/third_party/cares/cares/acountry.c
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o -MF CMakeFiles/acountry.dir/acountry.c.o.d -o CMakeFiles/acountry.dir/acountry.c.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.o -MF CMakeFiles/acountry.dir/acountry.c.o.d -o CMakeFiles/acountry.dir/acountry.c.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/acountry.dir/acountry.c.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c > CMakeFiles/acountry.dir/acountry.c.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c > CMakeFiles/acountry.dir/acountry.c.i
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/acountry.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/acountry.dir/acountry.c.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c -o CMakeFiles/acountry.dir/acountry.c.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/acountry.c -o CMakeFiles/acountry.dir/acountry.c.s
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/flags.make
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o: _deps/grpc-src/third_party/cares/cares/ares_getopt.c
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o -MF CMakeFiles/acountry.dir/ares_getopt.c.o.d -o CMakeFiles/acountry.dir/ares_getopt.c.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.o -MF CMakeFiles/acountry.dir/ares_getopt.c.o.d -o CMakeFiles/acountry.dir/ares_getopt.c.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/acountry.dir/ares_getopt.c.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c > CMakeFiles/acountry.dir/ares_getopt.c.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c > CMakeFiles/acountry.dir/ares_getopt.c.i
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_getopt.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/acountry.dir/ares_getopt.c.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c -o CMakeFiles/acountry.dir/ares_getopt.c.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_getopt.c -o CMakeFiles/acountry.dir/ares_getopt.c.s
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/flags.make
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o: _deps/grpc-src/third_party/cares/cares/ares_nowarn.c
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o -MF CMakeFiles/acountry.dir/ares_nowarn.c.o.d -o CMakeFiles/acountry.dir/ares_nowarn.c.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.o -MF CMakeFiles/acountry.dir/ares_nowarn.c.o.d -o CMakeFiles/acountry.dir/ares_nowarn.c.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/acountry.dir/ares_nowarn.c.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c > CMakeFiles/acountry.dir/ares_nowarn.c.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c > CMakeFiles/acountry.dir/ares_nowarn.c.i
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_nowarn.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/acountry.dir/ares_nowarn.c.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c -o CMakeFiles/acountry.dir/ares_nowarn.c.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_nowarn.c -o CMakeFiles/acountry.dir/ares_nowarn.c.s
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/flags.make
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o: _deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o -MF CMakeFiles/acountry.dir/ares_strcasecmp.c.o.d -o CMakeFiles/acountry.dir/ares_strcasecmp.c.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.o -MF CMakeFiles/acountry.dir/ares_strcasecmp.c.o.d -o CMakeFiles/acountry.dir/ares_strcasecmp.c.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/acountry.dir/ares_strcasecmp.c.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c > CMakeFiles/acountry.dir/ares_strcasecmp.c.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c > CMakeFiles/acountry.dir/ares_strcasecmp.c.i
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/ares_strcasecmp.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/acountry.dir/ares_strcasecmp.c.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c -o CMakeFiles/acountry.dir/ares_strcasecmp.c.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_strcasecmp.c -o CMakeFiles/acountry.dir/ares_strcasecmp.c.s
 
 # Object files for target acountry
 acountry_OBJECTS = \
@@ -142,18 +142,18 @@ _deps/grpc-build/third_party/cares/cares/bin/acountry: _deps/grpc-build/third_pa
 _deps/grpc-build/third_party/cares/cares/bin/acountry: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/build.make
 _deps/grpc-build/third_party/cares/cares/bin/acountry: _deps/grpc-build/third_party/cares/cares/lib/libcares.a
 _deps/grpc-build/third_party/cares/cares/bin/acountry: _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking C executable bin/acountry"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/acountry.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking C executable bin/acountry"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/acountry.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/build: _deps/grpc-build/third_party/cares/cares/bin/acountry
 .PHONY : _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/build
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/clean:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && $(CMAKE_COMMAND) -P CMakeFiles/acountry.dir/cmake_clean.cmake
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares && $(CMAKE_COMMAND) -P CMakeFiles/acountry.dir/cmake_clean.cmake
 .PHONY : _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/clean
 
 _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/depend:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : _deps/grpc-build/third_party/cares/cares/CMakeFiles/acountry.dir/depend
 

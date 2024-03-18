@@ -45,21 +45,21 @@ unset(_expectedTargets)
 add_library(protobuf::libprotobuf-lite STATIC IMPORTED)
 
 set_target_properties(protobuf::libprotobuf-lite PROPERTIES
-  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
 )
 
 # Create imported target protobuf::libprotobuf
 add_library(protobuf::libprotobuf STATIC IMPORTED)
 
 set_target_properties(protobuf::libprotobuf PROPERTIES
-  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
 )
 
 # Create imported target protobuf::libprotoc
 add_library(protobuf::libprotoc STATIC IMPORTED)
 
 set_target_properties(protobuf::libprotoc PROPERTIES
-  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src"
   INTERFACE_LINK_LIBRARIES "protobuf::libprotobuf"
 )
 
@@ -70,27 +70,27 @@ add_executable(protobuf::protoc IMPORTED)
 set_property(TARGET protobuf::libprotobuf-lite APPEND PROPERTY IMPORTED_CONFIGURATIONS NOCONFIG)
 set_target_properties(protobuf::libprotobuf-lite PROPERTIES
   IMPORTED_LINK_INTERFACE_LANGUAGES_NOCONFIG "CXX"
-  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotobuf-lite.a"
+  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotobuf-lite.a"
   )
 
 # Import target "protobuf::libprotobuf" for configuration ""
 set_property(TARGET protobuf::libprotobuf APPEND PROPERTY IMPORTED_CONFIGURATIONS NOCONFIG)
 set_target_properties(protobuf::libprotobuf PROPERTIES
   IMPORTED_LINK_INTERFACE_LANGUAGES_NOCONFIG "CXX"
-  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotobuf.a"
+  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotobuf.a"
   )
 
 # Import target "protobuf::libprotoc" for configuration ""
 set_property(TARGET protobuf::libprotoc APPEND PROPERTY IMPORTED_CONFIGURATIONS NOCONFIG)
 set_target_properties(protobuf::libprotoc PROPERTIES
   IMPORTED_LINK_INTERFACE_LANGUAGES_NOCONFIG "CXX"
-  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotoc.a"
+  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/libprotoc.a"
   )
 
 # Import target "protobuf::protoc" for configuration ""
 set_property(TARGET protobuf::protoc APPEND PROPERTY IMPORTED_CONFIGURATIONS NOCONFIG)
 set_target_properties(protobuf::protoc PROPERTIES
-  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/protoc-3.15.2.0"
+  IMPORTED_LOCATION_NOCONFIG "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/protoc-3.15.2.0"
   )
 
 # This file does not depend on other imported targets which have

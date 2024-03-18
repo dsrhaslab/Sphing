@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -44,7 +44,7 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/cmake_install.cmake")
+  include("/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/abseil-cpp/absl/cmake_install.cmake")
 
 endif()
 

@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl/functional
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl/functional
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

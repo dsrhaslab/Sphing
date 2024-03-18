@@ -21,9 +21,9 @@ set_property(GLOBAL PROPERTY _CMAKE_FindGit_GIT_EXECUTABLE_VERSION
 
 include(ExternalProject)
 ExternalProject_Add(grpc-populate
-                     "UPDATE_DISCONNECTED" "False" "GIT_REPOSITORY" "https://github.com/grpc/grpc.git" "GIT_TAG" "v1.37.0"
-                    SOURCE_DIR          "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src"
-                    BINARY_DIR          "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build"
+                     "UPDATE_DISCONNECTED" "False" "GIT_REPOSITORY" "https://github.com/grpc/grpc.git" "GIT_TAG" "v1.37.0" "CMAKE_ARGS" "-DgRPC_ABSL_PROVIDER=package" "-DABSL_DIR=/home/tgvp/HASLab/dependencies"
+                    SOURCE_DIR          "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src"
+                    BINARY_DIR          "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build"
                     CONFIGURE_COMMAND   ""
                     BUILD_COMMAND       ""
                     INSTALL_COMMAND     ""

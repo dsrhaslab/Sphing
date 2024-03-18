@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 # Utility rule file for tools.
 
@@ -77,10 +77,10 @@ _deps/grpc-build/CMakeFiles/tools.dir/build: tools
 .PHONY : _deps/grpc-build/CMakeFiles/tools.dir/build
 
 _deps/grpc-build/CMakeFiles/tools.dir/clean:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build && $(CMAKE_COMMAND) -P CMakeFiles/tools.dir/cmake_clean.cmake
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build && $(CMAKE_COMMAND) -P CMakeFiles/tools.dir/cmake_clean.cmake
 .PHONY : _deps/grpc-build/CMakeFiles/tools.dir/clean
 
 _deps/grpc-build/CMakeFiles/tools.dir/depend:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/CMakeFiles/tools.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/CMakeFiles/tools.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : _deps/grpc-build/CMakeFiles/tools.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 # Include any dependencies generated for this target.
 include _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/depend.make
@@ -72,16 +72,16 @@ include _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/flags.make
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o: _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/flags.make
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o: _deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o: _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o -MF CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o.d -o CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o -MF CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o.d -o CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc
 
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc > CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc > CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.i
 
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc -o CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/src/google/protobuf/compiler/main.cc -o CMakeFiles/protoc.dir/__/src/google/protobuf/compiler/main.cc.s
 
 # Object files for target protoc
 protoc_OBJECTS = \
@@ -95,9 +95,9 @@ _deps/grpc-build/third_party/protobuf/protoc-3.15.2.0: _deps/grpc-build/third_pa
 _deps/grpc-build/third_party/protobuf/protoc-3.15.2.0: _deps/grpc-build/third_party/protobuf/libprotoc.a
 _deps/grpc-build/third_party/protobuf/protoc-3.15.2.0: _deps/grpc-build/third_party/protobuf/libprotobuf.a
 _deps/grpc-build/third_party/protobuf/protoc-3.15.2.0: _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable protoc"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/protoc.dir/link.txt --verbose=$(VERBOSE)
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -E cmake_symlink_executable protoc-3.15.2.0 protoc
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable protoc"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/protoc.dir/link.txt --verbose=$(VERBOSE)
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -E cmake_symlink_executable protoc-3.15.2.0 protoc
 
 _deps/grpc-build/third_party/protobuf/protoc: _deps/grpc-build/third_party/protobuf/protoc-3.15.2.0
 
@@ -106,10 +106,10 @@ _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/build: _deps/grpc-bu
 .PHONY : _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/build
 
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/clean:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -P CMakeFiles/protoc.dir/cmake_clean.cmake
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf && $(CMAKE_COMMAND) -P CMakeFiles/protoc.dir/cmake_clean.cmake
 .PHONY : _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/clean
 
 _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/depend:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/cmake /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/protobuf/cmake /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : _deps/grpc-build/third_party/protobuf/CMakeFiles/protoc.dir/depend
 

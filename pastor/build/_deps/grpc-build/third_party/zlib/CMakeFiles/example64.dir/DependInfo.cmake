@@ -8,12 +8,12 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c" "_deps/grpc-build/third_party/zlib/CMakeFiles/example64.dir/test/example.o" "gcc" "_deps/grpc-build/third_party/zlib/CMakeFiles/example64.dir/test/example.o.d"
+  "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c" "_deps/grpc-build/third_party/zlib/CMakeFiles/example64.dir/test/example.o" "gcc" "_deps/grpc-build/third_party/zlib/CMakeFiles/example64.dir/test/example.o.d"
   )
 
 # Targets to which this target links.
 set(CMAKE_TARGET_LINKED_INFO_FILES
-  "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib/CMakeFiles/zlib.dir/DependInfo.cmake"
+  "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib/CMakeFiles/zlib.dir/DependInfo.cmake"
   )
 
 # Fortran module output directory.

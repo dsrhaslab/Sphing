@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl/time
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/abseil-cpp/absl/time
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

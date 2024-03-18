@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -132,9 +132,9 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles /home/tgvp/HASLab/DistributedMonarch/pastor/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles /home/tgvp/HASLab/DistMonarch/pastor/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -1851,53 +1851,53 @@ minigzip64/fast:
 	$(MAKE) $(MAKESILENT) -f _deps/grpc-build/third_party/zlib/CMakeFiles/minigzip64.dir/build.make _deps/grpc-build/third_party/zlib/CMakeFiles/minigzip64.dir/build
 .PHONY : minigzip64/fast
 
-info_exchange_service.grpc.pb.o: info_exchange_service.grpc.pb.cc.o
-.PHONY : info_exchange_service.grpc.pb.o
+controller_service.grpc.pb.o: controller_service.grpc.pb.cc.o
+.PHONY : controller_service.grpc.pb.o
 
 # target to build an object file
-info_exchange_service.grpc.pb.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o
-.PHONY : info_exchange_service.grpc.pb.cc.o
+controller_service.grpc.pb.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o
+.PHONY : controller_service.grpc.pb.cc.o
 
-info_exchange_service.grpc.pb.i: info_exchange_service.grpc.pb.cc.i
-.PHONY : info_exchange_service.grpc.pb.i
+controller_service.grpc.pb.i: controller_service.grpc.pb.cc.i
+.PHONY : controller_service.grpc.pb.i
 
 # target to preprocess a source file
-info_exchange_service.grpc.pb.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.i
-.PHONY : info_exchange_service.grpc.pb.cc.i
+controller_service.grpc.pb.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.i
+.PHONY : controller_service.grpc.pb.cc.i
 
-info_exchange_service.grpc.pb.s: info_exchange_service.grpc.pb.cc.s
-.PHONY : info_exchange_service.grpc.pb.s
+controller_service.grpc.pb.s: controller_service.grpc.pb.cc.s
+.PHONY : controller_service.grpc.pb.s
 
 # target to generate assembly for a file
-info_exchange_service.grpc.pb.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.s
-.PHONY : info_exchange_service.grpc.pb.cc.s
+controller_service.grpc.pb.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.s
+.PHONY : controller_service.grpc.pb.cc.s
 
-info_exchange_service.pb.o: info_exchange_service.pb.cc.o
-.PHONY : info_exchange_service.pb.o
+controller_service.pb.o: controller_service.pb.cc.o
+.PHONY : controller_service.pb.o
 
 # target to build an object file
-info_exchange_service.pb.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o
-.PHONY : info_exchange_service.pb.cc.o
+controller_service.pb.cc.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o
+.PHONY : controller_service.pb.cc.o
 
-info_exchange_service.pb.i: info_exchange_service.pb.cc.i
-.PHONY : info_exchange_service.pb.i
+controller_service.pb.i: controller_service.pb.cc.i
+.PHONY : controller_service.pb.i
 
 # target to preprocess a source file
-info_exchange_service.pb.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.i
-.PHONY : info_exchange_service.pb.cc.i
+controller_service.pb.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.i
+.PHONY : controller_service.pb.cc.i
 
-info_exchange_service.pb.s: info_exchange_service.pb.cc.s
-.PHONY : info_exchange_service.pb.s
+controller_service.pb.s: controller_service.pb.cc.s
+.PHONY : controller_service.pb.s
 
 # target to generate assembly for a file
-info_exchange_service.pb.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.s
-.PHONY : info_exchange_service.pb.cc.s
+controller_service.pb.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/hw_grpc_proto.dir/build.make CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.s
+.PHONY : controller_service.pb.cc.s
 
 src/data_plane/interfaces/transparent/posix_file_system.o: src/data_plane/interfaces/transparent/posix_file_system.cpp.o
 .PHONY : src/data_plane/interfaces/transparent/posix_file_system.o
@@ -2737,12 +2737,12 @@ help:
 	@echo "... upb"
 	@echo "... zlib"
 	@echo "... zlibstatic"
-	@echo "... info_exchange_service.grpc.pb.o"
-	@echo "... info_exchange_service.grpc.pb.i"
-	@echo "... info_exchange_service.grpc.pb.s"
-	@echo "... info_exchange_service.pb.o"
-	@echo "... info_exchange_service.pb.i"
-	@echo "... info_exchange_service.pb.s"
+	@echo "... controller_service.grpc.pb.o"
+	@echo "... controller_service.grpc.pb.i"
+	@echo "... controller_service.grpc.pb.s"
+	@echo "... controller_service.pb.o"
+	@echo "... controller_service.pb.i"
+	@echo "... controller_service.pb.s"
 	@echo "... src/data_plane/interfaces/transparent/posix_file_system.o"
 	@echo "... src/data_plane/interfaces/transparent/posix_file_system.i"
 	@echo "... src/data_plane/interfaces/transparent/posix_file_system.s"

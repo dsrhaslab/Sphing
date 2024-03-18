@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-subbuild
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-subbuild
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -45,5 +45,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-subbuild/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-subbuild/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

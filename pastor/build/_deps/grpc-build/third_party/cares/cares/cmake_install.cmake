@@ -1,4 +1,4 @@
-# Install script for directory: /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares
+# Install script for directory: /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -43,16 +43,16 @@ if(NOT DEFINED CMAKE_OBJDUMP)
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/lib/libcares.a")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/lib/libcares.a")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include" TYPE FILE FILES
-    "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares.h"
-    "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_version.h"
-    "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_dns.h"
-    "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/ares_build.h"
-    "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_rules.h"
+    "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares.h"
+    "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_version.h"
+    "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_dns.h"
+    "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/ares_build.h"
+    "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/cares/cares/ares_rules.h"
     )
 endif()
 
@@ -60,7 +60,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares/c-ares-targets.cmake")
     file(DIFFERENT EXPORT_FILE_CHANGED FILES
          "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares/c-ares-targets.cmake"
-         "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets.cmake")
+         "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets.cmake")
     if(EXPORT_FILE_CHANGED)
       file(GLOB OLD_CONFIG_FILES "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares/c-ares-targets-*.cmake")
       if(OLD_CONFIG_FILES)
@@ -69,18 +69,18 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
       endif()
     endif()
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets.cmake")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets.cmake")
   if("${CMAKE_INSTALL_CONFIG_NAME}" MATCHES "^()$")
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets-noconfig.cmake")
+    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/CMakeFiles/Export/lib/cmake/c-ares/c-ares-targets-noconfig.cmake")
   endif()
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/c-ares-config.cmake")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/c-ares" TYPE FILE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/c-ares-config.cmake")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/libcares.pc")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/libcares.pc")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
@@ -90,7 +90,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
          FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/ahost"
          RPATH "")
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/ahost")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/ahost")
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/ahost" AND
      NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/ahost")
     if(CMAKE_INSTALL_DO_STRIP)
@@ -106,7 +106,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
          FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/adig"
          RPATH "")
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/adig")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/adig")
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/adig" AND
      NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/adig")
     if(CMAKE_INSTALL_DO_STRIP)
@@ -122,7 +122,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
          FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/acountry"
          RPATH "")
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/acountry")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin" TYPE EXECUTABLE FILES "/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/cares/cares/bin/acountry")
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/acountry" AND
      NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/bin/acountry")
     if(CMAKE_INSTALL_DO_STRIP)

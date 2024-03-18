@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 # Include any dependencies generated for this target.
 include _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/depend.make
@@ -72,16 +72,16 @@ include _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/flags.make
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o: _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/flags.make
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o: _deps/grpc-src/third_party/zlib/test/example.c
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o: _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o -MF CMakeFiles/example.dir/test/example.o.d -o CMakeFiles/example.dir/test/example.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.o -MF CMakeFiles/example.dir/test/example.o.d -o CMakeFiles/example.dir/test/example.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c
 
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/example.dir/test/example.i"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c > CMakeFiles/example.dir/test/example.i
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c > CMakeFiles/example.dir/test/example.i
 
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/test/example.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/example.dir/test/example.s"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c -o CMakeFiles/example.dir/test/example.s
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/zlib/test/example.c -o CMakeFiles/example.dir/test/example.s
 
 # Object files for target example
 example_OBJECTS = \
@@ -94,18 +94,18 @@ _deps/grpc-build/third_party/zlib/example: _deps/grpc-build/third_party/zlib/CMa
 _deps/grpc-build/third_party/zlib/example: _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/build.make
 _deps/grpc-build/third_party/zlib/example: _deps/grpc-build/third_party/zlib/libz.so.1.2.11
 _deps/grpc-build/third_party/zlib/example: _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C executable example"
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/example.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C executable example"
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/example.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/build: _deps/grpc-build/third_party/zlib/example
 .PHONY : _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/build
 
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/clean:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib && $(CMAKE_COMMAND) -P CMakeFiles/example.dir/cmake_clean.cmake
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib && $(CMAKE_COMMAND) -P CMakeFiles/example.dir/cmake_clean.cmake
 .PHONY : _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/clean
 
 _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/depend:
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-src/third_party/zlib /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib /home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-src/third_party/zlib /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib /home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : _deps/grpc-build/third_party/zlib/CMakeFiles/example.dir/depend
 

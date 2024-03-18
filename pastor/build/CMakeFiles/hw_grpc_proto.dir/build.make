@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor
+CMAKE_SOURCE_DIR = /home/tgvp/HASLab/DistMonarch/pastor
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistributedMonarch/pastor/build
+CMAKE_BINARY_DIR = /home/tgvp/HASLab/DistMonarch/pastor/build
 
 # Include any dependencies generated for this target.
 include CMakeFiles/hw_grpc_proto.dir/depend.make
@@ -69,60 +69,60 @@ include CMakeFiles/hw_grpc_proto.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/hw_grpc_proto.dir/flags.make
 
-info_exchange_service.pb.cc: ../protos/info_exchange_service.proto
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating info_exchange_service.pb.cc, info_exchange_service.pb.h, info_exchange_service.grpc.pb.cc, info_exchange_service.grpc.pb.h"
-	_deps/grpc-build/third_party/protobuf/protoc-3.15.2.0 --grpc_out /home/tgvp/HASLab/DistributedMonarch/pastor/build --cpp_out /home/tgvp/HASLab/DistributedMonarch/pastor/build -I /home/tgvp/HASLab/DistributedMonarch/pastor/protos --plugin=protoc-gen-grpc="/home/tgvp/HASLab/DistributedMonarch/pastor/build/_deps/grpc-build/grpc_cpp_plugin" /home/tgvp/HASLab/DistributedMonarch/pastor/protos/info_exchange_service.proto
+controller_service.pb.cc: ../protos/controller_service.proto
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating controller_service.pb.cc, controller_service.pb.h, controller_service.grpc.pb.cc, controller_service.grpc.pb.h"
+	_deps/grpc-build/third_party/protobuf/protoc-3.15.2.0 --grpc_out /home/tgvp/HASLab/DistMonarch/pastor/build --cpp_out /home/tgvp/HASLab/DistMonarch/pastor/build -I /home/tgvp/HASLab/DistMonarch/pastor/protos --plugin=protoc-gen-grpc="/home/tgvp/HASLab/DistMonarch/pastor/build/_deps/grpc-build/grpc_cpp_plugin" /home/tgvp/HASLab/DistMonarch/pastor/protos/controller_service.proto
 
-info_exchange_service.pb.h: info_exchange_service.pb.cc
-	@$(CMAKE_COMMAND) -E touch_nocreate info_exchange_service.pb.h
+controller_service.pb.h: controller_service.pb.cc
+	@$(CMAKE_COMMAND) -E touch_nocreate controller_service.pb.h
 
-info_exchange_service.grpc.pb.cc: info_exchange_service.pb.cc
-	@$(CMAKE_COMMAND) -E touch_nocreate info_exchange_service.grpc.pb.cc
+controller_service.grpc.pb.cc: controller_service.pb.cc
+	@$(CMAKE_COMMAND) -E touch_nocreate controller_service.grpc.pb.cc
 
-info_exchange_service.grpc.pb.h: info_exchange_service.pb.cc
-	@$(CMAKE_COMMAND) -E touch_nocreate info_exchange_service.grpc.pb.h
+controller_service.grpc.pb.h: controller_service.pb.cc
+	@$(CMAKE_COMMAND) -E touch_nocreate controller_service.grpc.pb.h
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/flags.make
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o: info_exchange_service.grpc.pb.cc
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o -MF CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o.d -o CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.grpc.pb.cc
+CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/flags.make
+CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o: controller_service.grpc.pb.cc
+CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o -MF CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o.d -o CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.grpc.pb.cc
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.grpc.pb.cc > CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.i
+CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.grpc.pb.cc > CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.i
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.grpc.pb.cc -o CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.s
+CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.grpc.pb.cc -o CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.s
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/flags.make
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o: info_exchange_service.pb.cc
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o -MF CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o.d -o CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o -c /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.pb.cc
+CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/flags.make
+CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o: controller_service.pb.cc
+CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o: CMakeFiles/hw_grpc_proto.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o -MF CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o.d -o CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o -c /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.pb.cc
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.pb.cc > CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.i
+CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.pb.cc > CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.i
 
-CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistributedMonarch/pastor/build/info_exchange_service.pb.cc -o CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.s
+CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/tgvp/HASLab/DistMonarch/pastor/build/controller_service.pb.cc -o CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.s
 
 # Object files for target hw_grpc_proto
 hw_grpc_proto_OBJECTS = \
-"CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o" \
-"CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o"
+"CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o" \
+"CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o"
 
 # External object files for target hw_grpc_proto
 hw_grpc_proto_EXTERNAL_OBJECTS =
 
-libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/info_exchange_service.grpc.pb.cc.o
-libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/info_exchange_service.pb.cc.o
+libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/controller_service.grpc.pb.cc.o
+libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/controller_service.pb.cc.o
 libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/build.make
 libhw_grpc_proto.a: CMakeFiles/hw_grpc_proto.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX static library libhw_grpc_proto.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX static library libhw_grpc_proto.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/hw_grpc_proto.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/hw_grpc_proto.dir/link.txt --verbose=$(VERBOSE)
 
@@ -134,10 +134,10 @@ CMakeFiles/hw_grpc_proto.dir/clean:
 	$(CMAKE_COMMAND) -P CMakeFiles/hw_grpc_proto.dir/cmake_clean.cmake
 .PHONY : CMakeFiles/hw_grpc_proto.dir/clean
 
-CMakeFiles/hw_grpc_proto.dir/depend: info_exchange_service.grpc.pb.cc
-CMakeFiles/hw_grpc_proto.dir/depend: info_exchange_service.grpc.pb.h
-CMakeFiles/hw_grpc_proto.dir/depend: info_exchange_service.pb.cc
-CMakeFiles/hw_grpc_proto.dir/depend: info_exchange_service.pb.h
-	cd /home/tgvp/HASLab/DistributedMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build /home/tgvp/HASLab/DistributedMonarch/pastor/build/CMakeFiles/hw_grpc_proto.dir/DependInfo.cmake --color=$(COLOR)
+CMakeFiles/hw_grpc_proto.dir/depend: controller_service.grpc.pb.cc
+CMakeFiles/hw_grpc_proto.dir/depend: controller_service.grpc.pb.h
+CMakeFiles/hw_grpc_proto.dir/depend: controller_service.pb.cc
+CMakeFiles/hw_grpc_proto.dir/depend: controller_service.pb.h
+	cd /home/tgvp/HASLab/DistMonarch/pastor/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build /home/tgvp/HASLab/DistMonarch/pastor/build/CMakeFiles/hw_grpc_proto.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/hw_grpc_proto.dir/depend
 
