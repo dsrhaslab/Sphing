@@ -5,8 +5,8 @@
 #ifndef THESIS_CONTROLLER_SERVICE_IMPL_H
 #define THESIS_CONTROLLER_SERVICE_IMPL_H
 
+#include "../../../control_plane/metadata/metadata_container.h"
 #include "instance_control/group_session.h"
-#include "metadata/metadata_container.h"
 
 class ControllerServiceImpl {
   int periodicity;

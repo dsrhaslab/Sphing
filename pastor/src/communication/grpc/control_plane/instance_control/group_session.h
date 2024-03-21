@@ -5,32 +5,31 @@
 #ifndef THESIS_GROUP_SESSION_H
 #define THESIS_GROUP_SESSION_H
 
-#include <vector>
-#include <tuple>
 #include <grpcpp/grpcpp.h>
+#include <tuple>
+#include <vector>
 
-#include "dp_instance_session.h"
+#include "../../../../control_plane/instance_control/dp_instance_session.h"
 class SynchronizeCall;
 
-//NOT thread safe. It's expected to be used by a single thread.
+// NOT thread safe. It's expected to be used by a single thread.
 class GroupSession {
-    int world_size;
-    int number_of_workers;
-    int expected_instances;
-    int started_instances_count;
-    int instances_in_sync;
-    std::string name;
-    std::vector<DPInstanceSession*> instances;
+  int world_size;
+  int number_of_workers;
+  int expected_instances;
+  int started_instances_count;
+  int instances_in_sync;
+  std::string name;
+  std::vector<DPInstanceSession *> instances;
 
 public:
-    std::vector<SynchronizeCall*> delayed_responses;
+  std::vector<SynchronizeCall *> delayed_responses;
 
-    explicit GroupSession(int world_size, int number_of_workers, const std::string& name);
-    //(instance_id, world_size, number_of_workers)
-    std::tuple<int, int, int> register_instance(const std::string& server_addr);
-    bool sync(SynchronizeCall* callback);
-
+  explicit GroupSession(int world_size, int number_of_workers,
+                        const std::string &name);
+  //(instance_id, world_size, number_of_workers)
+  std::tuple<int, int, int> register_instance(const std::string &server_addr);
+  bool sync(SynchronizeCall *callback);
 };
 
-
-#endif //THESIS_GROUP_SESSION_H
+#endif // THESIS_GROUP_SESSION_H

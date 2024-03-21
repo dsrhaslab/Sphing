@@ -5,21 +5,20 @@
 #ifndef THESIS_CONTROL_APPLICATION_H
 #define THESIS_CONTROL_APPLICATION_H
 
+#include "../communication/grpc/control_plane/controller_service_impl.h"
 #include <unordered_map>
-#include "controller_service_impl.h"
 
 class AsyncServer;
 
 class ControlApplication {
-    AsyncServer* server;
-    ControllerServiceImpl* service;
+  AsyncServer *server;
+  ControllerServiceImpl *service;
 
-    void build_metadata_container();
+  void build_metadata_container();
 
 public:
-    ControlApplication();
-    void run(const std::string& configs_file_path);
+  ControlApplication();
+  void run(const std::string &configs_file_path);
 };
 
-
-#endif //THESIS_CONTROL_APPLICATION_H
+#endif // THESIS_CONTROL_APPLICATION_H
