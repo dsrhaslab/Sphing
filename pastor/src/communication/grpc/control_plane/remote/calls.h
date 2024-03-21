@@ -99,7 +99,7 @@ public:
 
       if (request.return_names()) {
         for (auto &entry : metadata_container->infos) {
-          reply.add_filenames(entry->get_name());
+          reply.add_filenames(entry->name());
         }
         reply.set_data_source_full_path(metadata_container->data_dir);
       }
@@ -157,15 +157,12 @@ public:
       info->set_sample_count(std::get<1>(pair));
     }
 
-    for (int seed : metadata_container->shuffling_seeds)
-      cmc->add_random_seeds(seed);
-
     for (auto *controller_file_info : metadata_container->infos) {
       ControllerFileInfo *cfi = cmc->add_file_infos();
-      cfi->set_id(controller_file_info->get_id());
-      cfi->set_name(controller_file_info->get_name());
-      cfi->set_size(controller_file_info->get_size());
-      cfi->set_target(controller_file_info->get_target());
+      cfi->set_id(controller_file_info->id());
+      cfi->set_name(controller_file_info->name());
+      cfi->set_size(controller_file_info->size());
+      cfi->set_target(controller_file_info->target());
     }
 
     return std::unique_ptr<ControllerMetadataContainer>(cmc);
