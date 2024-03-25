@@ -96,14 +96,14 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 
   // aux::RunServer(this);
 
-  if (!dht && !grpc) { // FAZER: this grpc var does not make any sense
-    std::thread updater(&HierarchicalDataPlane::updater, this);
-    updater.detach();
-    std::thread exchanger(&HierarchicalDataPlane::exchanger, this);
-    exchanger.detach();
-    // std::thread teste(&HierarchicalDataPlane::exchager, this);
-    // teste.detach();
-  }
+  // situação do bool que não percebo para que era...
+  std::thread updater(&HierarchicalDataPlane::updater, this);
+  updater.detach();
+  std::thread exchanger(&HierarchicalDataPlane::exchanger, this);
+  exchanger.detach();
+
+  // std::thread teste(&HierarchicalDataPlane::exchager, this);
+  // teste.detach();
 }
 
 /*void HierarchicalDataPlane::teste(){

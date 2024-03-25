@@ -9,10 +9,9 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+
 #include "us_client.h"
 #include "us_server.h"
-
-#include "../../../../communication/grpc/data_plane/remote/pytorch_multiprocess/us_client_grpc.h"
 
 USClient::USClient() {
   // Create UNIX connection with the Pastor server
@@ -57,10 +56,10 @@ void USClient::create_connection() {
             << std::endl;
 }
 
-#if defined(INCLUDE_REMOTE)
-void USClient_gRPC::bind(int rank, const std::string &group,
-                         const std::string &c_server_addr,
-                         const std::string &dp_server_addr, int sock) {
+#if defined(INCLUDE_GRPC)
+void USClient::bind(int rank, const std::string &group,
+                    const std::string &c_server_addr,
+                    const std::string &dp_server_addr) {
   bind_info bi{};
   bi.rank = rank;
   strcpy(bi.group, group.c_str());

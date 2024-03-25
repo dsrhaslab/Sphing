@@ -4,10 +4,9 @@
 #include <iostream>
 #include <thread>
 
-#include "../communication/grpc/control_plane/remote/async_server.h"
+#include "../communication/communication.h"
 #include "control_application.h"
 #include "parser/control_configuration_parser.h"
-
 
 ControlApplication::ControlApplication() { server = new AsyncServer(); }
 

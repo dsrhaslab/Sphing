@@ -102,6 +102,7 @@ target_link_libraries(monarch
 
 if(USE_GRPC_SERVER)
     add_compile_definitions(INCLUDE_REMOTE)
+    add_compile_definitions(INCLUDE_GRPC)
     message(STATUS "Using gRPC via add_subdirectory (FetchContent).")
     include(FetchContent)
     FetchContent_Declare(
@@ -134,8 +135,8 @@ if(USE_GRPC_SERVER)
 # ---------------------------------------------------------------------------- #
 
     # Proto file
-    get_filename_component(hw_proto "protos/info_exchange_service.proto" ABSOLUTE)
-    get_filename_component(hw_proto "protos/controller_service.proto" ABSOLUTE)
+    get_filename_component(hw_proto "src/communication/grpc/protos/info_exchange_service.proto" ABSOLUTE)
+    get_filename_component(hw_proto "src/communication/grpc/protos/controller_service.proto" ABSOLUTE)
     get_filename_component(hw_proto_path "${hw_proto}" PATH)
     #message(STATUS "hw_proto ${hw_proto}")
     #message(STATUS "hw_proto_path ${hw_proto_path}")

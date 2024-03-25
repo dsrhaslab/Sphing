@@ -3,13 +3,11 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
-
+#include "src/communication/communication.h"
 #include "src/control_plane/control_application.h"
 #include "src/data_plane/interfaces/intrusive/imonarch.h"
-#include "src/data_plane/logic/remote/bootstrap_client.h"
 #include "src/data_plane/logic/remote/pytorch_multiprocess/us_client.h"
 #include "src/data_plane/logic/remote/pytorch_multiprocess/us_server.h"
-
 
 namespace py = pybind11;
 

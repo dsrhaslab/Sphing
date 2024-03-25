@@ -5,7 +5,6 @@
 #ifndef THESIS_METADATA_CONTAINER_H
 #define THESIS_METADATA_CONTAINER_H
 
-#include "file_info.h"
 #include "metadata_file_info.h"
 #include <map>
 #include <memory>

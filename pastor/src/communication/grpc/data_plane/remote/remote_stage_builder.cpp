@@ -1,7 +1,6 @@
 //
 // Created by dantas on 28/02/21.
 //
-#if defined(INCLUDE_REMOTE)
 #include <iostream>
 
 #include "../metadata/placed_file_info.h"
@@ -145,4 +144,3 @@ int RemoteStageBuilder::get_instance_identifier() {
 int RemoteStageBuilder::get_world_size() { return world_size; }
 
 int RemoteStageBuilder::get_number_of_workers() { return number_of_workers; }
-#endif

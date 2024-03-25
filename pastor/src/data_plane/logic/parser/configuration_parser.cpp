@@ -11,7 +11,7 @@
 #include "configuration_parser.h"
 
 #if defined(INCLUDE_REMOTE)
-#include "../remote/remote_stage_builder.h"
+#include "../../communication/communication.h"
 #endif
 #define DEBUG_DIR "/debugger"
 #define PROFILER_DIR "/profiling"
@@ -150,6 +150,7 @@ void ConfigurationParser::parse_storage_matrix(
 }
 
 #if defined(INCLUDE_REMOTE)
+
 HierarchicalDataPlaneBuilder *
 ConfigurationParser::parseHierarchicalDataPlaneBuilder(
     RemoteStageBuilder *rbuilder, YAML::Node root_configs) {
@@ -188,8 +189,7 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
   hbuilder->with_profiling_enabled(profiler, ps);
   return hbuilder;
 }
-#endif
-
+#else
 // TODO Check this. It ignores rank, world_size....etc
 HierarchicalDataPlaneBuilder *
 ConfigurationParser::parseHierarchicalDataPlaneBuilder(
@@ -225,6 +225,7 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
 
   return builder;
 }
+#endif
 
 MetadataContainerService<FileInfo> *
 ConfigurationParser::parseMetadataContainerService(YAML::Node root_configs) {
@@ -413,8 +414,7 @@ DataPlane *ConfigurationParser::parse(RemoteStageBuilder *rbuilder) {
   auto *data_plane = parseDataPlane(hierarchical_data_plane_builder, configs);
   return data_plane;
 }
-#endif
-
+#else
 DataPlane *ConfigurationParser::parse(const std::string &configs_path) {
   YAML::Node configs = YAML::LoadFile(configs_path);
   parse_home_dir(configs);
@@ -425,6 +425,7 @@ DataPlane *ConfigurationParser::parse(const std::string &configs_path) {
   auto *data_plane = parseDataPlane(hierarchical_data_plane_builder, configs);
   return data_plane;
 }
+#endif
 
 void ConfigurationParser::parse_home_dir(YAML::Node configs) {
   if (configs["home_dir"]) {

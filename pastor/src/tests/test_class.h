@@ -5,10 +5,9 @@
 #ifndef THESIS_TEST_CLASS_H
 #define THESIS_TEST_CLASS_H
 
+#include "../communication/communication.h"
 #include "../data_plane/logic/data_plane.h"
-#include "../data_plane/logic/remote/bootstrap_client.h"
 #include <vector>
-
 
 class TestClass {
   DataPlane *data_plane;

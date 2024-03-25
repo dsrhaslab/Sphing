@@ -2,7 +2,6 @@
 // Created by dantas on 28/02/21.
 //
 
-#if !defined(THESIS_REMOTE_STAGE_BUILDER_H) && defined(INCLUDE_REMOTE)
 #define THESIS_REMOTE_STAGE_BUILDER_H
 
 #include <atomic>
@@ -54,5 +53,3 @@ public:
   int get_number_of_workers();
   void synchronize();
 };
-
-#endif // THESIS_REMOTE_STAGE_BUILDER_H

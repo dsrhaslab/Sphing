@@ -9,7 +9,7 @@
 #include <mutex>
 
 #if defined(INCLUDE_REMOTE)
-#include "../../../communication/grpc/data_plane/remote/remote_stage_builder.h"
+#include "../../../communication/communication.h"
 #endif
 #include "absl/base/call_once.h"
 

@@ -7,7 +7,7 @@
 
 #define _GNU_SOURCE 1
 
-#include "../../../communication/grpc/data_plane/remote/remote_stage_builder.h"
+#include "../../../communication/communication.h"
 #include "../../logic/data_plane.h"
 #include "../../logic/parser/configuration_parser.h"
 #include "../../logic/root/storage_drivers/libraries/libc_operation_headers.h"
@@ -15,7 +15,6 @@
 #include <atomic>
 #include <dlfcn.h>
 #include <mutex>
-
 
 #define CONFIGS_PATH "MONARCH_CONFIGS_PATH"
 

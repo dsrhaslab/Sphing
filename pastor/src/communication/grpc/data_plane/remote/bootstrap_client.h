@@ -2,7 +2,6 @@
 // Created by dantas on 26/03/21.
 //
 
-#if !defined(THESIS_BOOTSTRAP_CLIENT_H) && defined(INCLUDE_REMOTE)
 #define THESIS_BOOTSTRAP_CLIENT_H
 
 #include <grpcpp/grpcpp.h>
@@ -180,5 +179,3 @@ public:
     }
   }
 };
-
-#endif // THESIS_BOOTSTRAP_CLIENT_H

@@ -5,7 +5,7 @@
 #ifndef THESIS_CONTROL_APPLICATION_H
 #define THESIS_CONTROL_APPLICATION_H
 
-#include "../communication/grpc/control_plane/controller_service_impl.h"
+#include "../communication/communication.h"
 #include <unordered_map>
 
 class AsyncServer;

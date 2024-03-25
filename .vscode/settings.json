@@ -3,5 +3,6 @@
     "iostream": "cpp",
     "*.tcc": "cpp",
     "vector": "cpp"
-  }
+  },
+  "cmake.configureOnOpen": false
 }

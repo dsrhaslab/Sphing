@@ -8,7 +8,6 @@
 #include <string>
 #include <sys/un.h>
 
-
 #define MAX_FILENAME_SIZE 1000
 #define MAX_GENERAL_STRING_SIZE 100
 #define MAX_BUFFER_SIZE 262144
