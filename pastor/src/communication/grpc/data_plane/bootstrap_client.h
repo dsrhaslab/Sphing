@@ -9,8 +9,8 @@
 #include <tuple>
 #include <vector>
 
-#include "../metadata/list_transforms.h"
-#include "../metadata/metadata_container_service.h"
+#include "../../../data_plane/logic/metadata/list_transforms.h"
+#include "../../../data_plane/logic/metadata/metadata_container_service.h"
 #ifdef BAZEL_BUILD
 #include "protos/controller_service.grpc.pb.h"
 #elif TF_BAZEL_BUILD

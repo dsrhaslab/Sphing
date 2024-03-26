@@ -11,7 +11,7 @@
 #include "configuration_parser.h"
 
 #if defined(INCLUDE_REMOTE)
-#include "../../communication/communication.h"
+#include "../../../communication/communication.h"
 #endif
 #define DEBUG_DIR "/debugger"
 #define PROFILER_DIR "/profiling"

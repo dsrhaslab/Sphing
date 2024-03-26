@@ -3,8 +3,8 @@
 //
 #include <iostream>
 
-#include "../metadata/placed_file_info.h"
-#include "../metadata/strict_file_info.h"
+#include "../../../data_plane/logic/metadata/placed_file_info.h"
+#include "../../../data_plane/logic/metadata/strict_file_info.h"
 #include "remote_stage_builder.h"
 
 using grpc::ChannelArguments;
