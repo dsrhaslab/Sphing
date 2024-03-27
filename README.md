@@ -70,7 +70,7 @@ $ git clone git@github.com:abseil/abseil-cpp.git
 $ cd abseil-cpp
 $ git checkout 20210324.2
 $ mkdir build && cd build
-$ cmake .. -DCMAKE_INSTALL_PREFIX=$INSTALL_DIR -DCMAKE_POSITION_INDEPENDENT_CODE=TRUE
+$ cmake .. -DCMAKE_INSTALL_PREFIX=$INSTALL_DIR -DCMAKE_POSITION_INDEPENDENT_CODE=TRUE -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
 $ cmake --build . --target install
 ```
 

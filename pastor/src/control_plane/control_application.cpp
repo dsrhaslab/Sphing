@@ -2,9 +2,9 @@
 // Created by dantas on 28/02/21.
 //
 #include <iostream>
-#include <thread>
 
 #include "../communication/communication.h"
+#include "../communication/grpc/control_plane/remote/async_server.h"
 #include "control_application.h"
 #include "parser/control_configuration_parser.h"
 

@@ -3,6 +3,7 @@
 //
 #include <iostream>
 
+#include "../../../data_plane/logic/metadata/metadata_container_service.h"
 #include "../../../data_plane/logic/metadata/placed_file_info.h"
 #include "../../../data_plane/logic/metadata/strict_file_info.h"
 #include "remote_stage_builder.h"

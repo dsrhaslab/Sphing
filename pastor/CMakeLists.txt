@@ -4,7 +4,7 @@ project(thesis VERSION 1.0.0 DESCRIPTION "monarch: ...")
 #https://stackoverflow.com/questions/17511496/how-to-create-a-shared-library-with-cmake/45843676#45843676
 #https://cgold.readthedocs.io/en/latest/tutorials/libraries/static-shared.html
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 SET(CMAKE_CXX_EXTENSIONS OFF)
 SET(CMAKE_CXX_FLAGS -pthread)
@@ -30,7 +30,7 @@ endif (HAVE_CLANG_THREAD_SAFETY)
 # Setup the options that CMake can take in
 option(MONARCH_INSTALL "Install monarch" OFF)
 option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
-option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
+option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" ON)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" ON)
 
@@ -115,7 +115,7 @@ if(USE_GRPC_SERVER)
         GIT_TAG        v1.37.0
         #GIT_TAG        v1.37.0)
         #GIT_TAG         v1.54.0
-        CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies # TODO: check this to have a general value instead of a specific one for my machine
+        CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies/abseil-cpp/build # TODO: check this to have a general value instead of a specific one for my machine
         )
     FetchContent_MakeAvailable(grpc)
 
@@ -130,6 +130,7 @@ if(USE_GRPC_SERVER)
     else()
         set(_GRPC_CPP_PLUGIN_EXECUTABLE $<TARGET_FILE:grpc_cpp_plugin>)
     endif()
+    
     message(STATUS "Using gRPC ${gRPC_VERSION}")
 
 # ---------------------------------------------------------------------------- #
@@ -201,19 +202,53 @@ if (BUILD_CONTROLLER_EXECUTABLE)
         message(FATAL_ERROR "Set USE_GRPC_SERVER to build controller the application")
         EXIT()
     endif()
-    file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h)
-    file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp)
+
+    find_package(absl REQUIRED
+        PATHS $ENV{INSTALL_DIR}/abseil-cpp/build)
+
+    file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h
+    src/communication/grpc/control_plane/*.h)
+
+    file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp
+    src/communication/grpc/control_plane/*.cpp)
 
     add_executable(controller
             ${CONTROLLER_SRC_FILES}
             ${CONTROLLER_HDR_FILES})
 
-    target_link_libraries(controller
+            target_link_libraries(controller
             ${YAML_LIBRARY}
             hw_grpc_proto
             ${_REFLECTION}
             ${_GRPC_GRPCPP}
-            ${_PROTOBUF_LIBPROTOBUF})
+            ${_PROTOBUF_LIBPROTOBUF}
+            absl::synchronization
+            absl::strings
+            absl::container_memory
+            absl::hash_function_defaults
+            absl::raw_hash_map
+            absl::algorithm_container
+            absl::memory
+            absl::status
+            absl::statusor
+            absl::str_format
+            absl::time
+            absl::base
+            absl::numeric
+            absl::optional
+            absl::variant
+            absl::utility
+            absl::algorithm
+            absl::container
+            absl::debugging
+            absl::debugging_internal
+            absl::hash
+            absl::meta
+            absl::raw_logging_internal
+            absl::strings_internal
+            absl::time_zone
+            )
+
 endif (BUILD_CONTROLLER_EXECUTABLE)
 
 if(BUILD_LOCAL_TEST)
