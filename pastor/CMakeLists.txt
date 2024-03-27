@@ -32,6 +32,7 @@ option(MONARCH_INSTALL "Install monarch" OFF)
 option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
 option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" ON)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
+option(INCLUDE_REMOTE "Include remote communication" ON)
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" ON)
 
 find_package(absl REQUIRED
@@ -100,123 +101,123 @@ target_link_libraries(monarch
         )
 
 
-if(USE_GRPC_SERVER)
+if(INCLUDE_REMOTE)
     add_compile_definitions(INCLUDE_REMOTE)
-    add_compile_definitions(INCLUDE_GRPC)
-    message(STATUS "Using gRPC via add_subdirectory (FetchContent).")
-    include(FetchContent)
-    FetchContent_Declare(
-        grpc
-        GIT_REPOSITORY https://github.com/grpc/grpc.git
-        # when using gRPC, you will actually set this to an existing tag, such as
-        # v1.25.0, v1.26.0 etc..
-        # For the purpose of testing, we override the tag used to the commit
-        # that's currently under test.
-        GIT_TAG        v1.37.0
-        #GIT_TAG        v1.37.0)
-        #GIT_TAG         v1.54.0
-        CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies/abseil-cpp/build # TODO: check this to have a general value instead of a specific one for my machine
-        )
-    FetchContent_MakeAvailable(grpc)
+    if(USE_GRPC_SERVER)
+        add_compile_definitions(INCLUDE_GRPC)
+        message(STATUS "Using gRPC via add_subdirectory (FetchContent).")
+        include(FetchContent)
+        FetchContent_Declare(
+            grpc
+            GIT_REPOSITORY https://github.com/grpc/grpc.git
+            # when using gRPC, you will actually set this to an existing tag, such as
+            # v1.25.0, v1.26.0 etc..
+            # For the purpose of testing, we override the tag used to the commit
+            # that's currently under test.
+            GIT_TAG        v1.37.0
+            #GIT_TAG        v1.37.0)
+            #GIT_TAG         v1.54.0
+            CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies/abseil-cpp/build # TODO: check this to have a general value instead of a specific one for my machine
+            )
+        FetchContent_MakeAvailable(grpc)
 
-    # Since FetchContent uses add_subdirectory under the hood, we can use
-    # the grpc targets directly from this build.
-    set(_PROTOBUF_LIBPROTOBUF libprotobuf)
-    set(_REFLECTION grpc++_reflection)
-    set(_PROTOBUF_PROTOC $<TARGET_FILE:protoc>)
-    set(_GRPC_GRPCPP grpc++)
-    if(CMAKE_CROSSCOMPILING)
-        find_program(_GRPC_CPP_PLUGIN_EXECUTABLE grpc_cpp_plugin)
-    else()
-        set(_GRPC_CPP_PLUGIN_EXECUTABLE $<TARGET_FILE:grpc_cpp_plugin>)
-    endif()
-    
-    message(STATUS "Using gRPC ${gRPC_VERSION}")
+        # Since FetchContent uses add_subdirectory under the hood, we can use
+        # the grpc targets directly from this build.
+        set(_PROTOBUF_LIBPROTOBUF libprotobuf)
+        set(_REFLECTION grpc++_reflection)
+        set(_PROTOBUF_PROTOC $<TARGET_FILE:protoc>)
+        set(_GRPC_GRPCPP grpc++)
+        if(CMAKE_CROSSCOMPILING)
+            find_program(_GRPC_CPP_PLUGIN_EXECUTABLE grpc_cpp_plugin)
+        else()
+            set(_GRPC_CPP_PLUGIN_EXECUTABLE $<TARGET_FILE:grpc_cpp_plugin>)
+        endif()
+
+        message(STATUS "Using gRPC ${gRPC_VERSION}")
 
 # ---------------------------------------------------------------------------- #
 
-    # Proto file
-    get_filename_component(hw_proto "src/communication/grpc/protos/info_exchange_service.proto" ABSOLUTE)
-    get_filename_component(hw_proto "src/communication/grpc/protos/controller_service.proto" ABSOLUTE)
-    get_filename_component(hw_proto_path "${hw_proto}" PATH)
-    #message(STATUS "hw_proto ${hw_proto}")
-    #message(STATUS "hw_proto_path ${hw_proto_path}")
-    message(STATUS "DIR: ${CMAKE_CURRENT_BINARY_DIR}")
+        # Proto file
+        get_filename_component(hw_proto "src/communication/grpc/protos/info_exchange_service.proto" ABSOLUTE)
+        get_filename_component(hw_proto "src/communication/grpc/protos/controller_service.proto" ABSOLUTE)
+        get_filename_component(hw_proto_path "${hw_proto}" PATH)
+        #message(STATUS "hw_proto ${hw_proto}")
+        #message(STATUS "hw_proto_path ${hw_proto_path}")
+        message(STATUS "DIR: ${CMAKE_CURRENT_BINARY_DIR}")
 
-    # Generated sources
-    set(hw_proto_srcs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.pb.cc")
-    set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.pb.h")
-    set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.cc")
-    set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.h")
-   
-    add_custom_command(
-        OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
-        COMMAND ${_PROTOBUF_PROTOC}
-        ARGS --grpc_out "${CMAKE_CURRENT_BINARY_DIR}"
-        --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
-        -I "${hw_proto_path}"
-        --plugin=protoc-gen-grpc="${_GRPC_CPP_PLUGIN_EXECUTABLE}"
-        "${hw_proto}"
-        DEPENDS "${hw_proto}")
+        # Generated sources
+        set(hw_proto_srcs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.pb.cc")
+        set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.pb.h")
+        set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.cc")
+        set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/info_exchange_service.grpc.pb.h")
+    
+        add_custom_command(
+            OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
+            COMMAND ${_PROTOBUF_PROTOC}
+            ARGS --grpc_out "${CMAKE_CURRENT_BINARY_DIR}"
+            --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
+            -I "${hw_proto_path}"
+            --plugin=protoc-gen-grpc="${_GRPC_CPP_PLUGIN_EXECUTABLE}"
+            "${hw_proto}"
+            DEPENDS "${hw_proto}")
 
-    set(hw_proto_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.cc")
-    set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.h")
-    set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.cc")
-    set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.h")
+        set(hw_proto_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.cc")
+        set(hw_proto_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.pb.h")
+        set(hw_grpc_srcs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.cc")
+        set(hw_grpc_hdrs "${CMAKE_CURRENT_BINARY_DIR}/controller_service.grpc.pb.h")
 
-    add_custom_command(
-        OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
-        COMMAND ${_PROTOBUF_PROTOC}
-        ARGS --grpc_out "${CMAKE_CURRENT_BINARY_DIR}"
-        --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
-        -I "${hw_proto_path}"
-        --plugin=protoc-gen-grpc="${_GRPC_CPP_PLUGIN_EXECUTABLE}"
-        "${hw_proto}"
-        DEPENDS "${hw_proto}")
+        add_custom_command(
+            OUTPUT "${hw_proto_srcs}" "${hw_proto_hdrs}" "${hw_grpc_srcs}" "${hw_grpc_hdrs}"
+            COMMAND ${_PROTOBUF_PROTOC}
+            ARGS --grpc_out "${CMAKE_CURRENT_BINARY_DIR}"
+            --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
+            -I "${hw_proto_path}"
+            --plugin=protoc-gen-grpc="${_GRPC_CPP_PLUGIN_EXECUTABLE}"
+            "${hw_proto}"
+            DEPENDS "${hw_proto}")
 
-    # Include generated *.pb.h files
-    include_directories("${CMAKE_CURRENT_BINARY_DIR}")
+        # Include generated *.pb.h files
+        include_directories("${CMAKE_CURRENT_BINARY_DIR}")
 
-    # hw_grpc_proto
-    add_library(hw_grpc_proto
-        ${hw_grpc_srcs}
-        ${hw_grpc_hdrs}
-        ${hw_proto_srcs}
-        ${hw_proto_hdrs})
+        # hw_grpc_proto
+        add_library(hw_grpc_proto
+            ${hw_grpc_srcs}
+            ${hw_grpc_hdrs}
+            ${hw_proto_srcs}
+            ${hw_proto_hdrs})
 
-    target_link_libraries(hw_grpc_proto
-        ${_REFLECTION}
-        ${_GRPC_GRPCPP}
-        ${_PROTOBUF_LIBPROTOBUF})
+        target_link_libraries(hw_grpc_proto
+            ${_REFLECTION}
+            ${_GRPC_GRPCPP}
+            ${_PROTOBUF_LIBPROTOBUF})
 
-    target_link_libraries(monarch
-        hw_grpc_proto
-        ${_REFLECTION}
-        ${_GRPC_GRPCPP}
-        ${_PROTOBUF_LIBPROTOBUF})
-endif(USE_GRPC_SERVER)
+        target_link_libraries(monarch
+            hw_grpc_proto
+            ${_REFLECTION}
+            ${_GRPC_GRPCPP}
+            ${_PROTOBUF_LIBPROTOBUF})
+    endif(USE_GRPC_SERVER)
+endif(INCLUDE_REMOTE)
 
 
 if (BUILD_CONTROLLER_EXECUTABLE)
-    if(NOT USE_GRPC_SERVER)
-        message(FATAL_ERROR "Set USE_GRPC_SERVER to build controller the application")
+    if(NOT INCLUDE_REMOTE)
+        message(FATAL_ERROR "Set INCLUDE_REMOTE to build the application controller")
         EXIT()
     endif()
-
-    find_package(absl REQUIRED
-        PATHS $ENV{INSTALL_DIR}/abseil-cpp/build)
-
-    file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h
-    src/communication/grpc/control_plane/*.h)
-
-    file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp
-    src/communication/grpc/control_plane/*.cpp)
+    
+    if(USE_GRPC_SERVER)
+        file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h src/communication/grpc/control_plane/*.h)
+        file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp src/communication/grpc/control_plane/*.cpp)
+    else()
+        message(FATAL_ERROR "Set some communication mechanism to build the application controller")
+    endif(USE_GRPC_SERVER)
 
     add_executable(controller
             ${CONTROLLER_SRC_FILES}
             ${CONTROLLER_HDR_FILES})
 
-            target_link_libraries(controller
+    target_link_libraries(controller
             ${YAML_LIBRARY}
             hw_grpc_proto
             ${_REFLECTION}
@@ -249,7 +250,7 @@ if (BUILD_CONTROLLER_EXECUTABLE)
             absl::time_zone
             )
 
-endif (BUILD_CONTROLLER_EXECUTABLE)
+endif(BUILD_CONTROLLER_EXECUTABLE)
 
 if(BUILD_LOCAL_TEST)
     add_executable(train
