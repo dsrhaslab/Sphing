@@ -196,6 +196,9 @@ if(INCLUDE_REMOTE)
             ${_REFLECTION}
             ${_GRPC_GRPCPP}
             ${_PROTOBUF_LIBPROTOBUF})
+    else()
+        message(FATAL_ERROR "Set some communication mechanism to build the application controller")
+        EXIT()
     endif(USE_GRPC_SERVER)
 endif(INCLUDE_REMOTE)
 

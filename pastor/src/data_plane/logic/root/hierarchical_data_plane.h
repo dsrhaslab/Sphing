@@ -201,8 +201,8 @@ public:
   void make_eventual_drivers();
 
   virtual void debug_write(const std::string &msg);
-  ssize_t base_read_aux(FileInfo *fi, char *result, uint64_t offset, size_t n,
-                        bool _64_option);
+  // ssize_t base_read_aux(FileInfo *fi, char *result, uint64_t offset, size_t
+  // n, bool _64_option); -> MODULAR: esta função nunca é utilizada
   void exchanger();
   void updater();
   // void teste();
