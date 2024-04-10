@@ -11,15 +11,15 @@ class StrictFileInfo;
 
 class EvictionHandler {
 protected:
-    HierarchicalDataPlane* data_plane_;
+  HierarchicalDataPlane *data_plane_;
 
-    virtual void persist_changes(StrictFileInfo* fi, int from, int target);
-    virtual void eviction(StrictFileInfo* sfi, int target);
-    virtual void eviction(StrictFileInfo* sfi);
+  virtual void persist_changes(StrictFileInfo *fi, int from, int target);
+  virtual void eviction(StrictFileInfo *sfi, int target);
+  virtual void eviction(StrictFileInfo *sfi);
 
 public:
-    EvictionHandler(HierarchicalDataPlane* data_plane);
-    virtual void evict(StrictFileInfo* sfi);
+  EvictionHandler(HierarchicalDataPlane *data_plane);
+  virtual void evict(StrictFileInfo *sfi);
 };
 
-#endif //THESIS_EVICTION_HANDLER_H
+#endif // THESIS_EVICTION_HANDLER_H

@@ -117,7 +117,7 @@ if(INCLUDE_REMOTE)
             GIT_TAG        v1.37.0
             #GIT_TAG        v1.37.0)
             #GIT_TAG         v1.54.0
-            CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=/home/tgvp/HASLab/dependencies/abseil-cpp/build # TODO: check this to have a general value instead of a specific one for my machine
+            CMAKE_ARGS -DgRPC_ABSL_PROVIDER=package -DABSL_DIR=$ENV{INSTALL_DIR}/abseil-cpp/build # TODO: check this to have a general value instead of a specific one for my machine
             )
         FetchContent_MakeAvailable(grpc)
 

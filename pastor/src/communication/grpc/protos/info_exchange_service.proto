@@ -20,7 +20,7 @@ message ReadResponse {
   int32 size = 2;
 }
 
-message WriteAnnounce{
+message WriteAnnounce {
   string worker = 1;
   string file = 2;
 }

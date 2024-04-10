@@ -1,7 +1,6 @@
 //
 // Created by dantas on 19/10/20.
 //
-//#include <libexplain/open.h>
 #include <arpa/inet.h>
 #include <chrono>
 #include <cmath>
@@ -14,7 +13,6 @@
 #include <sstream>
 #include <sys/socket.h>
 
-//#include <shared_mutex>
 #include <boost/thread/locks.hpp>
 #include <boost/thread/shared_mutex.hpp>
 //#include <boost/version.hpp>
@@ -30,15 +28,15 @@
 #endif*/
 
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
-// std::mutex emplace_mutex;
-// std::mutex access_mutex;
-// std::shared_mutex erase_mutex;
+
+#define UPDATER_PORT 50051
+#define EXCHANGER_PORT 50052
+
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
-// std::map<std::string, std::mutex*> erase_mutex_map;
 
 // PROBLEMA: A comunicação está a ser TODA feita apenas através de TCP e não de
-// gRPC, como era suposto...
+// gRPC, como era suposto... (não era suposto, mas eu pensava que era 😅)
 
 HierarchicalDataPlaneBuilder *
 HierarchicalDataPlane::create(int instance_id_, int world_size_,
@@ -97,10 +95,11 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   for (auto worker : workers_ip)
     worker_files_map.insert({worker, std::vector<std::string>()});
 
-  // situação do bool que não percebo para que era...
-  std::thread updater(&HierarchicalDataPlane::updater, this);
+  // situação do bool que não percebo para que era... -> faz sentido não
+  // perceber, uma vez que o gRPC NUNCA era utilizado...
+  auto updater = std::thread(&HierarchicalDataPlane::updater, this);
   updater.detach();
-  std::thread exchanger(&HierarchicalDataPlane::exchanger, this);
+  auto exchanger = std::thread(&HierarchicalDataPlane::exchanger, this);
   exchanger.detach();
 }
 
@@ -114,13 +113,12 @@ void HierarchicalDataPlane::updater() {
     return;
   }
 
-  int port_server = 50051;
   struct sockaddr_in client_address;
   int csize = sizeof(client_address);
   struct sockaddr_in address;
   address.sin_family = AF_INET;
   address.sin_addr.s_addr = inet_addr(self_ip.c_str());
-  address.sin_port = htons(port_server);
+  address.sin_port = htons(UPDATER_PORT);
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
     std::cout << "Failed to bind socket! " << strerror(errno) << "\n";
@@ -136,6 +134,7 @@ void HierarchicalDataPlane::updater() {
                         (socklen_t *)&csize);
 
     {
+      // receber updates dos workers
       std::unique_lock<std::mutex> lock(map_mutex);
       uint32_t ntw_size;
       int received_size = recv(client, &ntw_size, sizeof(uint32_t), 0);
@@ -152,9 +151,10 @@ void HierarchicalDataPlane::updater() {
       std::string worker(wrkr);
       worker = worker.substr(0, received_size);
 
+      // se o worker ainda não tiver sido adicionado ao map, adiciona-se
       if (worker_files_map.find(worker) == worker_files_map.end())
         worker_files_map.insert({worker, std::vector<std::string>()});
-
+      // atualização de ficheiros que o worker tem
       worker_files_map[worker].push_back(file);
     }
 
@@ -170,6 +170,7 @@ void HierarchicalDataPlane::update(std::string worker, std::string file) {
   worker_files_map[worker].push_back(file);
 }
 
+// está à escuta de pedidos de ficheiros e faz o seu envio
 void HierarchicalDataPlane::exchanger() {
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -180,13 +181,12 @@ void HierarchicalDataPlane::exchanger() {
     return;
   }
 
-  int port_server = 50052;
   struct sockaddr_in client_address;
   int csize = sizeof(client_address);
   struct sockaddr_in address;
   address.sin_family = AF_INET;
   address.sin_addr.s_addr = inet_addr(self_ip.c_str());
-  address.sin_port = htons(port_server);
+  address.sin_port = htons(EXCHANGER_PORT);
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
     std::cout << "Failed to bind socket! " << strerror(errno) << "\n";
@@ -198,6 +198,7 @@ void HierarchicalDataPlane::exchanger() {
     exit(EXIT_FAILURE);
   }
   while (1) {
+    // receção de pedidos de ficheiros
     int client = accept(server_socket, (struct sockaddr *)&client_address,
                         (socklen_t *)&csize);
     struct linger so_linger;
@@ -241,8 +242,10 @@ void HierarchicalDataPlane::exchanger() {
     // ssize_t r = pread(fi->get_file_descriptor(fi->get_storage_level()), buf,
     // size, static_cast<off_t>(offset));
     // fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD);
-    std::thread sender(&HierarchicalDataPlane::sender, this, client, file,
-                       offset, size);
+
+    // criação de thread para enviar o ficheiro pedido
+    auto sender = std::thread(&HierarchicalDataPlane::sender, this, client,
+                              file, offset, size);
     sender.detach();
   }
 }
@@ -262,64 +265,21 @@ void HierarchicalDataPlane::sender(int client, std::string file, int offset,
   } else {
 
     auto level = fi->get_storage_level();
-    /*std::string path = get_fs_driver(level)->get_full_path(file);
-    auto m_open_var = (libc_open_variadic_t) dlsym(RTLD_NEXT, "open");
-    fd = m_open_var(path.c_str(), O_RDONLY);
-    r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-    auto m_close = (libc_close_t) dlsym(RTLD_NEXT, "close");
-    m_close(fd;*/
     get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
     fd = fi->get_file_descriptor(level);
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
     get_fs_driver(level)->close_descriptor(fi, true);
-
-    /*std::string path = "/tmp/100g_tfrecords/";
-    path += file;
-    const char *pathname = path.c_str(); //((std::string)
-    "/scratch1/09111/mbbm/100g_tfrecords/" + fi->get_name()).c_str();
-    //std::cout << pathname << std::endl << std::flush;
-    //(static_cast<FileSystemDriver*>(storage_hierarchical_matrix[matrix_index][fi->get_storage_level()]))->get_full_path(fi->get_name()).c_str();
-    auto m_open_var = (libc_open_variadic_t) dlsym(RTLD_NEXT, "open");
-    auto m_close = (libc_close_t) dlsym(RTLD_NEXT, "close");
-    //m_close(fi->get_file_descriptor(fi->get_storage_level()));
-    fd = m_open_var(pathname, O_RDONLY);
-    std::cout << "fd: " << fd << std::endl << std::flush;
-    if(fcntl(fd)==0){      //if(fd==-1){
-            perror("open /tmp falha");
-            path = "/scratch1/09111/mbbm/100g_tfrecords/";
-            path += file;
-            pathname = path.c_str();
-            fd = m_open_var(pathname, O_RDONLY);
-    }
-    std::cout << pathname << std::endl << std::flush;
-    r = m_pread(fi->get_file_descriptor(fi->get_storage_level()), buf, size,
-    static_cast<off_t>(offset)); m_close(fd);*/
   }
-  // std::cout << "r is: " << r << std::endl << std::flush;
-  // received_size = read_status.return_value;
-  // std::cout << "buff is: " << std::string(buff) << std::endl << std::flush;
 
   ssize_t sent = -1;
   if (r > 0) {
-    // uint32_t network_r=htonl(r);
-    // send(client, &network_r, sizeof(uint32_t), 0);
+    // envio dos dados do ficheiro para o cliente
     sent = send(client, buf, r, 0);
   } else
     std::cout << self_ip << " tried reading " << size << " from "
               << fi->get_name() << " no offset " << offset << " and read " << r
               << " characters." << std::endl
               << std::flush;
-
-  /*uint32_t ntw_tot; int total;
-  recv(client, &ntw_tot, sizeof(uint32_t), 0);
-  total = ntohl(ntw_tot);
-  while(total < size){
-          std::cout << "r = " << r << std::endl << std::flush;
-          total=0;
-          send(client, buf, r, 0);
-          if(total<size){ received_size = recv(client, &ntw_tot,
-  sizeof(uint32_t), 0); total = ntohl(ntw_tot); }
-  }*/
 
   shutdown(client, SHUT_WR);
   for (;;) {
@@ -331,11 +291,6 @@ void HierarchicalDataPlane::sender(int client, std::string file, int offset,
     if (!res)
       break;
   }
-  // if(size != r) std::cout << "Worker " << self_ip << " sent " << file << " -
-  // " << size << " -> " << r << " enviou " << sent << std::endl << std::flush;
-  // else std::cout << self_ip << " sent " << file << " - " << size  << " enviou
-  // " << sent << std::endl << std::flush; std::cout << "Worker " << self_ip <<
-  // " sent " << file << " - " << size << std::endl << std::flush;
   close(client);
 }
 
@@ -628,6 +583,7 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
   return bytes_size;
 }
 
+// Envio de um pedido de ficheiro para um worker
 ssize_t HierarchicalDataPlane::send_exchange_request(std::string worker,
                                                      FileInfo *fi, char *result,
                                                      uint64_t offset,
@@ -639,11 +595,10 @@ ssize_t HierarchicalDataPlane::send_exchange_request(std::string worker,
     // exit(1);
     return -1;
   } else {
-    int port_server = 50052;
     struct sockaddr_in server_addr;
     server_addr.sin_family = AF_INET;
     server_addr.sin_addr.s_addr = inet_addr(worker.c_str());
-    server_addr.sin_port = htons(port_server);
+    server_addr.sin_port = htons(EXCHANGER_PORT);
 
     if (connect(client, (struct sockaddr *)&server_addr, sizeof(server_addr)) ==
         0) {
@@ -686,7 +641,7 @@ ssize_t HierarchicalDataPlane::send_exchange_request(std::string worker,
 void HierarchicalDataPlane::mem_prefetcher(std::string worker, char *result,
                                            FileInfo *fi,
                                            ssize_t requested_size) {
-  char *file = new char[125072862];
+  char *file = new char[125072862]; // porquê este valor hard-coded?
   memcpy(file, result, requested_size);
   bool b = false;
 
@@ -788,8 +743,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       }
     }
 
-    // MODULAR: VERIFICA SE TEM O FICHEIRO, SE NÃO TIVER VAI BUSCAR A ALGUM
-    // SÍTIO QUE TENHA
+    // MODULAR: verifica se tem o ficheiro, se não tiver vai buscar a algum
+    // sítio que tenha
     if (!found)
       for (auto worker : workers_ip) {
         if (worker != self_ip) {
@@ -803,7 +758,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
             ssize_t r = -3;
             int count = 0;
             while (!(r > 0) && count < 1) {
-              // MODULAR: AQUI FAZ O REQUEST PARA EXCHANGE
+              // MODULAR: request para exchange de dados
               r = send_exchange_request(worker, fi, result, offset,
                                         requested_size);
               count++;
@@ -861,61 +816,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   }
   return read_status.return_value;
 }
-
-/* MODULAR: esta função nunca é utilizada
-ssize_t HierarchicalDataPlane::base_read_aux(FileInfo *fi, char *result,
-                                             uint64_t offset, size_t n,
-                                             bool _64_option) {
-  if (offset >= fi->_get_size()) {
-    if (debug_logger->is_activated())
-      debug_write("Tried to read from offset: " + std::to_string(offset) +
-                  " which goes beyond file size: " +
-                  std::to_string(fi->_get_size()) + " name: " + fi->get_name());
-    return 0;
-  }
-
-  // it's crucial that we always use this storage_level "snapshot" since it can
-  // be changes in parallel
-  int storage_level = fi->get_storage_level();
-  std::cout << storage_level << std::endl;
-  size_t requested_size =
-      n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
-
-  if (debug_logger->is_activated())
-    debug_write("client reading from level " + std::to_string(storage_level) +
-                " file " + fi->get_name() +
-                " with offset: " + std::to_string(offset) +
-                " and size: " + std::to_string(requested_size));
-
-  // Open check phase
-  if (!transparent_api && fi->has_shareable_file_descriptors() &&
-      is_file_system(storage_level)) {
-    check_open_phase(fi, storage_level);
-  }
-  Status<ssize_t> read_status = read_from_storage(
-      true, fi, result, offset, requested_size, storage_level, _64_option);
-  // Started reading must be called after read so that the first read opens de
-  // file if fs driver.
-  if (read_status.state == SUCCESS) {
-    if (control_handler->check_placement_validity(
-            dynamic_cast<PlacedFileInfo *>(fi))) {
-      auto *f = new File(fi, offset, requested_size);
-      if (f->is_full_read()) {
-        memcpy(f->get_content(), result, requested_size);
-      }
-      get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
-      control_handler->place(f);
-    }
-  }
-  // TODO this mechanism needs to be added with prefetch + relaxed read
-  // Close check phase. Transparent uses the close method for this.
-  if (!transparent_api && fi->has_shareable_file_descriptors() &&
-      is_file_system(storage_level)) {
-    check_close_phase(fi, requested_size, offset, storage_level);
-  }
-  return read_status.return_value;
-}
-*/
 void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level) {
   // when using large sequential reads on intrusive open is called once.
   bool has_opened = true;
@@ -1663,14 +1563,3 @@ void HierarchicalDataPlane::synchronize_storages(int offset) {
                 std::to_string(neighbours_index));
   }
 }
-
-/*//TODO only possible if char** is passed as argument
- * if(read_status.state == SUCCESS) {
-        int level = free_level(f->get_info());
-        if (level >= 0){
-            memcpy(result, f->get_content(), f->get_requested_size());
-            //result is in buffer, writter thread will manage the created file
- deletion housekeeper_thread_pool->push([this, f](int id) { handle_placement(f);
- }); }else result = f->get_content();
-    }
- */
