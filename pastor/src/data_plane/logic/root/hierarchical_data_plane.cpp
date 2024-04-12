@@ -24,18 +24,11 @@
 
 #include "../../../communication/communication.h"
 
-/*#if defined(INCLUDE_GRPC_DHT)
-#include "client.cpp"
-#include "server.hpp"
-#endif*/
-
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
+#define MAX_FILE_SIZE 125072862      // 101MB
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
-
-// PROBLEMA: A comunicação está a ser TODA feita apenas através de TCP e não de
-// gRPC, como era suposto... (não era suposto, mas eu pensava que era 😅)
 
 HierarchicalDataPlaneBuilder *
 HierarchicalDataPlane::create(int instance_id_, int world_size_,
@@ -139,15 +132,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(HierarchicalDataPlane *hdp) {
   worker_files_map = hdp->worker_files_map;
 }
 
-HierarchicalDataPlane::~HierarchicalDataPlane() {
-  /*for(std::map<std::string, std::vector<std::string>>::const_iterator it =
-  worker_files_map.begin(); it != worker_files_map.end(); ++it){ std::cout <<
-  it->first << " : "; for (auto i: it->second) std::cout << i << ' '; std::cout
-  << "\n" <<std::flush;
-  }*/
-
-  delete profiling_service;
-}
+HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
 
 absl::string_view
 HierarchicalDataPlane::decode_filename(absl::string_view full_path) {
@@ -274,7 +259,6 @@ int HierarchicalDataPlane::close(int fildes) {
   FileInfo *fi = nullptr;
   if (is_training) {
     fi = metadata_container->remove_fildes(fildes);
-    // std::cout << "oioio" << std::endl;
   }
   if (!fi) {
     int res = get_fs_driver(storage_hierarchy_size - 1)
@@ -309,17 +293,11 @@ int HierarchicalDataPlane::close(int fildes) {
   }
 
   {
-    // std::unique_lock<std::mutex> lock_map(erase_mutex);
     boost::unique_lock<boost::shared_mutex> lock_map(erase_mutex);
-    //{
-    // if(erase_mutex_map.find(fi->get_name()) != erase_mutex_map.end())
-    // std::unique_lock<std::mutex> lock_file(
-    // *(erase_mutex_map[fi->get_name()]) );
     if ((files_caching.find(fi->get_name()) != files_caching.end())) {
       delete[] files_caching[fi->get_name()].second;
       int x = files_caching.erase(fi->get_name());
     }
-    //}
   }
 
   return 0;
@@ -399,22 +377,17 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
 void HierarchicalDataPlane::mem_prefetcher(std::string worker, char *result,
                                            FileInfo *fi,
                                            ssize_t requested_size) {
-  char *file = new char[125072862]; // porquê este valor hard-coded? tamanho
-                                    // máximo de um ficheiro, penso
+  char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
 
   {
-    // std::unique_lock<std::mutex> lock(erase_mutex);
     boost::unique_lock<boost::shared_mutex> lock(erase_mutex);
     if (files_caching.find(fi->get_name()) == files_caching.end()) {
       while (!b)
         b = (files_caching.emplace(
                  fi->get_name(), std::pair<int, char *>(requested_size, file)))
                 .second;
-      // b = !(erase_mutex_map.find(fi->get_name()) == erase_mutex_map.end());
-      // while(!b) b = (erase_mutex_map.emplace(fi->get_name(),new
-      // std::mutex)).second;
     }
   }
 
@@ -428,23 +401,17 @@ void HierarchicalDataPlane::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
 
     while (r != requested_size) {
-// MODULAR: aqui também faz cenas...
+// MODULAR: pede o resto dos dados ao worker -> no HVAC isto não existe (?)
 #if defined(INCLUDE_TCP)
       TcpMessaging *tcp_messaging = new TcpMessaging();
       r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
                                                requested_size, this);
 #endif
       if (r == -1) { // significa que houve algum problema no exchange request
-        /* {
-        std::unique_lock<std::mutex> lock(map_mutex);
-        worker_files_map.erase(fi->get_name());
-        } */
         return;
       }
     }
     {
-      // std::unique_lock<std::mutex> lock( *(erase_mutex_map[fi->get_name()])
-      // ); std::shared_lock<std::mutex> lock(erase_mutex);
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
       b = files_caching.find(fi->get_name()) == files_caching.end();
       if (!b) { // não está nos ficheiros cached, então é preciso meter lá
@@ -471,9 +438,6 @@ void HierarchicalDataPlane::mem_prefetcher(std::string worker, char *result,
 ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
                                          bool _64_option) {
-  // std::cout << "--------------------------" << fi->get_name() << ":" << n <<
-  // "-------------------------------------- offset: " << offset <<std::endl <<
-  // std::flush;
   if (offset >= fi->_get_size()) {
     if (debug_logger->is_activated())
       debug_write("Tried to read from offset: " + std::to_string(offset) +
@@ -490,16 +454,11 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
     bool found = false;
     {
-      // if(erase_mutex_map.find(fi->get_name()) != erase_mutex_map.end())
-      // std::unique_lock<std::mutex> lock( *(erase_mutex_map[fi->get_name()])
-      // ); std::shared_lock<std::mutex> lock(erase_mutex);
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
 
       found = files_caching.find(fi->get_name()) != files_caching.end() &&
               files_caching[fi->get_name()].first > offset;
       if (found) {
-        // std::cout << "já tinha " << fi->get_name() << " - " << offset <<
-        // std::endl << std::flush;
         memcpy(result, files_caching[fi->get_name()].second + offset,
                requested_size);
         return requested_size;
@@ -507,7 +466,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     }
 
     // MODULAR: verifica se tem o ficheiro, se não tiver vai buscar a algum
-    // sítio que tenha
+    // sítio que tenha -> na estratégia do HVAC não precisa de fazer o loop a
+    // ver se algum tem
     if (!found)
       for (auto worker : workers_ip) {
         if (worker != self_ip) {
@@ -615,7 +575,6 @@ void HierarchicalDataPlane::check_close_phase(FileInfo *fi,
   bool has_closed = true;
   if (offset + requested_size >= fi->_get_size() &&
       is_file_system(storage_level)) {
-    // fi->client_ended_read(storage_level);
     has_closed = get_fs_driver(storage_level)->close_descriptor(fi, true) == 1;
 
     if (profiler && has_closed) {
@@ -625,7 +584,6 @@ void HierarchicalDataPlane::check_close_phase(FileInfo *fi,
   if (fi->storage_changed()) {
     // To prevent close without open
     if (fi->get_file_descriptor(fi->get_last_storage_read()) != -1) {
-      // fi->client_ended_read(fi->get_last_storage_read());
       has_closed = get_fs_driver(fi->get_last_storage_read())
                        ->close_descriptor(fi, true) == 1;
 
@@ -878,7 +836,6 @@ HierarchicalDataPlane::base_mmap_from_storage(void *addr, size_t length,
 
   if (found_level != level) {
     s = MISS;
-    // f->get_info()->set_storage_level(found_level);
     if (debug_logger->is_activated())
       debug_write("Cache miss. Target level: " + std::to_string(level) +
                   " Actual level: " + std::to_string(found_level));
@@ -928,8 +885,6 @@ int HierarchicalDataPlane::get_target_class(const std::string &filename) {
 void HierarchicalDataPlane::check_epoch_finish(size_t n) {
   std::unique_lock<std::mutex> ul(epoch_change_mutex);
   epoch_size_signal += n;
-  // std::cout << "EPOCH " << epoch_size_signal << " , " <<
-  // metadata_container->get_train_full_size() << std::endl;
   if (epoch_size_signal == metadata_container->get_train_full_size()) {
     profiling_service->signal_finished_epoch();
     epoch_size_signal = 0;
@@ -1079,17 +1034,12 @@ bool HierarchicalDataPlane::enforce_rate_limit() {
 void HierarchicalDataPlane::enforce_rate_brake(int new_brake_id) {
   std::cerr << "Method not available" << std::endl;
   exit(1);
-  // if(rate_limiter != nullptr) {
-  //    rate_limiter->pull_brake(new_brake_id);
-  ///}
 }
 
 void HierarchicalDataPlane::enforce_rate_continuation(
     int new_brake_release_id) {
   std::cerr << "Method not available" << std::endl;
   exit(1);
-  // if(rate_limiter != nullptr)
-  //   rate_limiter->release_brake(new_brake_release_id);
 }
 
 void HierarchicalDataPlane::apply_job_termination() {
@@ -1245,9 +1195,6 @@ std::vector<std::string> HierarchicalDataPlane::configs() {
     for (const auto &str : driver->configs())
       res.push_back("\t\t\t" + str);
   }
-
-  // for(const auto& str : metadata_container->configs())
-  //   res.push_back("\t" + str);
 
   return res;
 }
