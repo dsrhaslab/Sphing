@@ -5,6 +5,7 @@
 #ifndef BASIC_CONTROLLER_H
 #define BASIC_CONTROLLER_H
 
+#include "../../../communication/communication.h"
 #include "../../../helpers/logger.h"
 #include "../data_plane.h"
 #include "../metadata/file.h"

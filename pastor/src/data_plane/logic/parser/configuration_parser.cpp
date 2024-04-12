@@ -10,8 +10,8 @@
 #include "../root/storage_drivers/data_storage_driver_builder.h"
 #include "configuration_parser.h"
 
-#if defined(INCLUDE_REMOTE)
-#include "../../../communication/communication.h"
+#if defined(INCLUDE_GRPC)
+#include "../remote/remote_stage_builder.h"
 #endif
 #define DEBUG_DIR "/debugger"
 #define PROFILER_DIR "/profiling"
@@ -149,31 +149,30 @@ void ConfigurationParser::parse_storage_matrix(
   builder->with_storage_hierarchy(matrix);
 }
 
-#if defined(INCLUDE_REMOTE)
-
+#if defined(INCLUDE_GRPC)
 HierarchicalDataPlaneBuilder *
 ConfigurationParser::parseHierarchicalDataPlaneBuilder(
     RemoteStageBuilder *rbuilder, YAML::Node root_configs) {
   YAML::Node configs = root_configs["data_plane"];
   YAML::Node hierarchy = configs["hierarchy"];
-  HierarchicalDataPlaneBuilder *hbuilder = HierarchicalDataPlane::create(
+  HierarchicalDataPlaneBuilder *builder = HierarchicalDataPlane::create(
       rbuilder->get_instance_identifier(), rbuilder->get_world_size(),
       rbuilder->get_number_of_workers(), hierarchy.size());
 
   if (configs["storage_sync_timeout"]) {
-    hbuilder->with_storage_synchronization_timeout(
+    builder->with_storage_synchronization_timeout(
         configs["storage_sync_timeout"].as<int>());
   }
 
-  parse_storage_matrix(hbuilder, root_configs, rbuilder->get_world_size(),
+  parse_storage_matrix(builder, root_configs, rbuilder->get_world_size(),
                        rbuilder->get_number_of_workers());
-  parse_thread_pool(hbuilder, root_configs);
-  parse_rate_limiter(hbuilder, root_configs);
+  parse_thread_pool(builder, root_configs);
+  parse_rate_limiter(builder, root_configs);
 
   if (root_configs["debug"].as<std::string>() == "true")
-    hbuilder->with_debug_enabled(root_configs["home_dir"].as<std::string>() +
-                                     DEBUG_DIR,
-                                 rbuilder->get_instance_identifier());
+    builder->with_debug_enabled(root_configs["home_dir"].as<std::string>() +
+                                    DEBUG_DIR,
+                                rbuilder->get_instance_identifier());
 
   auto type = configs["type"].as<std::string>();
   auto has_shareable_file_descriptors = false;
@@ -181,15 +180,14 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
       configs["has_shareable_file_descriptors"].as<std::string>() == "true") {
     has_shareable_file_descriptors = true;
   }
-  hbuilder->with_metadata_container(
+  builder->with_metadata_container(
       rbuilder->get_metadata_container(type, has_shareable_file_descriptors));
-  hbuilder->with_type(type);
-  ProfilerProxy *profiler = parseProfiler(root_configs);
-  ProfilingService *ps = parseProfilingService(root_configs, profiler);
-  hbuilder->with_profiling_enabled(profiler, ps);
-  return hbuilder;
+  builder->with_type(type);
+  builder->with_profiling_enabled(parseProfiler(root_configs));
+  return builder;
 }
-#else
+#endif
+
 // TODO Check this. It ignores rank, world_size....etc
 HierarchicalDataPlaneBuilder *
 ConfigurationParser::parseHierarchicalDataPlaneBuilder(
@@ -225,7 +223,6 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
 
   return builder;
 }
-#endif
 
 MetadataContainerService<FileInfo> *
 ConfigurationParser::parseMetadataContainerService(YAML::Node root_configs) {
@@ -403,7 +400,9 @@ DataPlane *ConfigurationParser::parseDataPlane(
   }
 }
 
-#if defined(INCLUDE_REMOTE)
+#if defined(INCLUDE_GRPC) // isto é suposto ser "REMOTE", mas é das questões do
+// gRPC não ter sido definido, então esta classe não
+// faz nada...
 DataPlane *ConfigurationParser::parse(RemoteStageBuilder *rbuilder) {
   std::string dp_configuration = rbuilder->get_configuration();
   std::istringstream ss(dp_configuration);
@@ -414,7 +413,8 @@ DataPlane *ConfigurationParser::parse(RemoteStageBuilder *rbuilder) {
   auto *data_plane = parseDataPlane(hierarchical_data_plane_builder, configs);
   return data_plane;
 }
-#else
+#endif
+
 DataPlane *ConfigurationParser::parse(const std::string &configs_path) {
   YAML::Node configs = YAML::LoadFile(configs_path);
   parse_home_dir(configs);
@@ -425,7 +425,6 @@ DataPlane *ConfigurationParser::parse(const std::string &configs_path) {
   auto *data_plane = parseDataPlane(hierarchical_data_plane_builder, configs);
   return data_plane;
 }
-#endif
 
 void ConfigurationParser::parse_home_dir(YAML::Node configs) {
   if (configs["home_dir"]) {

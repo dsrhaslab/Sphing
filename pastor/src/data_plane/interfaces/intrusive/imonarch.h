@@ -24,7 +24,9 @@ private:
   int worker_id_;
   DataPlane *data_plane;
 
-#if defined(INCLUDE_REMOTE)
+#if defined(INCLUDE_GRPC) // isto é suposto ser REMOTE, mas é das questões do
+                          // gRPC não ter sido definido, então esta classe não
+                          // faz nada...
   RemoteStageBuilder *remote_handler;
 #endif
 

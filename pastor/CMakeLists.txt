@@ -30,10 +30,11 @@ endif (HAVE_CLANG_THREAD_SAFETY)
 # Setup the options that CMake can take in
 option(MONARCH_INSTALL "Install monarch" OFF)
 option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
-option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" ON)
+option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(INCLUDE_REMOTE "Include remote communication" ON)
-option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" ON)
+option (USE_TCP "Make remote communication use TCP" ON)
+option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 
 find_package(absl REQUIRED
         PATHS $ENV{INSTALL_DIR})
@@ -197,8 +198,13 @@ if(INCLUDE_REMOTE)
             ${_GRPC_GRPCPP}
             ${_PROTOBUF_LIBPROTOBUF})
     else()
-        message(FATAL_ERROR "Set some communication mechanism to build the application controller")
-        EXIT()
+        if(USE_TCP)
+            message("Using UDP")
+            add_compile_definitions(INCLUDE_UDP)
+        else()
+            message(FATAL_ERROR "Set some communication mechanism to build the application controller")
+            EXIT()
+        endif(USE_TCP)
     endif(USE_GRPC_SERVER)
 endif(INCLUDE_REMOTE)
 
