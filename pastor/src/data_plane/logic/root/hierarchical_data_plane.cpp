@@ -1,7 +1,6 @@
 //
 // Created by dantas on 19/10/20.
 //
-#include <arpa/inet.h>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -9,9 +8,7 @@
 #include <fcntl.h>
 #include <iostream>
 #include <mutex>
-#include <netinet/in.h>
 #include <sstream>
-#include <sys/socket.h>
 
 #include <boost/thread/locks.hpp>
 #include <boost/thread/shared_mutex.hpp>
@@ -25,7 +22,7 @@
 #include "../../../communication/communication.h"
 
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
-#define MAX_FILE_SIZE 125072862      // 101MB
+#define MAX_FILE_SIZE 125072862      // biggest file size in TFRecords
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;

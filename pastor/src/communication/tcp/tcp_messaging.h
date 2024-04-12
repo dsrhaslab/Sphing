@@ -2,15 +2,6 @@
 #define TCP_MESSAGING_H
 
 #include "../../data_plane/logic/root/hierarchical_data_plane.h"
-#include <arpa/inet.h>
-#include <iostream>
-#include <mutex>
-#include <string.h>
-#include <sys/socket.h>
-#include <vector>
-
-#define UPDATER_PORT 50051
-#define EXCHANGER_PORT 50052
 
 class TcpMessaging {
 public:

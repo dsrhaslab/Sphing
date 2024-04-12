@@ -9,7 +9,7 @@
 #elif defined(INCLUDE_MERCURY)
 // add mercury includes
 #elif defined(INCLUDE_TCP)
-#include "tcp/tcp_messaging.hpp"
+#include "tcp/tcp_messaging.h"
 #endif
 
 #endif // COMMUNICATION_H

@@ -1,4 +1,13 @@
-#include "tcp_messaging.hpp"
+#include "tcp_messaging.h"
+#include <arpa/inet.h>
+#include <iostream>
+#include <mutex>
+#include <string.h>
+#include <sys/socket.h>
+#include <vector>
+
+#define UPDATER_PORT 50051
+#define EXCHANGER_PORT 50052
 
 void TcpMessaging::updater(HierarchicalDataPlane *hdp) {
   int num_workers = hdp->workers_ip.size();
