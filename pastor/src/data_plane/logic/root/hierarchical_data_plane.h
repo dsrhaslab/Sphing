@@ -83,6 +83,9 @@ public:
   MetadataContainerService<FileInfo> *metadata_container;
   std::vector<std::vector<DataStorageDriver *>> storage_hierarchical_matrix;
   int matrix_index;
+  ssize_t base_read(FileInfo *fi, char *result, uint64_t offset, size_t n,
+                    bool _64_option);
+  void check_epoch_finish(size_t n);
 
 private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,
@@ -94,8 +97,6 @@ private:
   Status<ssize_t> base_read_from_storage_aux(FileInfo *fi, char *result,
                                              uint64_t offset, size_t n,
                                              int level, bool _64_option);
-  ssize_t base_read(FileInfo *fi, char *result, uint64_t offset, size_t n,
-                    bool _64_option);
   void *mmap(void *addr, size_t length, int prot, int flags, FileInfo *fi,
              off_t offset);
   Status<void *> base_mmap_from_storage(void *addr, size_t length, int prot,
@@ -110,7 +111,6 @@ private:
   void check_open_phase(FileInfo *fi, int storage_level);
   void check_close_phase(FileInfo *fi, size_t requested_size, uint64_t offset,
                          int storage_level);
-  void check_epoch_finish(size_t n);
 
 protected:
   explicit HierarchicalDataPlane(HierarchicalDataPlane *hdp);
@@ -213,6 +213,9 @@ public:
   void update(std::string worker, std::string file);
   void mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                       ssize_t requested_size);
+  void check_epoch_finish(size_t n);
+  bool get_transparent_api();
+  ControlHandler *get_control_handler();
 };
 
 #endif // BASIC_CONTROLLER_H

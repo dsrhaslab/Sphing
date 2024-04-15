@@ -1,0 +1,111 @@
+#include "dist_monarch.h"
+#include "../../../../communication/communication.h"
+#include <thread>
+
+#define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
+
+void DistMonarchPolicy::update(std::string worker, std::string file) {
+
+  if (worker_files_map.find(worker) == worker_files_map.end())
+    worker_files_map.insert({worker, std::vector<std::string>()});
+
+  worker_files_map[worker].push_back(file);
+}
+
+ssize_t DistMonarchPolicy::get_data_from_other_workers(
+    std::string self_ip, std::vector<std::string> workers_ip, FileInfo *fi,
+    uint64_t offset, size_t n, char *result) {
+
+  for (auto worker : workers_ip) {
+    if (worker != self_ip) {
+      if (!worker_files_map[worker].empty() &&
+          std::find(worker_files_map[worker].begin(),
+                    worker_files_map[worker].end(),
+                    fi->get_name()) != worker_files_map[worker].end()) {
+        size_t requested_size =
+            n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
+
+        ssize_t r = -3;
+        int count = 0;
+        while (!(r > 0) && count < 1) {
+// MODULAR: request para exchange de dados
+#if defined(INCLUDE_TCP)
+          TcpMessaging *tcp_messaging = new TcpMessaging();
+          r = tcp_messaging->send_exchange_request(
+              worker, fi, result, offset, requested_size, debug_logger);
+#endif
+          count++;
+        }
+
+        if (offset == 0 &&
+            r == requested_size) { // lança numa thread o prefetcher para no
+                                   // caso de TFRecords ir buscar o resto
+                                   // dos ficheiros
+          std::thread mem_prefetcher(&DistMonarchPolicy::mem_prefetcher, this,
+                                     worker, result, fi, requested_size);
+          mem_prefetcher.detach();
+        }
+
+        if (r > 0)
+          return r;
+      }
+    }
+  }
+}
+
+void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
+                                       FileInfo *fi, ssize_t requested_size) {
+  char *file = new char[MAX_FILE_SIZE];
+  memcpy(file, result, requested_size);
+  bool b = false;
+
+  {
+    boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
+    if ((*files_caching).find(fi->get_name()) == (*files_caching).end()) {
+      while (!b)
+        b = ((*files_caching)
+                 .emplace(fi->get_name(),
+                          std::pair<int, char *>(requested_size, file)))
+                .second;
+    }
+  }
+
+  int offset = requested_size;
+  int i = 0;
+  requested_size = requested_size + offset > fi->_get_size()
+                       ? fi->_get_size() - offset
+                       : requested_size;
+  while (requested_size > 0) {
+    char buf[requested_size];
+    ssize_t r = -3;
+
+    while (r != requested_size) {
+#if defined(INCLUDE_TCP)
+      TcpMessaging *tcp_messaging = new TcpMessaging();
+      r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
+                                               requested_size, debug_logger);
+#endif
+      if (r == -1) { // significa que houve algum problema no exchange request
+        return;
+      }
+    }
+    {
+      boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
+      b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
+      if (!b) { // não está nos ficheiros cached, então é preciso meter lá
+        memcpy((*files_caching)[fi->get_name()].second + offset, buf,
+               requested_size);
+        // files_caching[fi->get_name()].first += requested_size;
+        i = (*files_caching)[fi->get_name()].first.load() + requested_size;
+        (*files_caching)[fi->get_name()].first.exchange(i);
+      }
+    }
+
+    if (b)
+      break;
+    offset += requested_size;
+    requested_size = requested_size + offset > fi->_get_size()
+                         ? fi->_get_size() - offset
+                         : requested_size;
+  }
+}

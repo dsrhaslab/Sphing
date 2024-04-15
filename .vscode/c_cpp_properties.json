@@ -4,9 +4,13 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/home/tgvp/HASLab/dependencies/yaml-cpp/include"
+                "/home/tgvp/HASLab/dependencies/yaml-cpp/include",
+                "/home/tgvp/HASLab/dependencies/abseil-cpp/build",
+                "/home/tgvp/HASLab/dependencies/**"
             ],
-            "defines": [],
+            "defines": [
+                "INCLUDE_TCP"
+            ],
             "compilerPath": "/usr/bin/gcc",
             "cStandard": "c17",
             "cppStandard": "gnu++17",

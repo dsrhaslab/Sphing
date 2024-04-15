@@ -42,7 +42,8 @@ void TcpMessaging::updater(HierarchicalDataPlane *hdp) {
     int client = accept(server_socket, (struct sockaddr *)&client_address,
                         (socklen_t *)&c_size);
 
-    // receive updates from workers
+    // receive updates from workers -> isto já é próprio da estratégia do
+    // DistMonarch tho...
     {
       std::unique_lock<std::mutex> lock(map_mutex);
       uint32_t ntw_size;
@@ -174,7 +175,7 @@ void TcpMessaging::sender(int client, std::string file, int offset, int size,
 ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                                             char *result, uint64_t offset,
                                             size_t requested_size,
-                                            HierarchicalDataPlane *hdp) {
+                                            Logger *debug_logger) {
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
@@ -211,8 +212,8 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
     close(client);
 
     if (total == requested_size) {
-      if (hdp->debug_logger->is_activated())
-        hdp->debug_logger->_write(
+      if (debug_logger->is_activated())
+        debug_logger->_write(
             "Tried to read from offset: " + std::to_string(offset) +
             " which goes beyound file size: " +
             std::to_string(fi->_get_size()) + " name: " + fi->get_name());

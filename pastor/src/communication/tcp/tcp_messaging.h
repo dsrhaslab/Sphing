@@ -11,7 +11,7 @@ public:
               HierarchicalDataPlane *hdp);
   ssize_t send_exchange_request(std::string worker, FileInfo *fi, char *result,
                                 uint64_t offset, size_t requested_size,
-                                HierarchicalDataPlane *hdp);
+                                Logger *debug_logger);
 };
 
 #endif // TCP_MESSAGING_H

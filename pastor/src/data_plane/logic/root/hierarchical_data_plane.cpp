@@ -22,7 +22,6 @@
 #include "../../../communication/communication.h"
 
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
-#define MAX_FILE_SIZE 125072862      // biggest file size in TFRecords
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
@@ -81,6 +80,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 
 #if defined(INCLUDE_TCP)
+  // só se estiver a usar a estratégia do DistMonarch é que o updater interessa
   auto updater = std::thread(&TcpMessaging::updater, this);
   updater.detach();
   auto exchanger = std::thread(&TcpMessaging::exchanger, this);
@@ -370,65 +370,6 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
   return bytes_size;
 }
 
-// MODULAR: fazer o prefetching do resto de ficheiros para TFRecords
-void HierarchicalDataPlane::mem_prefetcher(std::string worker, char *result,
-                                           FileInfo *fi,
-                                           ssize_t requested_size) {
-  char *file = new char[MAX_FILE_SIZE];
-  memcpy(file, result, requested_size);
-  bool b = false;
-
-  {
-    boost::unique_lock<boost::shared_mutex> lock(erase_mutex);
-    if (files_caching.find(fi->get_name()) == files_caching.end()) {
-      while (!b)
-        b = (files_caching.emplace(
-                 fi->get_name(), std::pair<int, char *>(requested_size, file)))
-                .second;
-    }
-  }
-
-  int offset = requested_size;
-  int i = 0;
-  requested_size = requested_size + offset > fi->_get_size()
-                       ? fi->_get_size() - offset
-                       : requested_size;
-  while (requested_size > 0) {
-    char buf[requested_size];
-    ssize_t r = -3;
-
-    while (r != requested_size) {
-// MODULAR: pede o resto dos dados ao worker -> no HVAC isto não existe (?)
-#if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging = new TcpMessaging();
-      r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
-                                               requested_size, this);
-#endif
-      if (r == -1) { // significa que houve algum problema no exchange request
-        return;
-      }
-    }
-    {
-      boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
-      b = files_caching.find(fi->get_name()) == files_caching.end();
-      if (!b) { // não está nos ficheiros cached, então é preciso meter lá
-        memcpy(files_caching[fi->get_name()].second + offset, buf,
-               requested_size);
-        // files_caching[fi->get_name()].first += requested_size;
-        i = files_caching[fi->get_name()].first.load() + requested_size;
-        files_caching[fi->get_name()].first.exchange(i);
-      }
-    }
-
-    if (b)
-      break;
-    offset += requested_size;
-    requested_size = requested_size + offset > fi->_get_size()
-                         ? fi->_get_size() - offset
-                         : requested_size;
-  }
-}
-
 // TODO needs to call a new read from fs to deal with
 // !has_shared_file_descriptor that accepts the fd.
 // TODO break this function in two (transparent and non-transparent)
@@ -465,43 +406,14 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // MODULAR: verifica se tem o ficheiro, se não tiver vai buscar a algum
     // sítio que tenha -> na estratégia do HVAC não precisa de fazer o loop a
     // ver se algum tem
-    if (!found)
-      for (auto worker : workers_ip) {
-        if (worker != self_ip) {
-          if (!worker_files_map[worker].empty() &&
-              std::find(worker_files_map[worker].begin(),
-                        worker_files_map[worker].end(),
-                        fi->get_name()) != worker_files_map[worker].end()) {
-            size_t requested_size =
-                n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
-
-            ssize_t r = -3;
-            int count = 0;
-            while (!(r > 0) && count < 1) {
-// MODULAR: request para exchange de dados
-#if defined(INCLUDE_TCP)
-              TcpMessaging *tcp_messaging = new TcpMessaging();
-              r = tcp_messaging->send_exchange_request(
-                  worker, fi, result, offset, requested_size, this);
-#endif
-              count++;
-            }
-
-            if (offset == 0 &&
-                r == requested_size) { // lança numa thread o prefetcher para no
-                                       // caso de TFRecords ir buscar o resto
-                                       // dos ficheiros
-              std::thread mem_prefetcher(&HierarchicalDataPlane::mem_prefetcher,
-                                         this, worker, result, fi,
-                                         requested_size);
-              mem_prefetcher.detach();
-            }
-
-            if (r > 0)
-              return r;
-          }
-        }
+    if (!found) {
+      ssize_t r = get_data_from_other_workers(
+          self_ip, workers_ip, fi, offset, n,
+          result); // adicionar DistMonarchPolicy à classe
+      if (r > 0) {
+        return r;
       }
+    }
   }
 
   if (debug_logger->is_activated())
