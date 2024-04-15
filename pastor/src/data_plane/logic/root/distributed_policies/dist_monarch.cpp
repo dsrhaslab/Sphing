@@ -4,12 +4,14 @@
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
 
+// check where worker_files_map is being used in hierarchical_data_plane
+
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
-  if (worker_files_map.find(worker) == worker_files_map.end())
-    worker_files_map.insert({worker, std::vector<std::string>()});
+  if ((*worker_files_map).find(worker) == (*worker_files_map).end())
+    (*worker_files_map).insert({worker, std::vector<std::string>()});
 
-  worker_files_map[worker].push_back(file);
+  (*worker_files_map)[worker].push_back(file);
 }
 
 ssize_t DistMonarchPolicy::get_data_from_other_workers(
@@ -18,10 +20,10 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(
 
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      if (!worker_files_map[worker].empty() &&
-          std::find(worker_files_map[worker].begin(),
-                    worker_files_map[worker].end(),
-                    fi->get_name()) != worker_files_map[worker].end()) {
+      if (!(*worker_files_map)[worker].empty() &&
+          std::find((*worker_files_map)[worker].begin(),
+                    (*worker_files_map)[worker].end(),
+                    fi->get_name()) != (*worker_files_map)[worker].end()) {
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
@@ -108,4 +110,15 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                          ? fi->_get_size() - offset
                          : requested_size;
   }
+}
+
+DistMonarchPolicy::DistMonarchPolicy(
+    boost::shared_mutex *erase_mutex,
+    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
+    std::map<std::string, std::vector<std::string>> *worker_files_map,
+    Logger *debug_logger) {
+  erase_mutex = erase_mutex;
+  files_caching = files_caching;
+  worker_files_map = worker_files_map;
+  debug_logger = debug_logger;
 }

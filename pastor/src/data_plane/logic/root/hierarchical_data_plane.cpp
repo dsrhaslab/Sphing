@@ -56,6 +56,8 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   transparent_api = false;
   uses_large_seq_reads = true;
   epoch_size_signal = 0;
+  dist_monarch_policy = new DistMonarchPolicy(&erase_mutex, &files_caching,
+                                              &worker_files_map, debug_logger);
   std::cout << "HP" << std::endl << std::flush;
   /*std::cout << "Using Boost "
         << BOOST_VERSION / 100000     << "."  // major version
@@ -407,7 +409,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // sítio que tenha -> na estratégia do HVAC não precisa de fazer o loop a
     // ver se algum tem
     if (!found) {
-      ssize_t r = get_data_from_other_workers(
+      ssize_t r = dist_monarch_policy->get_data_from_other_workers(
           self_ip, workers_ip, fi, offset, n,
           result); // adicionar DistMonarchPolicy à classe
       if (r > 0) {

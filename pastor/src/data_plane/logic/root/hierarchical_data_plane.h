@@ -11,6 +11,7 @@
 #include "../metadata/file.h"
 #include "../metadata/metadata_container_service.h"
 #include "../metadata/placed_file_info.h"
+#include "distributed_policies/dist_monarch.h"
 #include "profiling/profiler_proxy.h"
 #include "profiling/profiling_service.h"
 #include "rate_limiting/client_watch_rate_limiter.h"
@@ -79,6 +80,7 @@ public:
   std::vector<std::string> workers_ip;
   // std::map<std::string, std::pair<std::atomic<int>, char*>> files_caching;
   std::map<std::string, std::pair<std::atomic<int>, char *>> files_caching;
+  DistMonarchPolicy *dist_monarch_policy;
 
   MetadataContainerService<FileInfo> *metadata_container;
   std::vector<std::vector<DataStorageDriver *>> storage_hierarchical_matrix;
