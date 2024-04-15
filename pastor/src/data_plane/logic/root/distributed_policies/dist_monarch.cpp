@@ -8,31 +8,33 @@
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
-  if ((*worker_files_map).find(worker) == (*worker_files_map).end())
-    (*worker_files_map).insert({worker, std::vector<std::string>()});
+  if (worker_files_map.find(worker) == worker_files_map.end())
+    worker_files_map.insert({worker, std::vector<std::string>()});
 
-  (*worker_files_map)[worker].push_back(file);
+  worker_files_map[worker].push_back(file);
 }
 
-ssize_t DistMonarchPolicy::get_data_from_other_workers(
-    std::string self_ip, std::vector<std::string> workers_ip, FileInfo *fi,
-    uint64_t offset, size_t n, char *result) {
+ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
+                                                       uint64_t offset,
+                                                       size_t n, char *result) {
 
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      if (!(*worker_files_map)[worker].empty() &&
-          std::find((*worker_files_map)[worker].begin(),
-                    (*worker_files_map)[worker].end(),
-                    fi->get_name()) != (*worker_files_map)[worker].end()) {
+      if (!worker_files_map[worker].empty() &&
+          std::find(worker_files_map[worker].begin(),
+                    worker_files_map[worker].end(),
+                    fi->get_name()) != worker_files_map[worker].end()) {
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
         ssize_t r = -3;
         int count = 0;
         while (!(r > 0) && count < 1) {
-// MODULAR: request para exchange de dados
+
 #if defined(INCLUDE_TCP)
-          TcpMessaging *tcp_messaging = new TcpMessaging();
+          TcpMessaging *tcp_messaging =
+              new TcpMessaging(self_ip, workers_ip, storage_hierarchical_matrix,
+                               metadata_container, matrix_index);
           r = tcp_messaging->send_exchange_request(
               worker, fi, result, offset, requested_size, debug_logger);
 #endif
@@ -53,6 +55,8 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(
       }
     }
   }
+
+  return 0;
 }
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
@@ -82,11 +86,15 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
 
     while (r != requested_size) {
+
 #if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging = new TcpMessaging();
+      TcpMessaging *tcp_messaging =
+          new TcpMessaging(self_ip, workers_ip, storage_hierarchical_matrix,
+                           metadata_container, matrix_index);
       r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
                                                requested_size, debug_logger);
 #endif
+
       if (r == -1) { // significa que houve algum problema no exchange request
         return;
       }
@@ -94,6 +102,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
+
       if (!b) { // não está nos ficheiros cached, então é preciso meter lá
         memcpy((*files_caching)[fi->get_name()].second + offset, buf,
                requested_size);
@@ -115,10 +124,38 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 DistMonarchPolicy::DistMonarchPolicy(
     boost::shared_mutex *erase_mutex,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
-    std::map<std::string, std::vector<std::string>> *worker_files_map,
+    std::map<std::string, std::vector<std::string>> worker_files_map,
     Logger *debug_logger) {
   erase_mutex = erase_mutex;
   files_caching = files_caching;
   worker_files_map = worker_files_map;
   debug_logger = debug_logger;
+}
+
+DistMonarchPolicy::DistMonarchPolicy(
+    boost::shared_mutex *erase_mutex,
+    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
+    Logger *debug_logger) {
+  erase_mutex = erase_mutex;
+  files_caching = files_caching;
+  worker_files_map = std::map<std::string, std::vector<std::string>>();
+  debug_logger = debug_logger;
+}
+
+DistMonarchPolicy::DistMonarchPolicy(
+    std::string self_ip, std::vector<std::string> workers_ip,
+    boost::shared_mutex *erase_mutex,
+    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
+    Logger *debug_logger,
+    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
+    int *matrix_index, MetadataContainerService<FileInfo> *metadata_container) {
+  self_ip = self_ip;
+  workers_ip = workers_ip;
+  erase_mutex = erase_mutex;
+  files_caching = files_caching;
+  worker_files_map = std::map<std::string, std::vector<std::string>>();
+  debug_logger = debug_logger;
+  storage_hierarchical_matrix = storage_hierarchical_matrix;
+  matrix_index = matrix_index;
+  metadata_container = metadata_container;
 }

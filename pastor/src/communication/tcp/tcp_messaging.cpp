@@ -2,15 +2,14 @@
 #include <arpa/inet.h>
 #include <iostream>
 #include <mutex>
-#include <string.h>
 #include <sys/socket.h>
-#include <vector>
+#include <thread>
 
 #define UPDATER_PORT 50051
 #define EXCHANGER_PORT 50052
 
-void TcpMessaging::updater(HierarchicalDataPlane *hdp) {
-  int num_workers = hdp->workers_ip.size();
+void TcpMessaging::updater(Policy *policy) {
+  int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
@@ -23,7 +22,7 @@ void TcpMessaging::updater(HierarchicalDataPlane *hdp) {
   int c_size = sizeof(client_address);
   struct sockaddr_in address;
   address.sin_family = AF_INET;
-  address.sin_addr.s_addr = inet_addr(hdp->self_ip.c_str());
+  address.sin_addr.s_addr = inet_addr(self_ip.c_str());
   address.sin_port = htons(UPDATER_PORT);
 
   std::mutex map_mutex;
@@ -63,15 +62,16 @@ void TcpMessaging::updater(HierarchicalDataPlane *hdp) {
       worker = worker.substr(0, received_size);
 
       // update known workers and files
-      hdp->update(worker, file);
+      policy->update(worker, file);
     }
 
     close(client);
   }
 }
 
-void TcpMessaging::exchanger(HierarchicalDataPlane *hdp) {
-  int num_workers = hdp->workers_ip.size();
+void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
+                             std::string self_ip) {
+  int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
@@ -84,7 +84,7 @@ void TcpMessaging::exchanger(HierarchicalDataPlane *hdp) {
   int c_size = sizeof(client_address);
   struct sockaddr_in address;
   address.sin_family = AF_INET;
-  address.sin_addr.s_addr = inet_addr(hdp->self_ip.c_str());
+  address.sin_addr.s_addr = inet_addr(self_ip.c_str());
   address.sin_port = htons(EXCHANGER_PORT);
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
@@ -121,17 +121,17 @@ void TcpMessaging::exchanger(HierarchicalDataPlane *hdp) {
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    auto *fi = hdp->metadata_container->get_metadata(file);
+    auto *fi = metadata_container->get_metadata(file);
 
-    auto sender = std::thread(&TcpMessaging::sender, this, client, file, offset,
-                              size, hdp);
+    auto sender =
+        std::thread(&TcpMessaging::sender, client, file, offset, size, this);
     sender.detach();
   }
 }
 
-void TcpMessaging::sender(int client, std::string file, int offset, int size,
-                          HierarchicalDataPlane *hdp) {
-  auto *fi = hdp->metadata_container->get_metadata(file);
+void TcpMessaging::sender(int client, std::string self_ip, std::string file,
+                          int offset, int size) {
+  auto *fi = metadata_container->get_metadata(file);
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -143,17 +143,17 @@ void TcpMessaging::sender(int client, std::string file, int offset, int size,
                 static_cast<off_t>(offset));
   } else {
     auto level = fi->get_storage_level();
-    hdp->get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
+    get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
     fd = fi->get_file_descriptor(level);
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-    hdp->get_fs_driver(level)->close_descriptor(fi, true);
+    get_fs_driver(level)->close_descriptor(fi, true);
   }
 
   ssize_t sent = -1;
   if (r > 0) {
     sent = send(client, buf, r, 0);
   } else {
-    std::cout << hdp->self_ip << " tried reading " << size << " from "
+    std::cout << self_ip << " tried reading " << size << " from "
               << fi->get_name() << " on offset " << offset << "and read" << r
               << " characters." << std::endl;
   }
@@ -223,4 +223,24 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
   }
 
   return -1;
+}
+
+FileSystemDriver *TcpMessaging::get_fs_driver(int level) {
+  auto *driver = (*storage_hierarchical_matrix)[*matrix_index][level];
+  if (driver->alloc_type()) {
+    return (FileSystemDriver *)(((AllocableDataStorageDriver *)driver)
+                                    ->get_base_storage_driver());
+  }
+  return (FileSystemDriver *)driver;
+}
+
+TcpMessaging::TcpMessaging(
+    std::string self_ip, std::vector<std::string> workers_ip,
+    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
+    MetadataContainerService<FileInfo> *metadata_container, int *matrix_index) {
+  self_ip = self_ip;
+  workers_ip = workers_ip;
+  storage_hierarchical_matrix = storage_hierarchical_matrix;
+  matrix_index = matrix_index;
+  metadata_container = metadata_container;
 }

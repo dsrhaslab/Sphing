@@ -56,8 +56,9 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   transparent_api = false;
   uses_large_seq_reads = true;
   epoch_size_signal = 0;
-  dist_monarch_policy = new DistMonarchPolicy(&erase_mutex, &files_caching,
-                                              &worker_files_map, debug_logger);
+  distribution_policy = new DistMonarchPolicy(
+      self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+      &storage_hierarchical_matrix, &matrix_index, metadata_container);
   std::cout << "HP" << std::endl << std::flush;
   /*std::cout << "Using Boost "
         << BOOST_VERSION / 100000     << "."  // major version
@@ -82,53 +83,17 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 
 #if defined(INCLUDE_TCP)
+  TcpMessaging *tcp_messaging =
+      new TcpMessaging(self_ip, workers_ip, &storage_hierarchical_matrix,
+                       metadata_container, &matrix_index);
   // só se estiver a usar a estratégia do DistMonarch é que o updater interessa
-  auto updater = std::thread(&TcpMessaging::updater, this);
+  auto updater =
+      std::thread(&TcpMessaging::updater, tcp_messaging, distribution_policy);
   updater.detach();
-  auto exchanger = std::thread(&TcpMessaging::exchanger, this);
+  auto exchanger =
+      std::thread(&TcpMessaging::exchanger, tcp_messaging, workers_ip, self_ip);
   exchanger.detach();
 #endif
-}
-
-// o que cada worker tem -> no HVAC isto não é preciso, porque é apenas por hash
-void HierarchicalDataPlane::update(std::string worker, std::string file) {
-  if (worker_files_map.find(worker) == worker_files_map.end())
-    worker_files_map.insert({worker, std::vector<std::string>()});
-
-  worker_files_map[worker].push_back(file);
-}
-
-HierarchicalDataPlane::HierarchicalDataPlane(HierarchicalDataPlane *hdp) {
-  std::cout << "HP 2" << std::endl << std::flush;
-  neighbours_index = 0;
-  placed_samples = 0;
-  storage_sync_timeout = hdp->storage_sync_timeout;
-  instance_id = hdp->instance_id;
-  matrix_index = hdp->matrix_index;
-  rank = hdp->rank;
-  world_size = hdp->world_size;
-  worker_id = hdp->worker_id;
-  num_workers = hdp->num_workers;
-  reached_stability = false;
-  synchronization_thread_pool = hdp->synchronization_thread_pool;
-  storage_hierarchical_matrix = hdp->storage_hierarchical_matrix;
-  storage_hierarchy_size = hdp->storage_hierarchy_size;
-  metadata_container = hdp->metadata_container;
-  storage_hierarchy_thread_pools = hdp->storage_hierarchy_thread_pools;
-  total_used_threads = hdp->total_used_threads;
-  shared_thread_pool = hdp->shared_thread_pool;
-  debug_logger = hdp->debug_logger;
-  rate_limiter = hdp->rate_limiter;
-  profiler = hdp->profiler;
-  profiling_service = hdp->profiling_service;
-  control_handler = hdp->control_handler;
-  type = hdp->type;
-  uses_large_seq_reads = hdp->uses_large_seq_reads;
-  epoch_size_signal = hdp->epoch_size_signal;
-
-  workers_ip = hdp->workers_ip;
-  self_ip = hdp->self_ip;
-  worker_files_map = hdp->worker_files_map;
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
@@ -404,13 +369,9 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
         return requested_size;
       }
     }
-
-    // MODULAR: verifica se tem o ficheiro, se não tiver vai buscar a algum
-    // sítio que tenha -> na estratégia do HVAC não precisa de fazer o loop a
-    // ver se algum tem
     if (!found) {
-      ssize_t r = dist_monarch_policy->get_data_from_other_workers(
-          self_ip, workers_ip, fi, offset, n,
+      ssize_t r = distribution_policy->get_data_from_other_workers(
+          fi, offset, n,
           result); // adicionar DistMonarchPolicy à classe
       if (r > 0) {
         return r;

@@ -16,8 +16,6 @@
 #include "profiling/profiling_service.h"
 #include "rate_limiting/client_watch_rate_limiter.h"
 #include "rate_limiting/rate_limiter.h"
-#include "storage_drivers/data_storage_driver.h"
-#include "storage_drivers/file_system_driver.h"
 #include <atomic>
 #include <thread>
 #include <vector>
@@ -75,12 +73,11 @@ public:
   bool uses_large_seq_reads;
 
   // dht::DhtRunner dht_node;
-  std::map<std::string, std::vector<std::string>> worker_files_map;
   std::string self_ip;
   std::vector<std::string> workers_ip;
   // std::map<std::string, std::pair<std::atomic<int>, char*>> files_caching;
   std::map<std::string, std::pair<std::atomic<int>, char *>> files_caching;
-  DistMonarchPolicy *dist_monarch_policy;
+  Policy *distribution_policy;
 
   MetadataContainerService<FileInfo> *metadata_container;
   std::vector<std::vector<DataStorageDriver *>> storage_hierarchical_matrix;
@@ -206,18 +203,8 @@ public:
   virtual void debug_write(const std::string &msg);
   // ssize_t base_read_aux(FileInfo *fi, char *result, uint64_t offset, size_t
   // n, bool _64_option); -> MODULAR: esta função nunca é utilizada
-  void exchanger();
-  void updater();
   // void teste();
-  ssize_t send_exchange_request(std::string worker, FileInfo *fi, char *result,
-                                uint64_t offset, size_t requested_size);
-  void sender(int client, std::string file, int offset, int size);
-  void update(std::string worker, std::string file);
-  void mem_prefetcher(std::string worker, char *result, FileInfo *fi,
-                      ssize_t requested_size);
-  void check_epoch_finish(size_t n);
-  bool get_transparent_api();
-  ControlHandler *get_control_handler();
+  // void check_epoch_finish(size_t n);
 };
 
 #endif // BASIC_CONTROLLER_H
