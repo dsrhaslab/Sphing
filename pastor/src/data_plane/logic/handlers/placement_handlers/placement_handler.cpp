@@ -24,7 +24,8 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
                                                          int target_level) {
   auto *fi = f->get_info();
   bool client_ended_read = false;
-  if (!f->is_full_read()) {
+  if (data_plane_->distribution_policy->reshapes_to_full_request() &&
+      !f->is_full_read()) {
     if (data_plane_->debug_logger->is_activated()) {
       data_plane_->debug_write(
           f->get_info()->get_name() +
@@ -49,38 +50,42 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
   }
 
   Status<ssize_t> status = NOT_FOUND;
-  if (fi->has_shareable_file_descriptors() &&
-      data_plane_->is_file_system(target_level)) {
-    auto *fs_driver = data_plane_->get_fs_driver(target_level);
-    fs_driver->open_descriptor(fi, O_RDWR | O_CREAT, 0644, false, false);
-    status = data_plane_->write(f, target_level);
 
-    if (data_plane_->profiler) {
-      data_plane_->profiler->submit_background_metadata_request("open",
-                                                                target_level);
-    }
+  if (data_plane_->distribution_policy->should_store_file(data_plane_->self_ip,
+                                                          fi)) {
+    if (fi->has_shareable_file_descriptors() &&
+        data_plane_->is_file_system(target_level)) {
+      auto *fs_driver = data_plane_->get_fs_driver(target_level);
+      fs_driver->open_descriptor(fi, O_RDWR | O_CREAT, 0644, false, false);
+      status = data_plane_->write(f, target_level);
 
-    // Leave it open for mmap or when client is still going
-    if (async_placement_) {
-      bool can_close = fs_driver->upper_level_conditional_close_descriptor(fi);
-      if (data_plane_->profiler && can_close) {
-        data_plane_->profiler->submit_background_metadata_request("close",
+      if (data_plane_->profiler) {
+        data_plane_->profiler->submit_background_metadata_request("open",
                                                                   target_level);
       }
-    }
-  } else {
-    status = data_plane_->write(f, target_level);
-  }
 
-  data_plane_->placed_samples++;
-  if (!data_plane_->get_alloc_driver(target_level)->in_memory_type())
-    delete f;
-
-  if (status.state == SUCCESS) {
-    if (data_plane_->debug_logger->is_activated()) {
-      data_plane_->debug_write(
-          fi->get_name() + " placed on level: " + std::to_string(target_level));
+      // Leave it open for mmap or when client is still going
+      if (async_placement_) {
+        bool can_close =
+            fs_driver->upper_level_conditional_close_descriptor(fi);
+        if (data_plane_->profiler && can_close) {
+          data_plane_->profiler->submit_background_metadata_request(
+              "close", target_level);
+        }
+      }
+    } else {
+      status = data_plane_->write(f, target_level);
     }
+
+    data_plane_->placed_samples++;
+    if (!data_plane_->get_alloc_driver(target_level)->in_memory_type())
+      delete f;
+
+    if (status.state == SUCCESS) {
+      if (data_plane_->debug_logger->is_activated()) {
+        data_plane_->debug_write(fi->get_name() + " placed on level: " +
+                                 std::to_string(target_level));
+      }
 // if(fi->get_storage_level() !=
 // data_plane_->storage_hierarchical_matrix[data_plane_->matrix_index].size()-1){
 /*if(data_plane_->dht){
@@ -92,18 +97,30 @@ data_plane_->self_ip + ":2510");
     }
 }else{*/
 #ifdef INCLUDE_TCP
-    if (data_plane_->distribution_policy->informs_workers_about_placements()) {
-      TcpMessaging *tcp_messaging = data_plane_->get_tcp_messaging();
-      tcp_messaging->inform_placement_to_workers(data_plane_->workers_ip,
-                                                 data_plane_->self_ip, fi);
-    }
+      if (data_plane_->distribution_policy
+              ->informs_workers_about_placements()) {
+        TcpMessaging *tcp_messaging = data_plane_->get_tcp_messaging();
+        tcp_messaging->inform_placement_to_workers(data_plane_->workers_ip,
+                                                   data_plane_->self_ip, fi);
+      }
 #endif
-    fi->loaded_to(target_level);
+      fi->loaded_to(target_level);
+    } else {
+      if (data_plane_->debug_logger->is_activated()) {
+        data_plane_->debug_write(
+            fi->get_name() +
+            " failed placement on level: " + std::to_string(target_level));
+      }
+    }
   } else {
     if (data_plane_->debug_logger->is_activated()) {
-      data_plane_->debug_write(fi->get_name() + " failed placement on level: " +
-                               std::to_string(target_level));
+      data_plane_->debug_write(
+          fi->get_name() +
+          " is not from the responsibility of worker with IP: " +
+          data_plane_->self_ip +
+          " and will not be placed in its local storage");
     }
+    status = {SUCCESS};
   }
   return status;
 }

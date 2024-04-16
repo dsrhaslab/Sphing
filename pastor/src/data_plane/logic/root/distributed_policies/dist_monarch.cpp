@@ -123,6 +123,12 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
 bool informs_workers_about_placements() { return true; }
 
+bool reshapes_to_full_request() { return true; }
+
+bool should_store_file(std::string self_ip, FileInfo *fi) {
+  return true;
+} // TODO: check this
+
 DistMonarchPolicy::DistMonarchPolicy(
     boost::shared_mutex *erase_mutex,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
