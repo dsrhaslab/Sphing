@@ -4,8 +4,6 @@
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
 
-// check where worker_files_map is being used in hierarchical_data_plane
-
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
   if (worker_files_map.find(worker) == worker_files_map.end())
@@ -121,9 +119,11 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   }
 }
 
-bool informs_workers_about_placements() { return true; }
+bool informs_workers_about_placements() {
+  return informs_workers_about_placements;
+}
 
-bool reshapes_to_full_request() { return true; }
+bool reshapes_to_full_request() { return reshapes_to_full_request; }
 
 bool should_store_file(std::string self_ip, FileInfo *fi) {
   return true;

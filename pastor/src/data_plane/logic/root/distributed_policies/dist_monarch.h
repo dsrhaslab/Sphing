@@ -23,6 +23,8 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
+  bool informs_workers_about_placements = true;
+  bool reshapes_to_full_request = true;
 
   bool informs_workers_about_placements();
   bool reshapes_to_full_request();
