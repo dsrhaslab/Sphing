@@ -6,6 +6,9 @@
 #define BASIC_CONTROLLER_H
 
 #include "../../../communication/communication.h"
+#ifdef INCLUDE_TCP
+#include "../../../communication/tcp/tcp_messaging.h"
+#endif
 #include "../../../helpers/logger.h"
 #include "../data_plane.h"
 #include "../metadata/file.h"
@@ -48,6 +51,9 @@ class HierarchicalDataPlane : public DataPlane {
   uint64_t epoch_size_signal;
   std::mutex epoch_change_mutex;
   std::atomic<bool> is_training = ATOMIC_VAR_INIT(false);
+#ifdef INCLUDE_TCP
+  TcpMessaging *tcp_messaging;
+#endif
 
 protected:
   // TODO for prefetching. If application_id not defined use instance_id.
@@ -85,6 +91,7 @@ public:
   ssize_t base_read(FileInfo *fi, char *result, uint64_t offset, size_t n,
                     bool _64_option);
   void check_epoch_finish(size_t n);
+  TcpMessaging *get_tcp_messaging();
 
 private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,

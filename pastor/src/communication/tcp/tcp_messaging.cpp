@@ -121,7 +121,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    auto *fi = metadata_container->get_metadata(file);
+    // auto *fi = metadata_container->get_metadata(file);
 
     auto sender =
         std::thread(&TcpMessaging::sender, client, file, offset, size, this);
@@ -223,6 +223,39 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
   }
 
   return -1;
+}
+
+void TcpMessaging::inform_placement_to_workers(
+    std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
+  for (std::string worker_ip : workers_ip) {
+    int client = socket(AF_INET, SOCK_STREAM, 0);
+    if (client < 0) {
+      std::cout << "Error creating socket" << std::endl;
+      exit(1);
+    }
+    int port_server = 50051;
+    struct sockaddr_in server_addr;
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_addr.s_addr = inet_addr(worker_ip.c_str());
+    server_addr.sin_port = htons(port_server);
+
+    // MODULAR: cliente anuncia que tem o ficheiro aos outros workers
+    if (connect(client, (struct sockaddr *)&server_addr, sizeof(server_addr)) ==
+        0) {
+      int size = strlen(fi->get_name().c_str());
+      uint32_t network_msg_size = htonl(size);
+      send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
+      send(client, fi->get_name().c_str(), size, 0);
+
+      size = strlen(self_ip.c_str());
+      network_msg_size = htonl(size);
+      send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
+      send(client, self_ip.c_str(), size, 0);
+      // std::cout << "Sender " << data_plane_->self_ip << " anuncia que tem o
+      // ficheiro" << fi->get_name() << "." << std::endl << std::flush;
+    }
+    close(client);
+  }
 }
 
 FileSystemDriver *TcpMessaging::get_fs_driver(int level) {

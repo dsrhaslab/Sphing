@@ -83,7 +83,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 
 #if defined(INCLUDE_TCP)
-  TcpMessaging *tcp_messaging =
+  tcp_messaging =
       new TcpMessaging(self_ip, workers_ip, &storage_hierarchical_matrix,
                        metadata_container, &matrix_index);
   // só se estiver a usar a estratégia do DistMonarch é que o updater interessa
@@ -113,6 +113,7 @@ int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
   auto filename = decode_filename(s_pathname);
 
   // open is not directed to a file in source dir
+
   if (filename.length() == s_pathname.length()) {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, mode, _64_option);
@@ -1148,3 +1149,9 @@ void HierarchicalDataPlane::synchronize_storages(int offset) {
                 std::to_string(neighbours_index));
   }
 }
+
+#ifdef INCLUDE_TCP
+TcpMessaging *HierarchicalDataPlane::get_tcp_messaging() {
+  return tcp_messaging;
+}
+#endif

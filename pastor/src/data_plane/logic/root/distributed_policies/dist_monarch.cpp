@@ -121,6 +121,8 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   }
 }
 
+bool informs_workers_about_placements() { return true; }
+
 DistMonarchPolicy::DistMonarchPolicy(
     boost::shared_mutex *erase_mutex,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,

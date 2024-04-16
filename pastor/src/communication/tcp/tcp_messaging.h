@@ -24,6 +24,8 @@ public:
   ssize_t send_exchange_request(std::string worker, FileInfo *fi, char *result,
                                 uint64_t offset, size_t requested_size,
                                 Logger *debug_logger);
+  void inform_placement_to_workers(std::vector<std::string> workers_ip,
+                                   std::string self_ip, FileInfo *fi);
   FileSystemDriver *get_fs_driver(int level);
 
   TcpMessaging(std::string self_ip, std::vector<std::string> workers_ip,
