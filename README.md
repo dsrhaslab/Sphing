@@ -66,7 +66,7 @@ $ export CXX=/opt/apps/gcc/8.3.0/bin/g++
 #### Install abseil-cpp
 
 ```shell
-$ git clone git@github.com:abseil/abseil-cpp.git
+$ git clone https://github.com/abseil/abseil-cpp.git
 $ cd abseil-cpp
 $ git checkout 20210324.2
 $ mkdir build && cd build
@@ -77,7 +77,7 @@ $ cmake --build . --target install
 #### Install yaml-cpp
 
 ```shell
-$ git clone git@github.com:jbeder/yaml-cpp.git
+$ git clone https://github.com/jbeder/yaml-cpp.git
 $ cd yaml-cpp
 $ git checkout yaml-cpp-0.6.3
 $ mkdir build && cd build
