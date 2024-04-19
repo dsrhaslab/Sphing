@@ -123,8 +123,8 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
     // auto *fi = metadata_container->get_metadata(file);
 
-    auto sender =
-        std::thread(&TcpMessaging::sender, client, file, offset, size, this);
+    auto sender = std::thread(&TcpMessaging::sender, this, client, self_ip,
+                              file, offset, size);
     sender.detach();
   }
 }

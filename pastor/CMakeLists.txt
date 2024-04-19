@@ -63,12 +63,14 @@ if (TRANSPARENT_MONARCH)
     file(GLOB_RECURSE MONARCH_HDR_FILES
             src/data_plane/interfaces/transparent/*.h
             src/data_plane/logic/*.h
-            src/helpers/*.h)
+            src/helpers/*.h
+            src/communication/tcp/*.h)
 
     file(GLOB_RECURSE MONARCH_SRC_FILES
             src/data_plane/interfaces/transparent/*.cpp
             src/data_plane/logic/*.cpp
-            src/helpers/*.cpp)
+            src/helpers/*.cpp
+            src/communication/tcp/*.cpp)
 
 else()
     message(STATUS "Building intrusive Monarch")

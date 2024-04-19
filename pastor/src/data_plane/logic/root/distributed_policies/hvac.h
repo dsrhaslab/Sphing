@@ -1,4 +1,4 @@
-#ifndef HVAC_POLICIES_H
+/*#ifndef HVAC_POLICIES_H
 #define HVAC_POLICIES_H
 
 #include "../../../../helpers/logger.h"
@@ -13,7 +13,13 @@
 #include <vector>
 
 // preciso fazer eviction random por causa das bulk transfers do Mercury
+// se um nó tiver responsável por uns dados, mas não os tiver, descarta uns dos
+// que tem e vai buscar os novos ao PFS
 class HVACPolicy : public Policy {
+private:
+  bool informs_workers_about_placements_ = true;
+  bool reshapes_to_full_request_ = true;
+
 public:
   std::string self_ip;
   std::vector<std::string> workers_ip;
@@ -59,3 +65,4 @@ public:
 };
 
 #endif // HVAC_POLICIES_H
+*/

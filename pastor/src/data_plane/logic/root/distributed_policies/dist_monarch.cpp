@@ -120,11 +120,11 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 }
 
 bool DistMonarchPolicy::informs_workers_about_placements() {
-  return informs_workers_about_placements;
+  return informs_workers_about_placements_;
 }
 
 bool DistMonarchPolicy::reshapes_to_full_request() {
-  return reshapes_to_full_request;
+  return reshapes_to_full_request_;
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {

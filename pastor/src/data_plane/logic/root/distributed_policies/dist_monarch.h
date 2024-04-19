@@ -13,6 +13,10 @@
 #include <vector>
 
 class DistMonarchPolicy : public Policy {
+private:
+  bool informs_workers_about_placements_ = true;
+  bool reshapes_to_full_request_ = true;
+
 public:
   std::string self_ip;
   std::vector<std::string> workers_ip;
@@ -23,8 +27,6 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
-  bool informs_workers_about_placements = true;
-  bool reshapes_to_full_request = true;
 
   bool informs_workers_about_placements();
   bool reshapes_to_full_request();
