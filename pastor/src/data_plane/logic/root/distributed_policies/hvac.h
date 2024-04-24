@@ -1,4 +1,4 @@
-#ifndef HVAC_POLICIES_H
+/*#ifndef HVAC_POLICIES_H
 #define HVAC_POLICIES_H
 
 #include "../../../../helpers/consistent_hash_ring.h"
@@ -19,7 +19,7 @@
 class HVACPolicy : public Policy {
 private:
   bool informs_workers_about_placements_ = false;
-  bool reshapes_to_full_request_ = true; // TODO: ????
+  bool reshapes_to_full_request_ = false; // TODO: ????
   bool receives_updates_ = false;
 
 public:
@@ -32,8 +32,6 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
-  bool informs_workers_about_placements = true;
-  bool reshapes_to_full_request = true;
   ConsistentHashRing *hash_ring;
 
   bool informs_workers_about_placements();
@@ -58,3 +56,4 @@ public:
 };
 
 #endif // HVAC_POLICIES_H
+*/

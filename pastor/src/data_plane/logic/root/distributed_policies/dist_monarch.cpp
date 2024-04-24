@@ -1,5 +1,7 @@
 #include "dist_monarch.h"
 #include "../../../../communication/communication.h"
+#include "../storage_drivers/data_storage_driver.h"
+#include "../storage_drivers/file_system_driver.h"
 #include <thread>
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
@@ -30,9 +32,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
         while (!(r > 0) && count < 1) {
 
 #if defined(INCLUDE_TCP)
-          TcpMessaging *tcp_messaging =
-              new TcpMessaging(self_ip, workers_ip, storage_hierarchical_matrix,
-                               metadata_container, matrix_index);
+          TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
           r = tcp_messaging->send_exchange_request(
               worker, fi, result, offset, requested_size, debug_logger);
 #endif
@@ -86,9 +86,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     while (r != requested_size) {
 
 #if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging =
-          new TcpMessaging(self_ip, workers_ip, storage_hierarchical_matrix,
-                           metadata_container, matrix_index);
+      TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
       r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
                                                requested_size, debug_logger);
 #endif
@@ -117,6 +115,44 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                          ? fi->_get_size() - offset
                          : requested_size;
   }
+}
+
+FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
+  auto *driver = (*storage_hierarchical_matrix)[*matrix_index][level];
+  if (driver->alloc_type()) {
+    return (FileSystemDriver *)(((AllocableDataStorageDriver *)driver)
+                                    ->get_base_storage_driver());
+  }
+  return (FileSystemDriver *)driver;
+}
+
+ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
+                                    char *buf) {
+
+  auto *fi = metadata_container->get_metadata(file);
+  auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
+  ssize_t r;
+  int fd;
+
+  if (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) == 0) {
+    fd = fi->get_file_descriptor(fi->get_storage_level());
+    r = m_pread(fi->get_file_descriptor(fi->get_storage_level()), buf, size,
+                static_cast<off_t>(offset));
+  } else {
+    auto level = fi->get_storage_level();
+    get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
+    fd = fi->get_file_descriptor(level);
+    r = m_pread(fd, buf, size, static_cast<off_t>(offset));
+    get_fs_driver(level)->close_descriptor(fi, true);
+  }
+
+  if (r <= 0) {
+    std::cout << self_ip << " tried reading " << size << " from "
+              << fi->get_name() << " on offset " << offset << "and read" << r
+              << " characters." << std::endl;
+  }
+
+  return r;
 }
 
 bool DistMonarchPolicy::informs_workers_about_placements() {

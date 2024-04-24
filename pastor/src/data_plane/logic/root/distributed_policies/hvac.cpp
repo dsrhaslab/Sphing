@@ -1,4 +1,4 @@
-#include "hvac.h"
+/*#include "hvac.h"
 #include "../../../../communication/communication.h"
 
 bool HVACPolicy::informs_workers_about_placements() {
@@ -34,15 +34,12 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     while (!(r > 0) && count < 1) {
 
 #if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging =
-          new TcpMessaging(self_ip, workers_ip, storage_hierarchical_matrix,
-                           metadata_container, matrix_index);
+      TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
       r = tcp_messaging->send_exchange_request(
           responsible_worker, fi, result, offset, requested_size, debug_logger);
 #endif
       count++;
     }
-    // TODO: prefetching
     if (r > 0)
       return r;
   }
@@ -51,23 +48,25 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                                 ssize_t requested_size) {
-  return; // TODO: HVAC does prefetching???
+  return; // TODO: HVAC does prefetching??? this is future work for HVAC
 }
 
 HVACPolicy::HVACPolicy(
-    std::string self_ip, std::vector<std::string> workers_ip,
-    boost::shared_mutex *erase_mutex,
-    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
-    Logger *debug_logger,
-    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    int *matrix_index, MetadataContainerService<FileInfo> *metadata_container) {
-  this->self_ip = self_ip;
-  this->workers_ip = workers_ip;
-  this->erase_mutex = erase_mutex;
-  this->files_caching = files_caching;
-  this->debug_logger = debug_logger;
-  this->storage_hierarchical_matrix = storage_hierarchical_matrix;
-  this->matrix_index = matrix_index;
-  this->metadata_container = metadata_container;
-  this->hash_ring = new ConsistentHashRing(workers_ip);
+    std::string self_ip_, std::vector<std::string> workers_ip_,
+    boost::shared_mutex *erase_mutex_,
+    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching_,
+    Logger *debug_logger_,
+    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix_,
+    int *matrix_index_,
+    MetadataContainerService<FileInfo> *metadata_container_) {
+  self_ip = self_ip_;
+  workers_ip = workers_ip_;
+  erase_mutex = erase_mutex_;
+  files_caching = files_caching_;
+  debug_logger = debug_logger_;
+  storage_hierarchical_matrix = storage_hierarchical_matrix_;
+  matrix_index = matrix_index_;
+  metadata_container = metadata_container_;
+  hash_ring = new ConsistentHashRing(workers_ip_);
 }
+*/

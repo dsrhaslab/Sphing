@@ -83,9 +83,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 
 #if defined(INCLUDE_TCP)
-  tcp_messaging =
-      new TcpMessaging(self_ip, workers_ip, &storage_hierarchical_matrix,
-                       metadata_container, &matrix_index);
+  tcp_messaging = new TcpMessaging(self_ip, workers_ip);
   // só se estiver a usar a estratégia do DistMonarch é que o updater interessa
   if (distribution_policy->receives_updates()) {
     auto updater =
@@ -93,8 +91,8 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 
     updater.detach();
   }
-  auto exchanger =
-      std::thread(&TcpMessaging::exchanger, tcp_messaging, workers_ip, self_ip);
+  auto exchanger = std::thread(&TcpMessaging::exchanger, tcp_messaging,
+                               workers_ip, self_ip, distribution_policy);
   exchanger.detach();
 #endif
 }

@@ -73,7 +73,7 @@ void TcpMessaging::updater(Policy *policy) {
 }
 
 void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
-                             std::string self_ip) {
+                             std::string self_ip, Policy *policy) {
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
@@ -127,40 +127,19 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     // auto *fi = metadata_container->get_metadata(file);
 
     auto sender = std::thread(&TcpMessaging::sender, this, client, self_ip,
-                              file, offset, size);
+                              file, offset, size, policy);
     sender.detach();
   }
 }
 
-void TcpMessaging::sender(
-    int client, std::string self_ip, std::string file, int offset,
-    int size) { // TODO: isto tem cenas que têm de passar para a estratégia
-  auto *fi = metadata_container->get_metadata(file);
-  auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
-  ssize_t r;
-  int fd;
+void TcpMessaging::sender(int client, std::string self_ip, std::string file,
+                          int offset, int size, Policy *policy) {
   char buf[size];
-
-  if (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) == 0) {
-    fd = fi->get_file_descriptor(fi->get_storage_level());
-    r = m_pread(fi->get_file_descriptor(fi->get_storage_level()), buf, size,
-                static_cast<off_t>(offset));
-  } else {
-    auto level = fi->get_storage_level();
-    get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
-    fd = fi->get_file_descriptor(level);
-    r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-    get_fs_driver(level)->close_descriptor(fi, true);
-  }
+  auto r = policy->get_file(file, offset, size, buf);
 
   ssize_t sent = -1;
-  if (r > 0) {
+  if (r > 0)
     sent = send(client, buf, r, 0);
-  } else {
-    std::cout << self_ip << " tried reading " << size << " from "
-              << fi->get_name() << " on offset " << offset << "and read" << r
-              << " characters." << std::endl;
-  }
 
   shutdown(client, SHUT_WR);
 
@@ -262,22 +241,8 @@ void TcpMessaging::inform_placement_to_workers(
   }
 }
 
-FileSystemDriver *TcpMessaging::get_fs_driver(int level) {
-  auto *driver = (*storage_hierarchical_matrix)[*matrix_index][level];
-  if (driver->alloc_type()) {
-    return (FileSystemDriver *)(((AllocableDataStorageDriver *)driver)
-                                    ->get_base_storage_driver());
-  }
-  return (FileSystemDriver *)driver;
-}
-
-TcpMessaging::TcpMessaging(
-    std::string self_ip, std::vector<std::string> workers_ip,
-    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    MetadataContainerService<FileInfo> *metadata_container, int *matrix_index) {
+TcpMessaging::TcpMessaging(std::string self_ip,
+                           std::vector<std::string> workers_ip) {
   self_ip = self_ip;
   workers_ip = workers_ip;
-  storage_hierarchical_matrix = storage_hierarchical_matrix;
-  matrix_index = matrix_index;
-  metadata_container = metadata_container;
 }
