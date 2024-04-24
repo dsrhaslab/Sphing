@@ -131,26 +131,7 @@ bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
   return true;
 } // TODO: check this
 
-DistMonarchPolicy::DistMonarchPolicy(
-    boost::shared_mutex *erase_mutex,
-    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
-    std::map<std::string, std::vector<std::string>> worker_files_map,
-    Logger *debug_logger) {
-  erase_mutex = erase_mutex;
-  files_caching = files_caching;
-  worker_files_map = worker_files_map;
-  debug_logger = debug_logger;
-}
-
-DistMonarchPolicy::DistMonarchPolicy(
-    boost::shared_mutex *erase_mutex,
-    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
-    Logger *debug_logger) {
-  erase_mutex = erase_mutex;
-  files_caching = files_caching;
-  worker_files_map = std::map<std::string, std::vector<std::string>>();
-  debug_logger = debug_logger;
-}
+bool DistMonarchPolicy::receives_updates() { return receives_updates_; }
 
 DistMonarchPolicy::DistMonarchPolicy(
     std::string self_ip, std::vector<std::string> workers_ip,

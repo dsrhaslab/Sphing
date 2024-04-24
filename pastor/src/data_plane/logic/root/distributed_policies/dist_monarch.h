@@ -16,6 +16,7 @@ class DistMonarchPolicy : public Policy {
 private:
   bool informs_workers_about_placements_ = true;
   bool reshapes_to_full_request_ = true;
+  bool receives_updates_ = true;
 
 public:
   std::string self_ip;
@@ -30,6 +31,7 @@ public:
 
   bool informs_workers_about_placements();
   bool reshapes_to_full_request();
+  bool receives_updates();
   bool should_store_file(std::string self_ip, FileInfo *fi);
   void update(std::string worker, std::string file);
   ssize_t get_data_from_other_workers(FileInfo *fi, uint64_t offset, size_t n,

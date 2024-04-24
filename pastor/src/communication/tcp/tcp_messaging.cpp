@@ -2,6 +2,7 @@
 #include <arpa/inet.h>
 #include <iostream>
 #include <mutex>
+#include <netdb.h>
 #include <sys/socket.h>
 #include <thread>
 
@@ -9,6 +10,8 @@
 #define EXCHANGER_PORT 50052
 
 void TcpMessaging::updater(Policy *policy) {
+  if (!policy->receives_updates())
+    return;
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
@@ -129,8 +132,9 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
   }
 }
 
-void TcpMessaging::sender(int client, std::string self_ip, std::string file,
-                          int offset, int size) {
+void TcpMessaging::sender(
+    int client, std::string self_ip, std::string file, int offset,
+    int size) { // TODO: isto tem cenas que têm de passar para a estratégia
   auto *fi = metadata_container->get_metadata(file);
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;

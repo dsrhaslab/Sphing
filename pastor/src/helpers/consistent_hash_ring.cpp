@@ -26,3 +26,8 @@ std::string ConsistentHashRing::get_responsible_worker(std::string key) {
 
   return ring[*it];
 }
+
+bool ConsistentHashRing::is_worker_responsible(std::string key,
+                                               std::string worker_ip) {
+  return get_responsible_worker(key) == worker_ip;
+}
