@@ -18,8 +18,6 @@ PlacementHandler::PlacementHandler(HierarchicalDataPlane *data_plane,
     : data_plane_(data_plane), placement_policy_(placement_policy),
       async_placement_(async_placement) {}
 
-// TODO: meter a política a decidir como fazer isto -> no HVAC não queremos
-// passar tudo para cima, por exemplo
 Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
                                                          int target_level) {
   auto *fi = f->get_info();

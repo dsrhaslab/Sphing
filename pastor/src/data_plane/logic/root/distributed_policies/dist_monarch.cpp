@@ -155,6 +155,16 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
   return r;
 }
 
+std::vector<std::string>
+DistMonarchPolicy::get_files_that_worker_is_responsible_for(
+    std::string self_ip) {
+  std::vector<std::string> files;
+  for (auto &file : worker_files_map[self_ip]) {
+    files.push_back(file);
+  }
+  return files;
+}
+
 bool DistMonarchPolicy::informs_workers_about_placements() {
   return informs_workers_about_placements_;
 }
@@ -166,6 +176,8 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
   return true;
 } // TODO: check this
+
+bool DistMonarchPolicy::performs_eviction() { return performs_eviction_; }
 
 bool DistMonarchPolicy::receives_updates() { return receives_updates_; }
 

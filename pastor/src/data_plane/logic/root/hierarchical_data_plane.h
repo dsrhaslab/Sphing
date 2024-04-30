@@ -15,6 +15,7 @@
 #include "../metadata/metadata_container_service.h"
 #include "../metadata/placed_file_info.h"
 #include "distributed_policies/dist_monarch.h"
+#include "distributed_policies/hvac.h"
 #include "profiling/profiler_proxy.h"
 #include "profiling/profiling_service.h"
 #include "rate_limiting/client_watch_rate_limiter.h"
@@ -117,6 +118,7 @@ private:
   void check_open_phase(FileInfo *fi, int storage_level);
   void check_close_phase(FileInfo *fi, size_t requested_size, uint64_t offset,
                          int storage_level);
+  std::string get_random_stored_file();
 
 protected:
   explicit HierarchicalDataPlane(HierarchicalDataPlane *hdp);

@@ -31,3 +31,10 @@ bool ConsistentHashRing::is_worker_responsible(std::string key,
                                                std::string worker_ip) {
   return get_responsible_worker(key) == worker_ip;
 }
+
+ConsistentHashRing::ConsistentHashRing(std::vector<std::string> workers_ip) {
+  workers_ip = workers_ip;
+  for (auto worker_ip : workers_ip) {
+    add_worker(worker_ip);
+  }
+}

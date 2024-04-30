@@ -1,4 +1,4 @@
-/*#ifndef HVAC_POLICIES_H
+#ifndef HVAC_POLICIES_H
 #define HVAC_POLICIES_H
 
 #include "../../../../helpers/consistent_hash_ring.h"
@@ -21,6 +21,9 @@ private:
   bool informs_workers_about_placements_ = false;
   bool reshapes_to_full_request_ = false; // TODO: ????
   bool receives_updates_ = false;
+  bool performs_eviction_ = true;
+
+  FileSystemDriver *get_fs_driver(int level);
 
 public:
   std::string self_ip;
@@ -32,17 +35,21 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
-  ConsistentHashRing *hash_ring;
+  ConsistentHashRing *hash_ring = new ConsistentHashRing(workers_ip);
 
+  bool performs_eviction();
   bool informs_workers_about_placements();
   bool reshapes_to_full_request();
   bool should_store_file(std::string self_ip, FileInfo *fi);
   bool receives_updates();
   void update(std::string worker, std::string file);
+  std::vector<std::string>
+  get_files_that_worker_is_responsible_for(std::string self_ip);
   ssize_t get_data_from_other_workers(FileInfo *fi, uint64_t offset, size_t n,
                                       char *result);
   void mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                       ssize_t requested_size);
+  ssize_t get_file(std::string file_name, int offset, int size, char *buf);
 
   HVACPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
@@ -56,4 +63,3 @@ public:
 };
 
 #endif // HVAC_POLICIES_H
-*/

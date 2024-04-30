@@ -33,7 +33,7 @@ option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
 option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(INCLUDE_REMOTE "Include remote communication" ON)
-option (USE_TCP "Make remote communication use TCP" ON)
+option(USE_TCP "Make remote communication use TCP" ON)
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 
 find_package(absl REQUIRED
@@ -221,7 +221,12 @@ if (BUILD_CONTROLLER_EXECUTABLE)
         file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h src/communication/grpc/control_plane/*.h)
         file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp src/communication/grpc/control_plane/*.cpp)
     else()
-        message(FATAL_ERROR "Set some communication mechanism to build the application controller")
+        if(USE_TCP)
+            file(GLOB_RECURSE CONTROLLER_HDR_FILES src/control_plane/*.h src/helpers/*.h src/communication/tcp/control_plane/*.h)
+            file(GLOB_RECURSE CONTROLLER_SRC_FILES src/control_plane/*.cpp src/helpers/*.cpp src/communication/tcp/control_plane/*.cpp)
+        else()
+            message(FATAL_ERROR "Set some communication mechanism to build the application controller")
+        endif(USE_TCP)
     endif(USE_GRPC_SERVER)
 
     add_executable(controller

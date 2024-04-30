@@ -7,7 +7,6 @@
 #include "../../metadata/strict_file_info.h"
 #include "../../root/hierarchical_data_plane.h"
 
-
 EvictionHandler::EvictionHandler(HierarchicalDataPlane *data_plane)
     : data_plane_(data_plane) {}
 

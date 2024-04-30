@@ -38,7 +38,7 @@ public:
     data_plane->init(true);
     printf("TMonarch init\n");
     data_plane->start();
-    printf("TMonarch() start()");
+    printf("TMonarch() start()\n");
     init_done = true;
     printf("End  TMonarch()\n");
   }

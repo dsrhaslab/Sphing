@@ -13,6 +13,5 @@ public:
   void add_worker(std::string worker_ip);
   std::string get_responsible_worker(std::string key);
   bool is_worker_responsible(std::string key, std::string worker_ip);
-  ConsistentHashRing(std::vector<std::string> workers_ip)
-      : workers_ip(workers_ip){};
+  ConsistentHashRing(std::vector<std::string> workers_ip);
 };

@@ -56,7 +56,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   transparent_api = false;
   uses_large_seq_reads = true;
   epoch_size_signal = 0;
-  distribution_policy = new DistMonarchPolicy(
+  distribution_policy = new HVACPolicy(
       self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
       &storage_hierarchical_matrix, &matrix_index, metadata_container);
   std::cout << "HP" << std::endl << std::flush;
@@ -342,6 +342,7 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
 // TODO needs to call a new read from fs to deal with
 // !has_shared_file_descriptor that accepts the fd.
 // TODO break this function in two (transparent and non-transparent)
+// TODO: MODULAR -> eu acho que isto faz cenas
 ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
                                          bool _64_option) {
@@ -372,9 +373,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       }
     }
     if (!found) {
-      ssize_t r = distribution_policy->get_data_from_other_workers(
-          fi, offset, n,
-          result); // adicionar DistMonarchPolicy à classe
+      ssize_t r = distribution_policy->get_data_from_other_workers(fi, offset,
+                                                                   n, result);
       if (r > 0) {
         return r;
       }
@@ -397,6 +397,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   // Started reading must be called after read so that the first read opens de
   // file if fs driver.
   if (read_status.state == SUCCESS) {
+    // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
+    // free space
     if (control_handler->check_placement_validity(
             dynamic_cast<PlacedFileInfo *>(fi))) {
       auto *f = new File(fi, offset, requested_size);
@@ -406,6 +408,20 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
 
       control_handler->place(f);
+    } else if (distribution_policy->performs_eviction()) {
+      auto fe_name = get_random_stored_file();
+      if (fe_name != "") {
+        auto *f = new File(fi, offset, requested_size);
+        auto *fe = new File(metadata_container->get_metadata(fe_name));
+        if (f->is_full_read()) {
+          memcpy(f->get_content(), result, requested_size);
+        }
+        get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
+        control_handler->place_with_eviction(f, fe);
+      } else {
+        std::cerr << "There is no file to evict. Exiting..." << std::endl;
+        exit(1);
+      }
     }
   }
   // TODO this mechanism needs to be added with prefetch + relaxed read
@@ -416,6 +432,30 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   }
   return read_status.return_value;
 }
+
+std::string HierarchicalDataPlane::get_random_stored_file() {
+  auto worker_files =
+      distribution_policy->get_files_that_worker_is_responsible_for(self_ip);
+  if (worker_files.empty()) {
+    return "";
+  }
+  int random_index = rand() % worker_files.size();
+  auto file_name = worker_files[random_index];
+  auto fi = metadata_container->get_metadata(file_name);
+  while (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) !=
+         0) {
+    worker_files.erase(worker_files.begin() + random_index);
+    if (worker_files.empty()) {
+      return "";
+    }
+    random_index = rand() % worker_files.size();
+    file_name = worker_files[random_index];
+    fi = metadata_container->get_metadata(file_name);
+  }
+
+  return file_name;
+}
+
 void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level) {
   // when using large sequential reads on intrusive open is called once.
   bool has_opened = true;
@@ -583,6 +623,7 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
   return res;
 }
 
+// MODULAR -> acho que faz cenas
 void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
                                        int flags, FileInfo *fi, off_t offset) {
   if (offset >= fi->_get_size()) {
@@ -594,8 +635,8 @@ void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
     return (void *)-1;
   }
 
-  // it's crucial that we always use this storage_level "snapshot" since it can
-  // be changes in parallel
+  // it's crucial that we always use this storage_level "snapshot" since it
+  // can be changes in parallel
   int storage_level = fi->get_storage_level();
   size_t requested_size =
       length + offset > fi->_get_size() ? fi->_get_size() - offset : length;
@@ -615,9 +656,11 @@ void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
   if (control_handler->uses_async_calls()) {
     read_status =
         mmap_from_storage(addr, length, prot, flags, fi, offset, storage_level);
-    // Started reading must be called after read so that the first read opens de
-    // file if fs driver.
+    // Started reading must be called after read so that the first read opens
+    // de file if fs driver.
     if (read_status.state == SUCCESS) {
+      // MODULAR: for HVAC, if it cannot be placed, then an eviction is made
+      // to free space
       if (control_handler->check_placement_validity(
               dynamic_cast<PlacedFileInfo *>(fi))) {
         // Since mmap does not do any I/O so Monarch brings the entire sample
@@ -627,6 +670,8 @@ void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
       }
     }
   } else {
+    // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
+    // free space
     if (control_handler->check_placement_validity(
             dynamic_cast<PlacedFileInfo *>(fi))) {
       // Monarch brings the entire sample synchronously
@@ -958,6 +1003,7 @@ void HierarchicalDataPlane::init(bool transparent_api_) {
 
 void HierarchicalDataPlane::metadata_init() {
   metadata_container->init();
+  std::cout << "Metadata container initialized!" << std::endl;
   if (debug_logger->is_activated())
     debug_write("Metadata container initialized!");
 

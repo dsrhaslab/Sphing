@@ -17,6 +17,7 @@ private:
   bool informs_workers_about_placements_ = true;
   bool reshapes_to_full_request_ = true;
   bool receives_updates_ = true;
+  bool performs_eviction_ = false;
 
 public:
   std::string self_ip;
@@ -29,6 +30,9 @@ public:
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
 
+  bool performs_eviction();
+  std::vector<std::string>
+  get_files_that_worker_is_responsible_for(std::string self_ip);
   bool informs_workers_about_placements();
   bool reshapes_to_full_request();
   bool receives_updates();

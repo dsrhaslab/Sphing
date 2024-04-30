@@ -7,6 +7,9 @@
 
 class Policy {
 public:
+  virtual std::vector<std::string>
+  get_files_that_worker_is_responsible_for(std::string self_ip) = 0;
+  virtual bool performs_eviction() = 0;
   virtual bool informs_workers_about_placements() = 0;
   virtual bool reshapes_to_full_request() = 0;
   virtual bool receives_updates() = 0;
