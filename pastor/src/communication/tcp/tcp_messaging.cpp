@@ -216,7 +216,7 @@ void TcpMessaging::inform_placement_to_workers(
       std::cout << "Error creating socket" << std::endl;
       exit(1);
     }
-    int port_server = 50051;
+    int port_server = UPDATER_PORT;
     struct sockaddr_in server_addr;
     server_addr.sin_family = AF_INET;
     server_addr.sin_addr.s_addr = inet_addr(worker_ip.c_str());

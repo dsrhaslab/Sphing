@@ -15,6 +15,7 @@
 //#include <boost/version.hpp>
 
 #include "../handlers/control_handler.h"
+#include "../metadata/strict_file_info.h"
 #include "absl/strings/strip.h"
 #include "hierarchical_data_plane.h"
 #include "hierarchical_data_plane_builder.h"
@@ -396,6 +397,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       true, fi, result, offset, requested_size, storage_level, _64_option);
   // Started reading must be called after read so that the first read opens de
   // file if fs driver.
+
   if (read_status.state == SUCCESS) {
     // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
     // free space
@@ -409,19 +411,31 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
       control_handler->place(f);
     } else if (distribution_policy->performs_eviction()) {
-      auto fe_name = get_random_stored_file();
-      if (fe_name != "") {
-        auto *f = new File(fi, offset, requested_size);
-        auto *fe = new File(metadata_container->get_metadata(fe_name));
-        if (f->is_full_read()) {
-          memcpy(f->get_content(), result, requested_size);
+
+      while (!control_handler->check_placement_validity(
+          dynamic_cast<PlacedFileInfo *>(fi))) {
+        auto fe_name = get_random_stored_file();
+
+        if (fe_name != "") {
+          auto *fe = new File(metadata_container->get_metadata(fe_name));
+          auto fe_info = fe->get_info();
+          control_handler->evict(
+              new StrictFileInfo(fe_info->get_name(), fe_info->_get_size(),
+                                 fe_info->get_storage_level(), false));
+        } else { // no more files to evict and there is not enough space to
+                 // store the file -> isn't this a problem?
+          std::cerr << "There is no file to evict. Exiting..." << std::endl;
+          exit(1);
         }
-        get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
-        control_handler->place_with_eviction(f, fe);
-      } else {
-        std::cerr << "There is no file to evict. Exiting..." << std::endl;
-        exit(1);
       }
+
+      auto *f = new File(fi, offset, requested_size);
+      if (f->is_full_read()) {
+        memcpy(f->get_content(), result, requested_size);
+      }
+      get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
+
+      control_handler->place(f);
     }
   }
   // TODO this mechanism needs to be added with prefetch + relaxed read
