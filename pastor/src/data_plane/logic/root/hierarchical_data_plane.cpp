@@ -57,9 +57,6 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   transparent_api = false;
   uses_large_seq_reads = true;
   epoch_size_signal = 0;
-  distribution_policy = new HVACPolicy(
-      self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-      &storage_hierarchical_matrix, &matrix_index, metadata_container);
   std::cout << "HP" << std::endl << std::flush;
   /*std::cout << "Using Boost "
         << BOOST_VERSION / 100000     << "."  // major version
@@ -82,6 +79,15 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 
   self_ip = workers_ip[atoi(std::getenv("TASK_ID"))];
   std::cout << "self_ip: " << self_ip << std::endl;
+
+  distribution_policy =
+      new HVACPolicy(self_ip, workers_ip, &erase_mutex, &files_caching,
+                     debug_logger, &storage_hierarchical_matrix, &matrix_index,
+                     metadata_container, hierarchy_size, control_handler);
+
+  // distribution_policy = new DistMonarchPolicy(
+  //     self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+  //     &storage_hierarchical_matrix, &matrix_index, metadata_container);
 
 #if defined(INCLUDE_TCP)
   tcp_messaging = new TcpMessaging(self_ip, workers_ip);
@@ -291,6 +297,7 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
                                      uint64_t offset, bool _64_option) {
   auto *fi = metadata_container->get_metadata_from_fildes(fildes);
   if (!fi) {
+    std::cout << "HDP_pread could not find file descriptor" << std::endl;
     if (debug_logger->is_activated()) {
       if (_64_option) {
         debug_write("Stray pread64(" + std::to_string(fildes) + ", ..., " +
@@ -388,6 +395,10 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                 " with offset: " + std::to_string(offset) +
                 " and size: " + std::to_string(requested_size));
 
+  std::cout << "client reading from level " << storage_level << " file "
+            << fi->get_name() << " with offset: " << offset
+            << " and size: " << requested_size << std::endl;
+
   // Open check phase
   if (!transparent_api && fi->has_shareable_file_descriptors() &&
       is_file_system(storage_level)) {
@@ -403,32 +414,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // free space
     if (control_handler->check_placement_validity(
             dynamic_cast<PlacedFileInfo *>(fi))) {
-      auto *f = new File(fi, offset, requested_size);
-      if (f->is_full_read()) {
-        memcpy(f->get_content(), result, requested_size);
-      }
-      get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
-
-      control_handler->place(f);
-    } else if (distribution_policy->performs_eviction()) {
-
-      while (!control_handler->check_placement_validity(
-          dynamic_cast<PlacedFileInfo *>(fi))) {
-        auto fe_name = get_random_stored_file();
-
-        if (fe_name != "") {
-          auto *fe = new File(metadata_container->get_metadata(fe_name));
-          auto fe_info = fe->get_info();
-          control_handler->evict(
-              new StrictFileInfo(fe_info->get_name(), fe_info->_get_size(),
-                                 fe_info->get_storage_level(), false));
-        } else { // no more files to evict and there is not enough space to
-                 // store the file -> isn't this a problem?
-          std::cerr << "There is no file to evict. Exiting..." << std::endl;
-          exit(1);
-        }
-      }
-
+      std::cout << "valid placement" << std::endl;
       auto *f = new File(fi, offset, requested_size);
       if (f->is_full_read()) {
         memcpy(f->get_content(), result, requested_size);
@@ -437,7 +423,37 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
       control_handler->place(f);
     }
-  }
+  } /*
+ EVICTION MUST NOT BE DONE HERE
+ else if (distribution_policy->performs_eviction()) {
+
+   while (!control_handler->check_placement_validity(
+       dynamic_cast<PlacedFileInfo *>(fi))) {
+     auto fe_name = get_random_stored_file();
+
+     if (fe_name != "") {
+       auto *fe = new File(metadata_container->get_metadata(fe_name));
+       auto fe_info = fe->get_info();
+       control_handler->evict(
+           new StrictFileInfo(fe_info->get_name(), fe_info->_get_size(),
+                              fe_info->get_storage_level(), false));
+     } else { // no more files to evict and there is not enough space to
+              // store the file -> isn't this a problem?
+       std::cerr << "There is no file to evict. Exiting..." << std::endl;
+       exit(1);
+     }
+   }
+
+   auto *f = new File(fi, offset, requested_size);
+   if (f->is_full_read()) {
+     memcpy(f->get_content(), result, requested_size);
+   }
+   get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
+
+   control_handler->place(f);
+ }
+}
+*/
   // TODO this mechanism needs to be added with prefetch + relaxed read
   // Close check phase. Transparent uses the close method for this.
   if (!transparent_api && fi->has_shareable_file_descriptors() &&
@@ -447,11 +463,27 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   return read_status.return_value;
 }
 
-std::string HierarchicalDataPlane::get_random_stored_file() {
+void HierarchicalDataPlane::evict_random_file() {
+  auto fe_name = get_random_stored_file();
+
+  if (fe_name.has_value()) {
+    auto *fe = new File(metadata_container->get_metadata(fe_name.value()));
+    auto fe_info = fe->get_info();
+    control_handler->evict(
+        new StrictFileInfo(fe_info->get_name(), fe_info->_get_size(),
+                           fe_info->get_storage_level(), false));
+  } else { // no more files to evict and there is not enough space to
+           // store the file -> isn't this a problem?
+    std::cerr << "There is no file to evict. Exiting..." << std::endl;
+    exit(1);
+  }
+}
+
+std::optional<std::string> HierarchicalDataPlane::get_random_stored_file() {
   auto worker_files =
       distribution_policy->get_files_that_worker_is_responsible_for(self_ip);
   if (worker_files.empty()) {
-    return "";
+    return {};
   }
   int random_index = rand() % worker_files.size();
   auto file_name = worker_files[random_index];
@@ -460,7 +492,7 @@ std::string HierarchicalDataPlane::get_random_stored_file() {
          0) {
     worker_files.erase(worker_files.begin() + random_index);
     if (worker_files.empty()) {
-      return "";
+      return {};
     }
     random_index = rand() % worker_files.size();
     file_name = worker_files[random_index];

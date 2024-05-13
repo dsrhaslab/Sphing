@@ -1,7 +1,6 @@
 #include "dist_monarch.h"
 #include "../../../../communication/communication.h"
 #include "../storage_drivers/data_storage_driver.h"
-#include "../storage_drivers/file_system_driver.h"
 #include <thread>
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
@@ -17,6 +16,7 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
+  std::cout << "DistMonarchPolicy::get_data_from_other_workers" << std::endl;
 
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
@@ -59,6 +59,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
+  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
@@ -128,7 +129,7 @@ FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
 
 ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
-
+  std::cout << "DistMonarchPolicy::get_file" << std::endl;
   auto *fi = metadata_container->get_metadata(file);
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
@@ -158,6 +159,8 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
 std::vector<std::string>
 DistMonarchPolicy::get_files_that_worker_is_responsible_for(
     std::string self_ip) {
+  std::cout << "DistMonarchPolicy::get_files_that_worker_is_responsible_for"
+            << std::endl;
   std::vector<std::string> files;
   for (auto &file : worker_files_map[self_ip]) {
     files.push_back(file);
@@ -174,6 +177,7 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
+  std::cout << "DistMonarchPolicy::should_store_file" << std::endl;
   return true;
 } // TODO: check this
 

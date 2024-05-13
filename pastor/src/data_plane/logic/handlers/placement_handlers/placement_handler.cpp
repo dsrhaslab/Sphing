@@ -48,7 +48,6 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
   }
 
   Status<ssize_t> status = NOT_FOUND;
-
   if (data_plane_->distribution_policy->should_store_file(data_plane_->self_ip,
                                                           fi)) {
     if (fi->has_shareable_file_descriptors() &&
@@ -152,6 +151,9 @@ Status<ssize_t> PlacementHandler::push_down_placement(File *f) {
     }
     // alloc is made with alloc_free_level
     return targeted_placement(f, level, false);
+  } else if (data_plane_->distribution_policy->performs_eviction()) {
+    data_plane_->evict_random_file();
+    push_down_placement(f);
   } else {
     // race conditions are irrelevant with reached_stability
     data_plane_->reached_stability = true;
@@ -173,6 +175,10 @@ bool PlacementHandler::check_placement_validity() {
 }
 
 bool PlacementHandler::check_placement_validity(PlacedFileInfo *pfi) {
+  std::cout << std::boolalpha << check_placement_validity() << std::endl;
+  std::cout << pfi->get_storage_level() << ":"
+            << data_plane_->storage_hierarchy_size - 1 << std::endl;
+  std::cout << pfi->begin_placement() << std::endl;
   return check_placement_validity() &&
          pfi->get_storage_level() == data_plane_->storage_hierarchy_size - 1 &&
          pfi->begin_placement();
