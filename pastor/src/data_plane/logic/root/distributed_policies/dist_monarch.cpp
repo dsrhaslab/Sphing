@@ -131,6 +131,7 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
   std::cout << "DistMonarchPolicy::get_file" << std::endl;
   auto *fi = metadata_container->get_metadata(file);
+  std::cout << "metadata_container is working" << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -185,13 +186,18 @@ bool DistMonarchPolicy::performs_eviction() { return performs_eviction_; }
 
 bool DistMonarchPolicy::receives_updates() { return receives_updates_; }
 
+void DistMonarchPolicy::set_metadata_container(
+    MetadataContainerService<FileInfo> *metadata_container_) {
+  metadata_container = metadata_container_;
+}
+
 DistMonarchPolicy::DistMonarchPolicy(
     std::string self_ip, std::vector<std::string> workers_ip,
     boost::shared_mutex *erase_mutex,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
     Logger *debug_logger,
     std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    int *matrix_index, MetadataContainerService<FileInfo> *metadata_container) {
+    int *matrix_index) {
   self_ip = self_ip;
   workers_ip = workers_ip;
   erase_mutex = erase_mutex;
@@ -200,5 +206,4 @@ DistMonarchPolicy::DistMonarchPolicy(
   debug_logger = debug_logger;
   storage_hierarchical_matrix = storage_hierarchical_matrix;
   matrix_index = matrix_index;
-  metadata_container = metadata_container;
 }

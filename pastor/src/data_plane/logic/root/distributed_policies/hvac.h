@@ -58,6 +58,8 @@ public:
   void mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                       ssize_t requested_size);
   ssize_t get_file(std::string file_name, int offset, int size, char *buf);
+  void set_metadata_container(
+      MetadataContainerService<FileInfo> *metadata_container_);
 
   HVACPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
@@ -66,8 +68,7 @@ public:
       Logger *debug_logger,
       std::vector<std::vector<DataStorageDriver *>>
           *storage_hierarchical_matrix,
-      int *matrix_index, MetadataContainerService<FileInfo> *metadata_container,
-      int hierarchy_size, ControlHandler *control_handler);
+      int *matrix_index, int hierarchy_size, ControlHandler *control_handler);
 };
 
 #endif // HVAC_POLICIES_H

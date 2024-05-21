@@ -19,6 +19,8 @@ public:
                                               size_t n, char *result) = 0;
   virtual ssize_t get_file(std::string file_name, int offset, int size,
                            char *buf) = 0;
+  virtual void set_metadata_container(
+      MetadataContainerService<FileInfo> *metadata_container_) = 0;
 };
 
 #endif // POLICY_H
