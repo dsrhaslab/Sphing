@@ -35,10 +35,26 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 #if defined(INCLUDE_TCP)
       TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
-      std::cerr << self_ip << ": will send request to " << responsible_worker
-                << " for file " << fi->get_name() << std::endl;
-      r = tcp_messaging->send_exchange_request(
-          responsible_worker, fi, result, offset, requested_size, debug_logger);
+      std::cerr << "Send request to " << responsible_worker << " for file "
+                << fi->get_name() << std::endl;
+      int n_attempts = 0;
+      while (r < 0) {
+        r = tcp_messaging->send_exchange_request(responsible_worker, fi, result,
+                                                 offset, requested_size,
+                                                 debug_logger);
+        if (r == -1) {
+          std::cerr << "could not send exchange request to "
+                    << responsible_worker << " for file " << fi->get_name()
+                    << " will sleep for " << n_attempts + 1 << " seconds."
+                    << std::endl;
+          sleep(++n_attempts);
+        } else if (r == -2) {
+          std::cerr << "didn't get response from " << responsible_worker
+                    << " for file " << fi->get_name() << " will sleep for "
+                    << n_attempts + 1 << " seconds." << std::endl;
+          sleep(++n_attempts);
+        }
+      }
 #endif
       count++;
     }
@@ -56,9 +72,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     if (r > 0) {
       return r;
     } else {
-      std::cerr << self_ip << " tried reading " << n << " from "
-                << fi->get_name() << " on offset " << offset << " and read "
-                << r << " characters." << std::endl;
+      std::cerr << "Tried reading " << n << " from " << fi->get_name()
+                << " on offset " << offset << " and read " << r
+                << " characters." << std::endl;
     }
 
   } else if (std::find(worker_files_map[self_ip].begin(),
@@ -71,7 +87,6 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                                 ssize_t requested_size) {
-  std::cerr << "HVAC mem_prefetcher" << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
@@ -142,7 +157,6 @@ FileSystemDriver *HVACPolicy::get_fs_driver(int level) {
 // TODO: fix this
 ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
                              char *buf) {
-  std::cerr << self_ip << ": HVAC::get_file " << file << std::endl;
   // print values in metadata_container
   while (metadata_container == nullptr) {
     std::cerr << "metadata_container is nullptr" << std::endl;
@@ -150,7 +164,6 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
   FileInfo *fi = metadata_container->get_metadata(
       file); // sus -> como é que o metadata_container sabe sempre esta info?
              // não sabe e estoura...
-  std::cerr << "passou do metadata_container" << std::endl;
   if (!fi) {
     std::cerr << "Ficheiro" << file << " não está no metadata_container"
               << std::endl; // TODO!!!!
@@ -180,31 +193,37 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
     }
     */
   }
+  int storage_level = fi->get_storage_level();
 
   std::cerr << "got file " << fi->get_name()
-            << " with FD: " << fi->get_file_descriptor(fi->get_storage_level())
+            << " with FD: " << fi->get_file_descriptor(storage_level)
             << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
 
-  if (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) == 0) {
-    fd = fi->get_file_descriptor(fi->get_storage_level());
-    r = m_pread(fi->get_file_descriptor(fi->get_storage_level()), buf, size,
+  if (fcntl(fi->get_file_descriptor(storage_level), F_GETFD) == 0) {
+    fd = fi->get_file_descriptor(storage_level);
+    r = m_pread(fi->get_file_descriptor(storage_level), buf, size,
                 static_cast<off_t>(offset));
-    std::cerr << "pread done" << std::endl;
+    std::cerr << "pread done " << fi->get_name() << std::endl;
   } else {
-    auto level = fi->get_storage_level();
-    get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
-    fd = fi->get_file_descriptor(level);
+    get_fs_driver(storage_level)->open_descriptor(fi, O_RDONLY, false, true);
+    std::cerr << "Opened file descriptor for file " << fi->get_name()
+              << std ::endl;
+    fd = fi->get_file_descriptor(storage_level);
+    std::cerr << "Got file descriptor: " << fd << " file " << fi->get_name()
+              << std::endl;
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-    get_fs_driver(level)->close_descriptor(fi, true);
+    std::cerr << "Pread done " << fi->get_name() << std::endl;
+    get_fs_driver(storage_level)->close_descriptor(fi, true);
+    std::cerr << "Closed file descriptor " << fi->get_name() << std::endl;
   }
 
   if (r <= 0) {
-    std::cerr << self_ip << " tried reading " << size << " from "
-              << fi->get_name() << " on offset " << offset << "and read" << r
-              << " characters." << std::endl;
+    std::cerr << "Tried reading " << size << " from " << fi->get_name()
+              << " on offset " << offset << "and read" << r << " characters."
+              << std::endl;
   }
 
   return r;
@@ -212,8 +231,6 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
 
 std::vector<std::string>
 HVACPolicy::get_files_that_worker_is_responsible_for(std::string self_ip) {
-  std::cerr << "HVACPolicy::get_files_that_worker_is_responsible_for"
-            << std::endl;
   std::vector<std::string> files;
   for (auto &file : worker_files_map[self_ip]) {
     files.push_back(file);
@@ -231,13 +248,6 @@ bool HVACPolicy::reshapes_to_full_request() {
 
 bool HVACPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
   bool answer = hash_ring->is_worker_responsible(fi->get_name(), self_ip);
-  if (answer) {
-    std::cerr << self_ip << " responsible for file " << fi->get_name()
-              << std::endl;
-  } else {
-    std::cerr << self_ip << " not responsible for file " << fi->get_name()
-              << std::endl;
-  }
   return answer;
 }
 
@@ -248,7 +258,6 @@ bool HVACPolicy::receives_updates() { return receives_updates_; }
 Status<ssize_t> HVACPolicy::base_read_from_storage(FileInfo *fi, char *result,
                                                    uint64_t offset, size_t n,
                                                    int level, bool _64_option) {
-  std::cerr << "HVAC::base_read_from_storage" << std::endl;
   Status<ssize_t> s = NOT_FOUND;
   int found_level = level;
   while (s.state == NOT_FOUND && found_level < storage_hierarchy_size) {
@@ -282,7 +291,6 @@ Status<ssize_t> HVACPolicy::base_read_from_storage(FileInfo *fi, char *result,
 
 void HVACPolicy::set_metadata_container(
     MetadataContainerService<FileInfo> *metadata_container_) {
-  std::cerr << self_ip << ": will set metadata_container" << std::endl;
   if (metadata_container_ == nullptr) {
     std::cerr << "metadata_container is nullptr" << std::endl;
   }

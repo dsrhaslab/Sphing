@@ -32,8 +32,6 @@ std::string ConsistentHashRing::get_responsible_worker(std::string key) {
     // Wrap around to the beginning of the ring
     it = sorted_keys.begin();
   }
-  std::cout << "RESPONSIBLE WORKER FOR " << key << ": " << ring[*it]
-            << std::endl;
   return ring[*it];
 }
 

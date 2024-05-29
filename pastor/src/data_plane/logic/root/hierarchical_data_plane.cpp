@@ -421,7 +421,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       // free space
       if (control_handler->check_placement_validity(
               dynamic_cast<PlacedFileInfo *>(fi))) {
-        std::cout << "valid placement" << std::endl;
+        // std::cout << "valid placement" << std::endl;
         auto *f = new File(fi, offset, requested_size);
         if (f->is_full_read()) {
           memcpy(f->get_content(), result, requested_size);
@@ -1321,7 +1321,7 @@ void HierarchicalDataPlane::start_sync_loop(int offset) {
 // Its thread since the housekeeper does not interact with the neighbours
 // storages
 void HierarchicalDataPlane::synchronize_storages(int offset) {
-  if (!reached_stability) {
+  if (!reached_stability || !distribution_policy->receives_updates()) {
     for (int i = 0; i < placed_samples; i++) {
       for (int r = 0; r < world_size; r++) {
         for (int w = 0; w < num_workers; w++) {

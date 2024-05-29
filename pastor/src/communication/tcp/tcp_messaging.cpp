@@ -103,6 +103,11 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
   while (1) {
     int client = accept(server_socket, (struct sockaddr *)&client_address,
                         (socklen_t *)&c_size);
+
+    if (client == -1) {
+      perror("accept - exchanger");
+    }
+
     struct linger so_linger;
     so_linger.l_onoff = 1;
     so_linger.l_linger = 30;
@@ -215,6 +220,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
       return -2;
   }
   perror("connecting to client - send_exchange_request");
+  close(client);
   return -1;
 }
 
