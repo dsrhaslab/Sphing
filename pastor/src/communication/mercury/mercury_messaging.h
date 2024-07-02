@@ -1,5 +1,5 @@
-#ifndef TCP_MESSAGING_H
-#define TCP_MESSAGING_H
+#ifndef MERCURY_MESSAGING_H
+#define MERCURY_MESSAGING_H
 
 #include "../../data_plane/logic/metadata/metadata_container_service.h"
 #include "../../data_plane/logic/root/distributed_policies/policy.h"
@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-class TcpMessaging {
+class MercuryMessaging {
 public:
   std::string self_ip;
   std::vector<std::string> workers_ip;
@@ -23,7 +23,7 @@ public:
   void inform_placement_to_workers(std::vector<std::string> workers_ip,
                                    std::string self_ip, FileInfo *fi);
 
-  TcpMessaging(std::string self_ip, std::vector<std::string> workers_ip);
+  MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip);
 };
 
-#endif // TCP_MESSAGING_H
+#endif // MERCURY_MESSAGING_H
