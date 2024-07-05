@@ -7,7 +7,6 @@
 #include <fcntl.h>
 #include <iostream>
 
-
 int open(const char *path, int flags, ...) {
   if (flags & O_CREAT) {
     va_list args;

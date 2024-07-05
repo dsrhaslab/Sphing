@@ -33,7 +33,8 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
           r = tcp_messaging->send_exchange_request(
               worker, fi, result, offset, requested_size, debug_logger);
-          std::cerr << "sending exchange request: " << fi->get_name() << std::endl;
+          std::cerr << "sending exchange request: " << fi->get_name()
+                    << std::endl;
 #endif
           count++;
         }
@@ -58,6 +59,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
+  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
@@ -88,7 +90,8 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
       r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
                                                requested_size, debug_logger);
-      std::cerr << "sending exchange request <prefetcher>: " << fi->get_name() << std::endl;
+      std::cerr << "sending exchange request <prefetcher>: " << fi->get_name()
+                << std::endl;
 #endif
 
       if (r == -1) { // significa que houve algum problema no exchange request
@@ -129,6 +132,7 @@ FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
 ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
   auto *fi = metadata_container->get_metadata(file);
+  std::cout << "metadata_container is working" << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -157,6 +161,8 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
 std::vector<std::string>
 DistMonarchPolicy::get_files_that_worker_is_responsible_for(
     std::string self_ip) {
+  std::cout << "DistMonarchPolicy::get_files_that_worker_is_responsible_for"
+            << std::endl;
   std::vector<std::string> files;
   for (auto &file : worker_files_map[self_ip]) {
     files.push_back(file);
@@ -173,6 +179,7 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
+  std::cout << "DistMonarchPolicy::should_store_file" << std::endl;
   return true;
 } // TODO: check this
 

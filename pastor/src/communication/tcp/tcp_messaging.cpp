@@ -72,7 +72,6 @@ void TcpMessaging::updater(Policy *policy) {
   }
 }
 
-
 void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
                              std::string self_ip, Policy *policy) {
   int num_workers = workers_ip.size();
@@ -130,8 +129,8 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    std::cerr << "Received request for file " << file
-              << " with offset " << offset << " and size " << size << std::endl;
+    std::cerr << "Received request for file " << file << " with offset "
+              << offset << " and size " << size << std::endl;
 
     // auto *fi = metadata_container->get_metadata(file);
 
@@ -152,9 +151,8 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   if (r > 0)
     sent = send(client, buf, r, 0);
   else
-    std::cerr << "Tried reading " << size << " from " << file
-              << " on offset " << offset << " and read " << r << " characters."
-              << std::endl;
+    std::cerr << "Tried reading " << size << " from " << file << " on offset "
+              << offset << " and read " << r << " characters." << std::endl;
 
   shutdown(client, SHUT_WR);
   for (;;) {

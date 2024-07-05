@@ -91,6 +91,16 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index);
   }
+  if (USE_HVAC) { // TODO: isto é temporário só para facilitar os testes
+    distribution_policy =
+        new HVACPolicy(self_ip, workers_ip, &erase_mutex, &files_caching,
+                       debug_logger, &storage_hierarchical_matrix,
+                       &matrix_index, storage_hierarchy_size, control_handler);
+  } else {
+    distribution_policy = new DistMonarchPolicy(
+        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+        &storage_hierarchical_matrix, &matrix_index);
+  }
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
@@ -393,7 +403,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       }
     }
   }
-  if (from_worker_responsibility) { 
+  if (from_worker_responsibility) {
     if (debug_logger->is_activated())
       debug_write("client reading from level " + std::to_string(storage_level) +
                   " file " + fi->get_name() +
@@ -516,6 +526,10 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   } /*
  EVICTION MUST NOT BE DONE HERE
  else if (distribution_policy->performs_eviction()) {
+    }
+  } /*
+ EVICTION MUST NOT BE DONE HERE
+ else if (distribution_policy->performs_eviction()) {
 
    while (!control_handler->check_placement_validity(
        dynamic_cast<PlacedFileInfo *>(fi))) {
@@ -540,6 +554,9 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
    }
    get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
 
+   control_handler->place(f);
+ }
+}
    control_handler->place(f);
  }
 }
@@ -1142,7 +1159,7 @@ void HierarchicalDataPlane::metadata_init() {
   metadata_container->init();
   std::cout << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
-  #if defined(INCLUDE_TCP)
+#if defined(INCLUDE_TCP)
   tcp_messaging = new TcpMessaging(self_ip, workers_ip);
   auto updater =
       std::thread(&TcpMessaging::updater, tcp_messaging, distribution_policy);
@@ -1309,8 +1326,9 @@ void HierarchicalDataPlane::set_distributed_params(int rank_, int worker_id_) {
 void HierarchicalDataPlane::start_sync_loop(int offset) {
   if (world_size == 1 && num_workers == 1)
     return;
-  while (placed_samples != metadata_container->get_iter_size()) { // TODO: HVAC must do this
-                                                     // all the time, and
+  while (placed_samples !=
+         metadata_container->get_iter_size()) { // TODO: HVAC must do this
+                                                // all the time, and
     // not only whilst the placed samples are
     // different from metadata_container?
     sleep(storage_sync_timeout);

@@ -11,10 +11,12 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+
 #include "absl/strings/str_cat.h"
 #include "file_system_driver.h"
 #include "libraries/libc_operation_headers.h"
 #include "libraries/libc_operations_enums.h"
+
 
 inline std::basic_string<char>
 FileSystemDriver::get_full_path(const std::string &filename) {
@@ -218,9 +220,9 @@ Status<ssize_t> FileSystemDriver::read(FileInfo *fi, char *result,
               << fi->get_name() << std::endl
               << std::flush;
 
-  //std::cout << "entra FileSystemDriver::read(FileInfo* fi, char* result, "
-  //             "uint64_t offset, size_t n, bool _64_option) : "
-  //          << fi->get_name() << std::endl;
+  // std::cout << "entra FileSystemDriver::read(FileInfo* fi, char* result, "
+  //              "uint64_t offset, size_t n, bool _64_option) : "
+  //           << fi->get_name() << std::endl;
 
   int fd;
 
@@ -245,11 +247,11 @@ Status<ssize_t> FileSystemDriver::read(FileInfo *fi, char *result,
     return {NOT_FOUND};
   if (_64_option)
     std::cout << "FD= " << fd << std::endl << std::flush;
-  //std::cout << "FD= " << fd << std::endl << std::flush;
+  // std::cout << "FD= " << fd << std::endl << std::flush;
   ssize_t bytes_read = read(fd, result, offset, n, _64_option);
   if (_64_option)
     std::cout << "bytes_read= " << bytes_read << std::endl << std::flush;
-  //std::cout << "bytes_read= " << bytes_read << std::endl << std::flush;
+  // std::cout << "bytes_read= " << bytes_read << std::endl << std::flush;
   if (!fi->has_shareable_file_descriptors()) {
     if (transparent_api) {
       passthrough_lib_close(fd);

@@ -35,8 +35,8 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 #if defined(INCLUDE_TCP)
       TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
-      std::cerr << "Send request to " << responsible_worker
-                << " for file " << fi->get_name() << std::endl;
+      std::cerr << "Send request to " << responsible_worker << " for file "
+                << fi->get_name() << std::endl;
       int n_attempts = 0;
       while (r < 0) {
         r = tcp_messaging->send_exchange_request(responsible_worker, fi, result,
@@ -72,9 +72,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     if (r > 0) {
       return r;
     } else {
-      std::cerr << "Tried reading " << n << " from "
-                << fi->get_name() << " on offset " << offset << " and read "
-                << r << " characters." << std::endl;
+      std::cerr << "Tried reading " << n << " from " << fi->get_name()
+                << " on offset " << offset << " and read " << r
+                << " characters." << std::endl;
     }
 
   } else if (std::find(worker_files_map[self_ip].begin(),
@@ -193,38 +193,40 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
     }
     */
   }
-    int storage_level = fi->get_storage_level();
+  int storage_level = fi->get_storage_level();
 
-    std::cerr << "got file " << fi->get_name()
-              << " with FD: " << fi->get_file_descriptor(storage_level)
+  std::cerr << "got file " << fi->get_name()
+            << " with FD: " << fi->get_file_descriptor(storage_level)
+            << std::endl;
+  auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
+  ssize_t r;
+  int fd;
+
+  if (fcntl(fi->get_file_descriptor(storage_level), F_GETFD) == 0) {
+    fd = fi->get_file_descriptor(storage_level);
+    r = m_pread(fi->get_file_descriptor(storage_level), buf, size,
+                static_cast<off_t>(offset));
+    std::cerr << "pread done " << fi->get_name() << std::endl;
+  } else {
+    get_fs_driver(storage_level)->open_descriptor(fi, O_RDONLY, false, true);
+    std::cerr << "Opened file descriptor for file " << fi->get_name()
+              << std ::endl;
+    fd = fi->get_file_descriptor(storage_level);
+    std::cerr << "Got file descriptor: " << fd << " file " << fi->get_name()
               << std::endl;
-    auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
-    ssize_t r;
-    int fd;
+    r = m_pread(fd, buf, size, static_cast<off_t>(offset));
+    std::cerr << "Pread done " << fi->get_name() << std::endl;
+    get_fs_driver(storage_level)->close_descriptor(fi, true);
+    std::cerr << "Closed file descriptor " << fi->get_name() << std::endl;
+  }
 
-    if (fcntl(fi->get_file_descriptor(storage_level), F_GETFD) == 0) {
-      fd = fi->get_file_descriptor(storage_level);
-      r = m_pread(fi->get_file_descriptor(storage_level), buf, size,
-                  static_cast<off_t>(offset));
-      std::cerr << "pread done " << fi->get_name() << std::endl;
-    } else {
-      get_fs_driver(storage_level)->open_descriptor(fi, O_RDONLY, false, true);
-      std::cerr << "Opened file descriptor for file " << fi->get_name() << std ::endl;
-      fd = fi->get_file_descriptor(storage_level);
-      std::cerr << "Got file descriptor: " << fd << " file " << fi->get_name() << std::endl;
-      r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-      std::cerr << "Pread done " << fi->get_name() << std::endl;
-      get_fs_driver(storage_level)->close_descriptor(fi, true);
-      std::cerr << "Closed file descriptor " << fi->get_name() << std::endl;
-    }
+  if (r <= 0) {
+    std::cerr << "Tried reading " << size << " from " << fi->get_name()
+              << " on offset " << offset << "and read" << r << " characters."
+              << std::endl;
+  }
 
-    if (r <= 0) {
-      std::cerr << "Tried reading " << size << " from "
-                << fi->get_name() << " on offset " << offset << "and read" << r
-                << " characters." << std::endl;
-    }
-
-    return r;
+  return r;
 }
 
 std::vector<std::string>

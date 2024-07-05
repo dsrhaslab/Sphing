@@ -41,15 +41,15 @@ T *MetadataContainerService<T>::get_metadata(const std::string &name) {
               << std::endl;
     return nullptr;
   }
-  //std::cout << "will get metadata for file " << name << std::endl;
+  // std::cout << "will get metadata for file " << name << std::endl;
   auto it = name_to_info.find(name);
   if (it == name_to_info.end()) {
     std::cout << "could not find file " << name << std::endl;
     return nullptr;
   } else {
-    //std::cout << "found metadata for file " << name << std::endl;
+    // std::cout << "found metadata for file " << name << std::endl;
     auto result = static_cast<FileInfo *>(it->second);
-    //std::cout << "EXISTO " << result->get_name() << std::endl;
+    // std::cout << "EXISTO " << result->get_name() << std::endl;
     return result;
   }
   // return name_to_info[name];
