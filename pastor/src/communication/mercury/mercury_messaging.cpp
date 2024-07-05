@@ -1,5 +1,4 @@
 #include "mercury_messaging.h"
-#include "mercury_rpc.h"
 #include <arpa/inet.h>
 #include <iostream>
 #include <mutex>
@@ -23,7 +22,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip, std::strin
                 Policy *policy) {
     
     rpc_listener_init(HG_TRUE, "verbs://" + self_ip + std::to_string(EXCHANGER_PORT), 
-                      rpc_register_updater);
+                      rpc_register_exchanger);
 
     /* possibly start a wait for a shutdown notice, would require retrieving the register boilerplate out */
 }
