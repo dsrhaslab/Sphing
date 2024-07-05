@@ -3,6 +3,7 @@
 
 #include "../../../../helpers/consistent_hash_ring.h"
 #include "../../../../helpers/logger.h"
+#include "../../handlers/control_handler.h"
 #include "../../metadata/metadata_container_service.h"
 #include "../storage_drivers/data_storage_driver.h"
 #include "../storage_drivers/file_system_driver.h"
@@ -19,11 +20,17 @@
 class HVACPolicy : public Policy {
 private:
   bool informs_workers_about_placements_ = false;
-  bool reshapes_to_full_request_ = false; // TODO: ????
+  bool reshapes_to_full_request_ =
+      true; // has to be true, otherwise it does not work correctly...
   bool receives_updates_ = false;
   bool performs_eviction_ = true;
+  int storage_hierarchy_size;
 
   FileSystemDriver *get_fs_driver(int level);
+
+  Status<ssize_t> base_read_from_storage(FileInfo *fi, char *result,
+                                         uint64_t offset, size_t n, int level,
+                                         bool _64_option);
 
 public:
   std::string self_ip;
@@ -35,7 +42,8 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
-  ConsistentHashRing *hash_ring = new ConsistentHashRing(workers_ip);
+  ConsistentHashRing *hash_ring;
+  ControlHandler *control_handler;
 
   bool performs_eviction();
   bool informs_workers_about_placements();
@@ -50,6 +58,8 @@ public:
   void mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                       ssize_t requested_size);
   ssize_t get_file(std::string file_name, int offset, int size, char *buf);
+  void set_metadata_container(
+      MetadataContainerService<FileInfo> *metadata_container_);
 
   HVACPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
@@ -58,8 +68,7 @@ public:
       Logger *debug_logger,
       std::vector<std::vector<DataStorageDriver *>>
           *storage_hierarchical_matrix,
-      int *matrix_index,
-      MetadataContainerService<FileInfo> *metadata_container);
+      int *matrix_index, int hierarchy_size, ControlHandler *control_handler);
 };
 
 #endif // HVAC_POLICIES_H

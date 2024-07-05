@@ -10,13 +10,13 @@
 #define EXCHANGER_PORT 50052
 
 void TcpMessaging::updater(Policy *policy) {
-  if (!policy->receives_updates())
-    return;
+  // if (!policy->receives_updates())
+  // return;
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
-    std::cout << "Failed to create socket descriptor. " << strerror(errno)
+    std::cerr << "Failed to create socket descriptor. " << strerror(errno)
               << std::endl;
     return;
   }
@@ -31,12 +31,12 @@ void TcpMessaging::updater(Policy *policy) {
   std::mutex map_mutex;
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
-    std::cout << "Failed to bind socket! " << strerror(errno) << std::endl;
+    std::cerr << "Failed to bind socket! " << strerror(errno) << std::endl;
     return;
   }
 
   if (listen(server_socket, num_workers) < 0) {
-    std::cout << "Failed to listen on socket! " << strerror(errno) << std::endl;
+    std::cerr << "Failed to listen on socket! " << strerror(errno) << std::endl;
     exit(EXIT_FAILURE);
   }
 
@@ -72,13 +72,14 @@ void TcpMessaging::updater(Policy *policy) {
   }
 }
 
+
 void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
                              std::string self_ip, Policy *policy) {
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
-    std::cout << "Failed to create socket descriptor. " << strerror(errno)
+    std::cerr << "Failed to create socket descriptor. " << strerror(errno)
               << std::endl;
     return;
   }
@@ -91,18 +92,23 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
   address.sin_port = htons(EXCHANGER_PORT);
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
-    std::cout << "Failed to bind socket! " << strerror(errno) << std::endl;
+    std::cerr << "Failed to bind socket! " << strerror(errno) << std::endl;
     return;
   }
 
   if (listen(server_socket, num_workers) < 0) {
-    std::cout << "Failed to listen on socket! " << strerror(errno) << std::endl;
+    std::cerr << "Failed to listen on socket! " << strerror(errno) << std::endl;
     exit(EXIT_FAILURE);
   }
 
   while (1) {
     int client = accept(server_socket, (struct sockaddr *)&client_address,
                         (socklen_t *)&c_size);
+
+    if (client == -1) {
+      perror("accept - exchanger");
+    }
+
     struct linger so_linger;
     so_linger.l_onoff = 1;
     so_linger.l_linger = 30;
@@ -124,6 +130,9 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
+    std::cerr << "Received request for file " << file
+              << " with offset " << offset << " and size " << size << std::endl;
+
     // auto *fi = metadata_container->get_metadata(file);
 
     auto sender = std::thread(&TcpMessaging::sender, this, client, self_ip,
@@ -134,24 +143,29 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
 void TcpMessaging::sender(int client, std::string self_ip, std::string file,
                           int offset, int size, Policy *policy) {
+  std::cerr << "Sender: " << file << std::endl;
   char buf[size];
   auto r = policy->get_file(file, offset, size, buf);
+  std::cerr << "Got file sender: " << file << std::endl;
 
   ssize_t sent = -1;
   if (r > 0)
     sent = send(client, buf, r, 0);
+  else
+    std::cerr << "Tried reading " << size << " from " << file
+              << " on offset " << offset << " and read " << r << " characters."
+              << std::endl;
 
   shutdown(client, SHUT_WR);
-
-  ssize_t res = recv(client, buf, size, 0);
-  while (res > 0) {
-    res = recv(client, buf, size, 0);
+  for (;;) {
+    ssize_t res = recv(client, buf, size, 0);
+    if (res < 0) {
+      perror("reading");
+      exit(1);
+    }
+    if (!res)
+      break;
   }
-  if (res < 0) {
-    perror("reading");
-    exit(EXIT_FAILURE);
-  }
-
   close(client);
 }
 
@@ -162,7 +176,9 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
-    std::cout << "Error creating socket - send_exchange_request" << std::endl;
+    perror("error creating socket - send_exchange_request");
+    // std::cerr << "Error creating socket - send_exchange_request" <<
+    // std::endl;
     return -1;
   }
 
@@ -196,15 +212,15 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
 
     if (total == requested_size) {
       if (debug_logger->is_activated())
-        debug_logger->_write(
-            "Tried to read from offset: " + std::to_string(offset) +
-            " which goes beyound file size: " +
-            std::to_string(fi->_get_size()) + " name: " + fi->get_name());
+        debug_logger->_write("[TCPMessaging] " + self_ip + " reading from " +
+                             worker + " file " + fi->get_name() +
+                             " with offset:" + std::to_string(offset) +
+                             " and size:" + std::to_string(requested_size));
       return requested_size;
     } else
       return -2;
   }
-
+  perror("connecting to client - send_exchange_request");
   return -1;
 }
 
@@ -213,7 +229,7 @@ void TcpMessaging::inform_placement_to_workers(
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
-      std::cout << "Error creating socket" << std::endl;
+      std::cerr << "Error creating socket" << std::endl;
       exit(1);
     }
     int port_server = UPDATER_PORT;
@@ -234,7 +250,7 @@ void TcpMessaging::inform_placement_to_workers(
       network_msg_size = htonl(size);
       send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
       send(client, self_ip.c_str(), size, 0);
-      // std::cout << "Sender " << data_plane_->self_ip << " anuncia que tem o
+      // std::cerr << "Sender " << data_plane_->self_ip << " anuncia que tem o
       // ficheiro" << fi->get_name() << "." << std::endl << std::flush;
     }
     close(client);

@@ -36,11 +36,14 @@ public:
     printf(
         "TMonarch() ConfigurationParser::parse(std::getenv(CONFIGS_PATH));\n");
     data_plane->init(true);
-    printf("TMonarch init\n");
+    std::time_t end_time =
+        std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+    std::cout << "TMonarch init: " << std::ctime(&end_time) << "\n";
+    // printf("TMonarch init\n");
     data_plane->start();
     printf("TMonarch() start()\n");
     init_done = true;
-    printf("End  TMonarch()\n");
+    printf("End TMonarch()\n");
   }
 
   ~TMonarch() { delete data_plane; }

@@ -26,9 +26,12 @@ static __attribute__ ((constructor)) void init_method ()
  * destroy_method: destructor of the PosixFileSystem.
  * This method will execute once the main process (main ()) has returned or exit() is called.
  */
-static __attribute__ ((destructor)) void destroy_method ()
-{
-    std::printf ("Monarch destructor\n");
+static __attribute__((destructor)) void destroy_method() {
+  auto now = std::chrono::system_clock::now();
+  std::time_t cur_time = std::chrono::system_clock::to_time_t(now);
+  auto time = std::ctime(&cur_time);
+
+  std::printf("%s: Monarch destructor\n", time);
 }
 
 /**

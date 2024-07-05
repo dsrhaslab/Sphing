@@ -6,8 +6,8 @@
 class ConsistentHashRing {
 private:
   std::vector<std::string> workers_ip;
-  std::map<int, std::string> ring;
-  std::set<int> sorted_keys;
+  std::map<size_t, std::string> ring;
+  std::set<size_t> sorted_keys;
 
 public:
   void add_worker(std::string worker_ip);

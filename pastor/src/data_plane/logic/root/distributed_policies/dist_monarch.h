@@ -45,6 +45,9 @@ public:
   ssize_t get_file(std::string file_name, int offset, int size, char *buf);
   FileSystemDriver *get_fs_driver(int level);
 
+  void set_metadata_container(
+      MetadataContainerService<FileInfo> *metadata_container_);
+
   DistMonarchPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
       boost::shared_mutex *erase_mutex,
@@ -52,8 +55,7 @@ public:
       Logger *debug_logger,
       std::vector<std::vector<DataStorageDriver *>>
           *storage_hierarchical_matrix,
-      int *matrix_index,
-      MetadataContainerService<FileInfo> *metadata_container);
+      int *matrix_index);
 };
 
 #endif // DISTMONARCH_POLICIES_H
