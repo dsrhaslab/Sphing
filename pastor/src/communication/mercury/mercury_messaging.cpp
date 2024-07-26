@@ -1,9 +1,11 @@
 #include "mercury_messaging.h"
+#include "mercury_engine.h"
+#include "mercury_rpc.h"
 #include <arpa/inet.h>
+#include <assert.h>
 #include <iostream>
 #include <mutex>
 #include <netdb.h>
-#include <thread>
 
 #define UPDATER_PORT 50051
 #define EXCHANGER_PORT 50052
@@ -12,8 +14,16 @@ void MercuryMessaging::updater(Policy *policy) {
     if (!policy->receives_updates())
         return;
 
-    rpc_listener_init(HG_TRUE, "verbs://" + self_ip + std::to_string(UPDATER_PORT), 
-                      rpc_register_updater);
+    rpc_listener_init(&(singleton->rpc_updater_id),
+                      &(singleton->rpc_updater_class),
+                      &(singleton->rpc_updater_context),
+                        HG_TRUE, 
+                        transfer_protocol + 
+                            "://" + 
+                            self_ip + 
+                            std::to_string(UPDATER_PORT),
+                        rpc_register_updater,
+                        HG_TRUE);
 
     /* possibly start a wait for a shutdown notice, would require retrieving the register boilerplate out */
 }
@@ -21,29 +31,170 @@ void MercuryMessaging::updater(Policy *policy) {
 void MercuryMessaging::exchanger(std::vector<std::string> workers_ip, std::string self_ip,
                 Policy *policy) {
     
-    rpc_listener_init(HG_TRUE, "verbs://" + self_ip + std::to_string(EXCHANGER_PORT), 
-                      rpc_register_exchanger);
+    rpc_listener_init(&(singleton->rpc_exchanger_id),
+                      &(singleton->rpc_exchanger_class),
+                      &(singleton->rpc_exchanger_context),
+                        HG_TRUE, 
+                        transfer_protocol + 
+                            "://" + 
+                            self_ip + 
+                            std::to_string(EXCHANGER_PORT), 
+                        rpc_register_exchanger,
+                        HG_FALSE);
 
     /* possibly start a wait for a shutdown notice, would require retrieving the register boilerplate out */
 }
 
-void MercuryMessaging::sender(int client, std::string self_ip, std::string file, int offset,
-            int size, Policy *policy) {
+void MercuryMessaging::sender(hg_handle_t handle) {
 
+    /* create bulk_state for callbacks (needed to free after transfer) */
+    sender_state *state = (sender_state *) malloc(sizeof(sender_state*));
+    assert(state);
+    state->handle = handle;
+
+    hg_return_t ret;
+    rpc_exchanger_in *input;
+    int offset, size;
+
+    /* decode input */
+    ret = HG_Get_input(handle, input);
+    assert(ret == HG_SUCCESS);
+
+    std::string file(input->filename);
+    offset = input->offset;
+    size   = input->requested_size;
+
+    state->buffer = calloc(1, size * sizeof(char));
+    uint64_t r = policy->get_file(file, offset, size, (char *) state->buffer);
+
+    if (size > r) {
+        state->out.ret = -2;
+    } else {
+        state->out.ret = input->requested_size;
+    }
+
+    /* register local target buffer for bulk access */
+    const struct hg_info *hgi;
+    hgi = HG_Get_info(handle);
+    assert(hgi);
+
+    /* register buffer for rdma/bulk access by server */
+    ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer,
+        &r, HG_BULK_READ_ONLY,
+        &state->bulk_handle);
+    assert(ret == 0);
+    
+    ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state,
+        HG_BULK_PUSH, hgi->addr, input->bulk_handle, 0,
+        state->bulk_handle, 0, r, HG_OP_ID_IGNORE);
+    assert(ret == 0);
+
+    //return HG_SUCCESS;
+
+    /* Main progress will cleanup its structures through the cb's args */
+    /* This is due to sharing the same context that was caught by HG_Trigger */
 }
 
-ssize_t MercuryMessaging::send_exchange_request(std::string worker, FileInfo *fi, char *result,
-                            uint64_t offset, size_t requested_size,
-                            Logger *debug_logger) {
+ssize_t MercuryMessaging::send_exchange_request(std::string worker, 
+                            FileInfo *fi, char *result, uint64_t offset, 
+                            size_t requested_size, Logger *debug_logger) {
 
+    hg_addr_t worker_addr;
+    hg_engine_addr_lookup(rpc_exchanger_class, 
+                          worker.c_str(), &worker_addr);
+
+    rpc_exchanger_in input;
+    input.filename = fi->get_name().c_str();
+    input.offset = offset;
+    input.requested_size = requested_size;
+
+    /* create new context for this specific request */
+    hg_context_t *context;
+    context = HG_Context_create(rpc_exchanger_class);
+    assert(context);
+
+    /* create handle to represent this rpc operation */
+    hg_handle_t handle;
+    hg_engine_create_handle(context, worker_addr, 
+                            rpc_exchanger_id, &handle);
+
+    /* register buffer for rdma/bulk access by server */
+    hg_return_t ret;
+    hg_bulk_t bulk_handle;
+    ret = HG_Bulk_create(rpc_exchanger_class, 1, 
+        (void **) &result, &input.requested_size, HG_BULK_WRITE_ONLY, 
+        &input.bulk_handle);
+    bulk_handle = input.bulk_handle;
+    assert(ret == 0);
+
+    ret = HG_Forward(handle, NULL, NULL, &input);
+    assert(ret == 0);
+
+    hg_engine_addr_free(rpc_exchanger_class, worker_addr);
+
+    /* Need to block until the response is dealt with */
+    /* Still need to clean sender_state through cb_send_exchange_request */
+    unsigned int actual_count;
+    ret = HG_RETURN_MAX;
+
+    while (ret != HG_SUCCESS) {
+
+        /* Keep calling Progress even in the case of timeout */
+        while(HG_Progress(context, 100) != HG_SUCCESS) ;
+
+        ret = HG_Trigger(context, 0, 1, &actual_count);
+    }
+
+    /* decode response */
+    rpc_exchanger_out out;
+    ret = HG_Get_output(handle, &out);
+    ssize_t r = out.ret;
+    assert(ret == 0);
+
+    /* clean up resources consumed by this rpc */
+    HG_Bulk_free(bulk_handle);
+    HG_Free_output(handle, &out);
+    HG_Destroy(handle);
+    HG_Context_destroy(context);
+
+    return r;
 }
 
 void MercuryMessaging::inform_placement_to_workers(std::vector<std::string> workers_ip,
                                 std::string self_ip, FileInfo *fi) {
+    hg_addr_t worker_addr;
+    for (std::string worker : workers_ip) {
+        
+        hg_engine_addr_lookup(rpc_updater_class, 
+                            worker.c_str(), &worker_addr);
 
+        /* create handle to represent this rpc operation */
+        hg_handle_t handle;
+        hg_engine_create_handle(rpc_updater_context, worker_addr, 
+                                rpc_updater_id,
+                                &handle);
+
+        rpc_updater_in input;
+        input.filename = fi->get_name().c_str();
+        input.worker = worker.c_str();
+        
+        hg_return_t ret;
+        ret = HG_Forward(handle, NULL, NULL, &input);
+        assert(ret == 0);
+
+        /* clean up resources consumed by this rpc */
+        HG_Destroy(handle);
+
+        hg_engine_addr_free(rpc_updater_class, worker_addr);
+    }
 }
 
-MercuryMessaging::MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip) {
+MercuryMessaging::MercuryMessaging(std::string self_ip, 
+                                   std::vector<std::string> workers_ip,
+                                   Policy *policy) {
     self_ip = self_ip;
     workers_ip = workers_ip;
+    policy = policy;
+    transfer_protocol = TRANSFER_PROTOCOL;
+    singleton = this;
 }
