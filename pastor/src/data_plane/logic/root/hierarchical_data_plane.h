@@ -93,6 +93,7 @@ public:
                     bool _64_option);
   void check_epoch_finish(size_t n);
   TcpMessaging *get_tcp_messaging();
+  void evict_random_file();
 
 private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,
@@ -118,7 +119,7 @@ private:
   void check_open_phase(FileInfo *fi, int storage_level);
   void check_close_phase(FileInfo *fi, size_t requested_size, uint64_t offset,
                          int storage_level);
-  std::string get_random_stored_file();
+  std::optional<std::string> get_random_stored_file();
 
 protected:
   explicit HierarchicalDataPlane(HierarchicalDataPlane *hdp);

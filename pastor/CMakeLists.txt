@@ -77,12 +77,16 @@ else()
     file(GLOB_RECURSE MONARCH_HDR_FILES
             src/data_plane/interfaces/intrusive/*.h
             src/data_plane/logic/*.h
-            src/helpers/*.h)
+            src/helpers/*.h
+            src/helpers/murmurhash3/*.h
+            )
 
     file(GLOB_RECURSE MONARCH_SRC_FILES
             src/data_plane/interfaces/intrusive/*.cpp
             src/data_plane/logic/*.cpp
-            src/helpers/*.cpp)
+            src/helpers/*.cpp
+            src/helpers/murmurhash3/*.cpp
+            )
 
 endif()
 

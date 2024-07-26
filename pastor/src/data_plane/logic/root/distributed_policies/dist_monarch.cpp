@@ -1,7 +1,6 @@
 #include "dist_monarch.h"
 #include "../../../../communication/communication.h"
 #include "../storage_drivers/data_storage_driver.h"
-#include "../storage_drivers/file_system_driver.h"
 #include <thread>
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
@@ -17,7 +16,6 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
-
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
       if (!worker_files_map[worker].empty() &&
@@ -35,6 +33,8 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
           r = tcp_messaging->send_exchange_request(
               worker, fi, result, offset, requested_size, debug_logger);
+          std::cerr << "sending exchange request: " << fi->get_name()
+                    << std::endl;
 #endif
           count++;
         }
@@ -59,6 +59,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
+  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
@@ -89,6 +90,8 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
       r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
                                                requested_size, debug_logger);
+      std::cerr << "sending exchange request <prefetcher>: " << fi->get_name()
+                << std::endl;
 #endif
 
       if (r == -1) { // significa que houve algum problema no exchange request
@@ -128,8 +131,8 @@ FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
 
 ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
-
   auto *fi = metadata_container->get_metadata(file);
+  std::cout << "metadata_container is working" << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -147,7 +150,7 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
   }
 
   if (r <= 0) {
-    std::cout << self_ip << " tried reading " << size << " from "
+    std::cerr << self_ip << " tried reading " << size << " from "
               << fi->get_name() << " on offset " << offset << "and read" << r
               << " characters." << std::endl;
   }
@@ -158,6 +161,8 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
 std::vector<std::string>
 DistMonarchPolicy::get_files_that_worker_is_responsible_for(
     std::string self_ip) {
+  std::cout << "DistMonarchPolicy::get_files_that_worker_is_responsible_for"
+            << std::endl;
   std::vector<std::string> files;
   for (auto &file : worker_files_map[self_ip]) {
     files.push_back(file);
@@ -174,6 +179,7 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
+  std::cout << "DistMonarchPolicy::should_store_file" << std::endl;
   return true;
 } // TODO: check this
 
@@ -181,13 +187,18 @@ bool DistMonarchPolicy::performs_eviction() { return performs_eviction_; }
 
 bool DistMonarchPolicy::receives_updates() { return receives_updates_; }
 
+void DistMonarchPolicy::set_metadata_container(
+    MetadataContainerService<FileInfo> *metadata_container_) {
+  metadata_container = metadata_container_;
+}
+
 DistMonarchPolicy::DistMonarchPolicy(
     std::string self_ip, std::vector<std::string> workers_ip,
     boost::shared_mutex *erase_mutex,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
     Logger *debug_logger,
     std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    int *matrix_index, MetadataContainerService<FileInfo> *metadata_container) {
+    int *matrix_index) {
   self_ip = self_ip;
   workers_ip = workers_ip;
   erase_mutex = erase_mutex;
@@ -196,5 +207,4 @@ DistMonarchPolicy::DistMonarchPolicy(
   debug_logger = debug_logger;
   storage_hierarchical_matrix = storage_hierarchical_matrix;
   matrix_index = matrix_index;
-  metadata_container = metadata_container;
 }
