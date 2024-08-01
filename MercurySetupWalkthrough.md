@@ -7,14 +7,14 @@ Get and untar the tarball:
     wget https://github.com/ofiwg/libfabric/releases/download/v1.22.0/libfabric-1.22.0.tar.bz2
     bzip2 -dc libfabric-1.22.0.tar.bz2 | tar xvf -
 
+It's possible that the `verbs`' libraries to use it in user space will not be installed in the node.
+You can find them on https://github.com/gpudirect/libibverbs (>=v.1.1.8) and https://github.com/ofiwg/librdmacm (>=v.1.0.16).
+If you cannot install them on default paths, the library and header files must be set into the environment variables ``CFLAGS``, ``LDFLAGS`` e ``LD_LIBRARY_PATH``.
+
 ``libfabric`` is already boostrapped from the tarball, needs to be configured and installed
 
     cd libfabric-1.22.0
     ./configure --prefix=/path/to/install --enable-verbs=yes && make -j 32 && make install
-
-It's possible that the `verbs`' libraries to use it in user space will not be installed in the node.
-You can find them on https://github.com/gpudirect/libibverbs (>=v.1.1.8) and https://github.com/ofiwg/librdmacm (>=v.1.0.16).
-If you cannot install them on default paths, the library and header files must be set into the environment variables ``CFLAGS``, ``LDFLAGS`` e ``LD_LIBRARY_PATH``.
 
 ### Mercury
 
