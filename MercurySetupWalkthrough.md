@@ -5,7 +5,7 @@ Mercury and OFI (Libfabric) installation Walkthrough
 Get and untar the tarball:
 
     wget https://github.com/ofiwg/libfabric/releases/download/v1.22.0/libfabric-1.22.0.tar.bz2
-    bzip2 -dc mercury-2.3.1.tar.bz2 | tar xvf -
+    bzip2 -dc libfabric-1.22.0.tar.bz2 | tar xvf -
 
 ``libfabric`` is already boostrapped from the tarball, needs to be configured and installed
 
