@@ -1,5 +1,5 @@
 #!/bin/sh
-export INSTALL_DIR="${1}/dependencies"
+export INSTALL_DIR="${1}"
 sbatch <<EOT
 #!/bin/sh
 #SBATCH --job-name=install_mercury

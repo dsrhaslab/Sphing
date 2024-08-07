@@ -2,28 +2,45 @@
 
 ## Deucalion Installation Script
 
-The Script will try and fill the dependencies folder where it is ran with Mercury and OFI.
+The Script will try and fill the dependencies folder indicated with Mercury and OFI.
+
+### Run Wrapper
+
+```
+#!/bin/sh
+if [ -z "$1" ]
+    then
+        echo "First argument is Dependency Prefix"
+    else
+        sh Download_Mercury.sh
+        sh Install_Mercury_Slurm.sh $1
+fi
+```
 
 ### Get the source code
 
+```
 #!/bin/sh
 wget https://github.com/ofiwg/libfabric/releases/download/v1.22.0/libfabric-1.22.0.tar.bz2
 wget https://github.com/mercury-hpc/mercury/releases/download/v2.3.1/mercury-2.3.1.tar.bz2
+```
 
 ### Slurm installation
 
 ```
 #!/bin/sh
+export INSTALL_DIR="${1}/dependencies"
+sbatch <<EOT
+#!/bin/sh
 #SBATCH --job-name=install_mercury
 #SBATCH --time=48:00:00
 #SBATCH --account=i20240002g
 
-export INSTALL_DIR=/projects/I20240002/andrelucena/Mercury/dependencies/
 module load cmake/3.21.3
 module load GCC/10.3.0
 module load Boost/1.76.0
 
-mkdir dependencies
+mkdir $INSTALL_DIR
 
 bzip2 -dc libfabric-1.22.0.tar.bz2 | tar xvf -
 rm libfabric-1.22.0.tar.bz2
@@ -31,7 +48,6 @@ cd libfabric-1.22.0
 ./configure --prefix=$INSTALL_DIR --disable-sockets --disable-opx --disable-psm2 --disable-psm3 --disable-tcp \
     --disable-udp --disable-usnic --disable-shm --disable-efa && make -j 32 && make install
 cd ..
-rm -r libfabric-1.22.0
 
 bzip2 -dc mercury-2.3.1.tar.bz2 | tar xvf -
 rm mercury-2.3.1.tar.bz2
@@ -45,7 +61,9 @@ cmake .. -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=ON -DBUILD_TESTING_PERF=OFF -DB
     -DOFI_INCLUDE_DIR=$INSTALL_DIR/include -DOFI_LIBRARY=$INSTALL_DIR/lib/libfabric.so -DCMAKE_INSTALL_PREFIX=$INSTALL_DIR
 make && make install
 cd ../..
+rm -r libfabric-1.22.0
 rm -r mercury-2.3.1
+EOT
 ```
 
 ## Detailed instructions
