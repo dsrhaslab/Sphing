@@ -1,4 +1,50 @@
-Mercury and OFI (Libfabric) installation Walkthrough
+# Mercury and OFI (Libfabric) installation Walkthrough
+
+## Deucalion Installation Script
+
+### Get the source code
+
+#!/bin/sh
+wget https://github.com/ofiwg/libfabric/releases/download/v1.22.0/libfabric-1.22.0.tar.bz2
+wget https://github.com/mercury-hpc/mercury/releases/download/v2.3.1/mercury-2.3.1.tar.bz2
+
+### Slurm installation
+
+```
+#!/bin/sh
+#SBATCH --job-name=install_mercury
+#SBATCH --time=48:00:00
+#SBATCH --account=i20240002g
+
+export INSTALL_DIR=./dependencies/
+module load cmake/3.21.3
+module load GCC/10.3.0
+module load Boost/1.76.0
+
+mkdir dependencies
+
+bzip2 -dc libfabric-1.22.0.tar.bz2 | tar xvf -
+rm libfabric-1.22.0.tar.bz2
+cd libfabric-1.22.0
+./configure --prefix=$INSTALL_DIR --disable-sockets --disable-opx --disable-psm2 --disable-psm3 --disable-tcp \
+    --disable-udp --disable-usnic --disable-shm --disable-efa && make -j 32 && make install
+
+
+cd ..
+bzip2 -dc mercury-2.3.1.tar.bz2 | tar xvf -
+rm mercury-2.3.1.tar.bz2
+cd mercury-2.3.1
+mkdir build 
+cd build
+cmake .. -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_TESTING_PERF=OFF -DBUILD_TESTING_UNIT=OFF \
+    -DMERCURY_ENABLE_DEBUG=OFF -DMERCURY_TESTING_ENABLE_PARALLEL=OFF -DMERCURY_USE_BOOST_PP=ON -DMERCURY_USE_CHECKSUMS=ON \
+    -DMERCURY_USE_SYSTEM_BOOST=OFF -DMERCURY_USE_SYSTEM_MCHECKSUM=OFF -DMERCURY_USE_XDR=OFF -DNA_USE_DYNAMIC_PLUGINS=OFF \
+    -DNA_USE_BMI=OFF -DNA_USE_MPI=OFF -DNA_USE_OFI=ON -DNA_USE_PSM=OFF -DNA_USE_PSM2=OFF -DNA_USE_SM=OFF -DNA_USE_UCX=OFF \
+    -DOFI_INCLUDE_DIR=$INSTALL_DIR/include -DOFI_LIBRARY=$INSTALL_DIR/lib/libfabric.so -DCMAKE_INSTALL_PREFIX=$INSTALL_DIR
+make && make install
+```
+
+## Detailed instructions
 
 ### OFI
 
@@ -7,7 +53,7 @@ Get and untar the tarball:
     wget https://github.com/ofiwg/libfabric/releases/download/v1.22.0/libfabric-1.22.0.tar.bz2
     bzip2 -dc libfabric-1.22.0.tar.bz2 | tar xvf -
 
-It's possible that the `verbs`' libraries to use it in user space will not be installed in the node.
+It's possible that the `verbs`' libraries to use it in user space will not be installed in the node. (In Deucalion they are.)
 You can find them on https://github.com/gpudirect/libibverbs (>=v.1.1.8) and https://github.com/ofiwg/librdmacm (>=v.1.0.16).
 If you cannot install them on default paths, the library and header files must be set into the environment variables ``CFLAGS``, ``LDFLAGS`` e ``LD_LIBRARY_PATH``.
 
@@ -33,7 +79,7 @@ The installation is done through CMake.
 
     ccmake ..
 
-Choose the following options (recommended, press 't' to access the advanced options):
+Choose the following options (recommended, press 'c' twice to fully configure press 't' to access the advanced options):
 
     BUILD_SHARED_LIBS                ON (or OFF if the library you link
                                      against requires static libraries)
