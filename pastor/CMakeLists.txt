@@ -51,7 +51,7 @@ include_directories("third_party/utils"
 set(CMAKE_POSITION_INDEPENDENT_CODE TRUE)
 
 find_library(TBB_LIBRARY
-        NAMES libtbb.so
+        NAMES libtbb.so.2
         PATHS third_party/tbb/lib)
 
 find_library(YAML_LIBRARY
