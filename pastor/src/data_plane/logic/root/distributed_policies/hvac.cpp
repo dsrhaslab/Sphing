@@ -5,7 +5,7 @@
 #include "../../metadata/placed_file_info.h"
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
-#define USE_MERCURY 0
+#define USE_MERCURY 1
 
 void HVACPolicy::update(std::string worker, std::string file) {
   return;

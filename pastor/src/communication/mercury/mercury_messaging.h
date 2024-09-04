@@ -12,7 +12,7 @@
 
 class MercuryMessaging : public Messaging {
 public:
-  lict hg_class_t *rpc_updater_class;
+  hg_class_t *rpc_updater_class;
   hg_class_t *rpc_exchanger_class;
   hg_context_t *rpc_updater_context;
   hg_context_t *rpc_exchanger_context;
