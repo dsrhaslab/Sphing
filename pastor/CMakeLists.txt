@@ -39,7 +39,7 @@ option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 find_package(absl REQUIRED
         PATHS $ENV{INSTALL_DIR})
 find_package(Threads REQUIRED)
-find_package(Mercury REQUIRED
+find_package(mercury REQUIRED
         PATHS $ENV{INSTALL_DIR})
 
 # Include third_party hdr files
@@ -107,6 +107,7 @@ target_link_libraries(monarch
         absl::raw_hash_map
         absl::algorithm_container
         absl::memory
+        mercury
         )
 
 
