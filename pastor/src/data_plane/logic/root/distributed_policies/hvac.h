@@ -44,6 +44,7 @@ public:
   MetadataContainerService<FileInfo> *metadata_container;
   ConsistentHashRing *hash_ring;
   ControlHandler *control_handler;
+  bool use_mercury;
 
   bool performs_eviction();
   bool informs_workers_about_placements();
@@ -68,7 +69,8 @@ public:
       Logger *debug_logger,
       std::vector<std::vector<DataStorageDriver *>>
           *storage_hierarchical_matrix,
-      int *matrix_index, int hierarchy_size, ControlHandler *control_handler);
+      int *matrix_index, int hierarchy_size, ControlHandler *control_handler,
+      int use_mercury);
 };
 
 #endif // HVAC_POLICIES_H

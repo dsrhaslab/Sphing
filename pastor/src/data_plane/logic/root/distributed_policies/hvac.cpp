@@ -1,8 +1,11 @@
 #include "hvac.h"
-#include "../../../../communication/communication.h"
+#include "../../../../communication/mercury/mercury_messaging.h"
+#include "../../../../communication/messaging.h"
+#include "../../../../communication/tcp/tcp_messaging.h"
 #include "../../metadata/placed_file_info.h"
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
+#define USE_MERCURY 0
 
 void HVACPolicy::update(std::string worker, std::string file) {
   return;
@@ -32,16 +35,20 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     ssize_t r = -3;
     int count = 0;
     while (!(r > 0) && count < 1) {
+      Messaging *messaging;
+      if (use_mercury) {
+        messaging = new MercuryMessaging(self_ip, workers_ip, this);
+      } else {
+        messaging = new TcpMessaging(self_ip, workers_ip);
+      }
 
-#if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
       std::cerr << "Send request to " << responsible_worker << " for file "
                 << fi->get_name() << std::endl;
       int n_attempts = 0;
       while (r < 0) {
-        r = tcp_messaging->send_exchange_request(responsible_worker, fi, result,
-                                                 offset, requested_size,
-                                                 debug_logger);
+        r = messaging->send_exchange_request(responsible_worker, fi, result,
+                                             offset, requested_size,
+                                             debug_logger);
         if (r == -1) {
           std::cerr << "could not send exchange request to "
                     << responsible_worker << " for file " << fi->get_name()
@@ -55,7 +62,6 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
           sleep(++n_attempts);
         }
       }
-#endif
       count++;
     }
 
@@ -112,13 +118,14 @@ void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
     ssize_t r = -3;
 
     while (r != requested_size) {
-
-#if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
-      r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
-                                               requested_size, debug_logger);
-#endif
-
+      Messaging *messaging;
+      if (use_mercury) {
+        messaging = new MercuryMessaging(self_ip, workers_ip, this);
+      } else {
+        messaging = new TcpMessaging(self_ip, workers_ip);
+      }
+      r = messaging->send_exchange_request(worker, fi, result, offset,
+                                           requested_size, debug_logger);
       if (r == -1) { // significa que houve algum problema no exchange request
         return;
       }
@@ -303,7 +310,8 @@ HVACPolicy::HVACPolicy(
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching_,
     Logger *debug_logger_,
     std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix_,
-    int *matrix_index_, int hierarchy_size, ControlHandler *control_handler_) {
+    int *matrix_index_, int hierarchy_size, ControlHandler *control_handler_,
+    int use_mercury_) {
   self_ip = self_ip_;
   workers_ip = workers_ip_;
   erase_mutex = erase_mutex_;
@@ -314,4 +322,5 @@ HVACPolicy::HVACPolicy(
   hash_ring = new ConsistentHashRing(workers_ip_);
   storage_hierarchy_size = hierarchy_size;
   control_handler = control_handler_;
+  use_mercury = use_mercury_ == 1;
 }

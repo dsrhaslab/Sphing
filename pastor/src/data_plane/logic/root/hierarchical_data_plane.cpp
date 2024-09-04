@@ -20,11 +20,10 @@
 #include "hierarchical_data_plane.h"
 #include "hierarchical_data_plane_builder.h"
 
-#include "../../../communication/communication.h"
-
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
 
 #define USE_HVAC 1
+#define USE_MERCURY 0
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
@@ -82,24 +81,14 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 
   if (USE_HVAC) { // TODO: isto é temporário só para facilitar os testes
-    distribution_policy =
-        new HVACPolicy(self_ip, workers_ip, &erase_mutex, &files_caching,
-                       debug_logger, &storage_hierarchical_matrix,
-                       &matrix_index, storage_hierarchy_size, control_handler);
+    distribution_policy = new HVACPolicy(
+        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+        &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
+        control_handler, USE_MERCURY);
   } else {
     distribution_policy = new DistMonarchPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-        &storage_hierarchical_matrix, &matrix_index);
-  }
-  if (USE_HVAC) { // TODO: isto é temporário só para facilitar os testes
-    distribution_policy =
-        new HVACPolicy(self_ip, workers_ip, &erase_mutex, &files_caching,
-                       debug_logger, &storage_hierarchical_matrix,
-                       &matrix_index, storage_hierarchy_size, control_handler);
-  } else {
-    distribution_policy = new DistMonarchPolicy(
-        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-        &storage_hierarchical_matrix, &matrix_index);
+        &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
 }
 
@@ -1159,14 +1148,17 @@ void HierarchicalDataPlane::metadata_init() {
   metadata_container->init();
   std::cout << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
-#if defined(INCLUDE_TCP)
-  tcp_messaging = new TcpMessaging(self_ip, workers_ip);
+  if (USE_MERCURY) {
+    messaging = new MercuryMessaging(self_ip, workers_ip, distribution_policy);
+  } else {
+    messaging = new TcpMessaging(self_ip, workers_ip);
+  }
   auto updater =
-      std::thread(&TcpMessaging::updater, tcp_messaging, distribution_policy);
+      std::thread(&Messaging::updater, messaging, distribution_policy);
 
   updater.detach();
-  auto exchanger = std::thread(&TcpMessaging::exchanger, tcp_messaging,
-                               workers_ip, self_ip, distribution_policy);
+  auto exchanger = std::thread(&Messaging::exchanger, messaging, workers_ip,
+                               self_ip, distribution_policy);
   exchanger.detach();
 #endif
   if (debug_logger->is_activated())
@@ -1367,8 +1359,4 @@ void HierarchicalDataPlane::synchronize_storages(int offset) {
   }
 }
 
-#ifdef INCLUDE_TCP
-TcpMessaging *HierarchicalDataPlane::get_tcp_messaging() {
-  return tcp_messaging;
-}
-#endif
+Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }

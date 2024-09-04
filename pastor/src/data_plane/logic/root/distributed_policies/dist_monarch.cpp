@@ -1,9 +1,12 @@
 #include "dist_monarch.h"
-#include "../../../../communication/communication.h"
+#include "../../../../communication/mercury/mercury_messaging.h"
+#include "../../../../communication/messaging.h"
+#include "../../../../communication/tcp/tcp_messaging.h"
 #include "../storage_drivers/data_storage_driver.h"
 #include <thread>
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
+#define USE_MERCURY 0
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
@@ -28,11 +31,14 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
         ssize_t r = -3;
         int count = 0;
         while (!(r > 0) && count < 1) {
-
-#if defined(INCLUDE_TCP)
-          TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
-          r = tcp_messaging->send_exchange_request(
-              worker, fi, result, offset, requested_size, debug_logger);
+          Messaging *messaging;
+          if (use_mercury) {
+            messaging = new MercuryMessaging(self_ip, workers_ip, this);
+          } else {
+            messaging = new TcpMessaging(self_ip, workers_ip);
+          }
+          r = messaging->send_exchange_request(worker, fi, result, offset,
+                                               requested_size, debug_logger);
           std::cerr << "sending exchange request: " << fi->get_name()
                     << std::endl;
 #endif
@@ -85,11 +91,13 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
 
     while (r != requested_size) {
-
-#if defined(INCLUDE_TCP)
-      TcpMessaging *tcp_messaging = new TcpMessaging(self_ip, workers_ip);
-      r = tcp_messaging->send_exchange_request(worker, fi, buf, offset,
-                                               requested_size, debug_logger);
+      if (use_mercury) {
+        messaging = new MercuryMessaging(self_ip, workers_ip, this);
+      } else {
+        messaging = new TcpMessaging(self_ip, workers_ip);
+      }
+      r = messaging->send_exchange_request(worker, fi, result, offset,
+                                           requested_size, debug_logger);
       std::cerr << "sending exchange request <prefetcher>: " << fi->get_name()
                 << std::endl;
 #endif
@@ -198,7 +206,7 @@ DistMonarchPolicy::DistMonarchPolicy(
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
     Logger *debug_logger,
     std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    int *matrix_index) {
+    int *matrix_index, int use_mercury_) {
   self_ip = self_ip;
   workers_ip = workers_ip;
   erase_mutex = erase_mutex;
@@ -207,4 +215,5 @@ DistMonarchPolicy::DistMonarchPolicy(
   debug_logger = debug_logger;
   storage_hierarchical_matrix = storage_hierarchical_matrix;
   matrix_index = matrix_index;
+  use_mercury = use_mercury_ == 1;
 }

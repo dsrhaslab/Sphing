@@ -2,7 +2,7 @@
 #define DISTMONARCH_POLICIES_H
 
 #include "../../../../helpers/logger.h"
-#include "../../metadata/metadata_container_service.h"
+#include "../../tadata/metadata_container_service.h"
 #include "../storage_drivers/data_storage_driver.h"
 #include "../storage_drivers/file_system_driver.h"
 #include "policy.h"
@@ -29,6 +29,7 @@ public:
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
+  bool use_mercury;
 
   bool performs_eviction();
   std::vector<std::string>
@@ -55,7 +56,7 @@ public:
       Logger *debug_logger,
       std::vector<std::vector<DataStorageDriver *>>
           *storage_hierarchical_matrix,
-      int *matrix_index);
+      int *matrix_index, int use_mercury);
 };
 
 #endif // DISTMONARCH_POLICIES_H
