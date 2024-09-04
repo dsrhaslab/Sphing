@@ -39,7 +39,8 @@ option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 find_package(absl REQUIRED
         PATHS $ENV{INSTALL_DIR})
 find_package(Threads REQUIRED)
-find_package(Mercury REQUIRED)
+find_package(Mercury REQUIRED
+        PATHS $ENV{INSTALL_DIR})
 
 # Include third_party hdr files
 include_directories("third_party/utils"
