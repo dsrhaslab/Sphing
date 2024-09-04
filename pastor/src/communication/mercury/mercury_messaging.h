@@ -5,6 +5,7 @@
 #include "../../data_plane/logic/root/distributed_policies/policy.h"
 #include "../../helpers/logger.h"
 #include "../messaging.h"
+#include "mercury_types.h"
 #include <string>
 #include <vector>
 
