@@ -2,7 +2,7 @@
 #define DISTMONARCH_POLICIES_H
 
 #include "../../../../helpers/logger.h"
-#include "../../tadata/metadata_container_service.h"
+#include "../../metadata/metadata_container_service.h"
 #include "../storage_drivers/data_storage_driver.h"
 #include "../storage_drivers/file_system_driver.h"
 #include "policy.h"
