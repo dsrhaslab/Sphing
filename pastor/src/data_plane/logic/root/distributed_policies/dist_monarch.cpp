@@ -90,6 +90,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
 
     while (r != requested_size) {
+      Messaging *messaging;
       if (use_mercury) {
         messaging = new MercuryMessaging(self_ip, workers_ip, this);
       } else {
@@ -99,7 +100,6 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                            requested_size, debug_logger);
       std::cerr << "sending exchange request <prefetcher>: " << fi->get_name()
                 << std::endl;
-#endif
 
       if (r == -1) { // significa que houve algum problema no exchange request
         return;
