@@ -17,6 +17,8 @@ public:
                                         char *result, uint64_t offset,
                                         size_t requested_size,
                                         Logger *debug_logger) = 0;
+  void inform_placement_to_workers(std::vector<std::string> workers_ip,
+                                   std::string self_ip, FileInfo *fi);
 };
 
 #endif // MESSAGING_H
