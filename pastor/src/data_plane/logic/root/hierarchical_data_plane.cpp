@@ -1160,7 +1160,6 @@ void HierarchicalDataPlane::metadata_init() {
   auto exchanger = std::thread(&Messaging::exchanger, messaging, workers_ip,
                                self_ip, distribution_policy);
   exchanger.detach();
-#endif
   if (debug_logger->is_activated())
     debug_write("Metadata container initialized!");
 
