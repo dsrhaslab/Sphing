@@ -91,16 +91,6 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index);
   }
-  if (USE_HVAC) { // TODO: isto é temporário só para facilitar os testes
-    distribution_policy =
-        new HVACPolicy(self_ip, workers_ip, &erase_mutex, &files_caching,
-                       debug_logger, &storage_hierarchical_matrix,
-                       &matrix_index, storage_hierarchy_size, control_handler);
-  } else {
-    distribution_policy = new DistMonarchPolicy(
-        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-        &storage_hierarchical_matrix, &matrix_index);
-  }
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
