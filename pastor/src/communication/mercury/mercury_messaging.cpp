@@ -57,7 +57,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   size = input->requested_size;
 
   state->buffer = calloc(1, size * sizeof(char));
-  uint64_t r = policy->get_file(file, offset, size, (char *)state->buffer);
+  uint64_t r = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
   if (size > r) {
     state->out.ret = -2;
