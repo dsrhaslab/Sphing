@@ -392,7 +392,9 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       }
     }
   }
-  if (from_worker_responsibility) {
+  if (true) { // TODO: when using with cache, the
+              // condition must be:
+              // if(from_worker_responsibility)
     if (debug_logger->is_activated())
       debug_write("client reading from level " + std::to_string(storage_level) +
                   " file " + fi->get_name() +
@@ -515,10 +517,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   } /*
  EVICTION MUST NOT BE DONE HERE
  else if (distribution_policy->performs_eviction()) {
-    }
-  } /*
- EVICTION MUST NOT BE DONE HERE
- else if (distribution_policy->performs_eviction()) {
 
    while (!control_handler->check_placement_validity(
        dynamic_cast<PlacedFileInfo *>(fi))) {
@@ -543,9 +541,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
    }
    get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
 
-   control_handler->place(f);
- }
-}
    control_handler->place(f);
  }
 }

@@ -98,9 +98,9 @@ data_plane_->self_ip + ":2510");
 #ifdef INCLUDE_TCP
       if (data_plane_->distribution_policy
               ->informs_workers_about_placements()) {
-        Messaging *tcp_messaging = data_plane_->get_messaging();
-        tcp_messaging->inform_placement_to_workers(data_plane_->workers_ip,
-                                                   data_plane_->self_ip, fi);
+        Messaging *messaging = data_plane_->get_messaging();
+        messaging->inform_placement_to_workers(data_plane_->workers_ip,
+                                               data_plane_->self_ip, fi);
       }
 #endif
       fi->loaded_to(target_level);

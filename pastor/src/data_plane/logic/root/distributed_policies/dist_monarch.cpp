@@ -6,7 +6,6 @@
 #include <thread>
 
 #define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
-#define USE_MERCURY 1
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
