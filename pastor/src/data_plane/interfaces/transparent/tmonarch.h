@@ -51,7 +51,7 @@ public:
   // dlopen_library_handle call. (...)
   bool dlopen_library_handle() {
     this->m_lib_handle = RTLD_NEXT;
-    return true
+    return true;
     // Dynamic loading of the libc library (referred to as 'libc.so.6').
     // loads the dynamic shared object (shared library) file named by the
     // null-terminated string filename and returns an opaque "handle" for the
