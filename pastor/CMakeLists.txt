@@ -75,7 +75,7 @@ if (TRANSPARENT_MONARCH)
             src/data_plane/logic/*.cpp
             src/helpers/*.cpp
             src/communication/tcp/*.cpp
-            src/communication/mercury/*.h)
+            src/communication/mercury/*.cpp)
 
 else()
     message(STATUS "Building intrusive Monarch")
