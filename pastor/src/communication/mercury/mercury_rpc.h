@@ -16,7 +16,7 @@ MERCURY_GEN_PROC(rpc_exchanger_out, ((uint64_t) (ret)))
 
 hg_id_t rpc_register_updater(hg_class_t *hg_class);
 hg_id_t rpc_register_exchanger(hg_class_t *hg_class);
-hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info);
+static hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info);
 
 /* struct used to carry state of overall operation across callbacks */
 typedef struct sender_state {
