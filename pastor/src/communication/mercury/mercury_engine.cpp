@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-hg_id_t rpc_listener_init(hg_id_t *id_pointer, 
+void rpc_listener_init(hg_id_t *id_pointer, 
                           hg_class_t **class_pointer,
                           hg_context_t **context_pointer,
                           hg_bool_t listen, 
