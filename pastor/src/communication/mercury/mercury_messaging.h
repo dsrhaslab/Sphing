@@ -6,8 +6,6 @@
 #include "../../helpers/logger.h"
 #include "../messaging.h"
 #include <mercury.h>
-#include <string>
-#include <vector>
 
 #define TRANSFER_PROTOCOL "verbs"
 

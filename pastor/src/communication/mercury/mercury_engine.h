@@ -1,5 +1,6 @@
 #include <mercury.h>
 #include <mercury_macros.h>
+#include <string>
 
 typedef hg_id_t rpc_register(hg_class_t *hg_class);
 hg_id_t rpc_listener_init(hg_id_t *id_pointer, hg_class_t **class_pointer, hg_context_t **context_pointer, hg_bool_t listen, std::string local_addr, rpc_register rpc_register_function, hg_bool_t disable_response);
