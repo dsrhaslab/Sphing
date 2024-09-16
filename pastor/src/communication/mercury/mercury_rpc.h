@@ -1,5 +1,6 @@
 #include <mercury.h>
 #include <mercury_macros.h>
+#include <mercury_types.h>
 #include <mercury_proc_string.h>
 
 MERCURY_GEN_PROC(rpc_updater_in, 
