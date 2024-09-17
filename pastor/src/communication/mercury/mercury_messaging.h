@@ -1,7 +1,6 @@
 #ifndef MERCURY_MESSAGING_H
 #define MERCURY_MESSAGING_H
 
-#include "../../data_plane/logic/metadata/metadata_container_service.h"
 #include "../messaging.h"
 #include <mercury.h>
 

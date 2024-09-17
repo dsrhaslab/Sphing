@@ -1,7 +1,6 @@
 #ifndef TCP_MESSAGING_H
 #define TCP_MESSAGING_H
 
-#include "../../data_plane/logic/metadata/metadata_container_service.h"
 #include "../messaging.h"
 
 class TcpMessaging : public Messaging {
