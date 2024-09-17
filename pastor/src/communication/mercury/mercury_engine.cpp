@@ -14,7 +14,6 @@ void rpc_listener_init(hg_id_t *id_pointer,
                           rpc_register rpc_register_function, 
                           hg_bool_t disable_response) {
     int ret;
-    hg_id_t rpc_id;
     hg_class_t *hg_class;
     hg_context_t *hg_context;
 
@@ -33,7 +32,7 @@ void rpc_listener_init(hg_id_t *id_pointer,
     (*id_pointer) = rpc_register_function(hg_class);
 
     if (disable_response == HG_TRUE) {
-        HG_Registered_disable_response(hg_class, rpc_id, disable_response);
+        HG_Registered_disable_response(hg_class, *id_pointer, disable_response);
     }
 
     /* drive progress */
