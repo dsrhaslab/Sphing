@@ -36,6 +36,7 @@ void rpc_listener_init(hg_id_t *id_pointer,
     }
 
     /* drive progress */
+    std:printf("[Mercury]: Driving Progress for Handler\n");
     hg_progress_function(hg_context);
 }
 
@@ -89,5 +90,6 @@ void *hg_progress_function(hg_context_t *hg_context) {
         HG_Progress(hg_context, 100);
     }
 
+    std:printf("[Mercury]: Progress Broke\n");
     return (NULL);
 }
