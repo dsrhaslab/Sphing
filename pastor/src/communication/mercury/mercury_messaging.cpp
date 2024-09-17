@@ -182,9 +182,9 @@ void MercuryMessaging::inform_placement_to_workers(
 MercuryMessaging::MercuryMessaging(std::string self_ip,
                                    std::vector<std::string> workers_ip,
                                    Policy *policy) {
-  self_ip = self_ip;
-  workers_ip = workers_ip;
-  policy = policy;
+  this->self_ip = self_ip;
+  this->workers_ip = workers_ip;
+  this->policy = policy;
   transfer_protocol = TRANSFER_PROTOCOL;
   singleton = this;
 }
