@@ -85,24 +85,22 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
         data_plane_->debug_write(fi->get_name() + " placed on level: " +
                                  std::to_string(target_level));
       }
-// if(fi->get_storage_level() !=
-// data_plane_->storage_hierarchical_matrix[data_plane_->matrix_index].size()-1){
-/*if(data_plane_->dht){
-    (data_plane_->dht_node).put(fi->get_name(), data_plane_->self_ip +
-":2510",{}, dht::time_point::max(),true); }else if(data_plane_->grpc){ for
-(std::string worker_ip : data_plane_->workers_ip){ Client
-client(worker_ip+":2510"); client.Announce(fi->get_name(),
-data_plane_->self_ip + ":2510");
-    }
-}else{*/
-#ifdef INCLUDE_TCP
+      // if(fi->get_storage_level() !=
+      // data_plane_->storage_hierarchical_matrix[data_plane_->matrix_index].size()-1){
+      /*if(data_plane_->dht){
+          (data_plane_->dht_node).put(fi->get_name(), data_plane_->self_ip +
+      ":2510",{}, dht::time_point::max(),true); }else if(data_plane_->grpc){ for
+      (std::string worker_ip : data_plane_->workers_ip){ Client
+      client(worker_ip+":2510"); client.Announce(fi->get_name(),
+      data_plane_->self_ip + ":2510");
+          }
+      }else{*/
       if (data_plane_->distribution_policy
               ->informs_workers_about_placements()) {
         Messaging *messaging = data_plane_->get_messaging();
         messaging->inform_placement_to_workers(data_plane_->workers_ip,
                                                data_plane_->self_ip, fi);
       }
-#endif
       fi->loaded_to(target_level);
     } else {
       if (data_plane_->debug_logger->is_activated()) {
