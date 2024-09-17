@@ -1,8 +1,8 @@
 #ifndef MESSAGING_H
 #define MESSAGING_H
 
-#include "../data_plane/logic/root/distributed_policies/policy.h"
 #include "../data_plane/logic/metadata/metadata_container_service.h"
+#include "../data_plane/logic/root/distributed_policies/policy.h"
 #include "../helpers/logger.h"
 #include <string>
 #include <vector>
@@ -18,8 +18,9 @@ public:
                                         char *result, uint64_t offset,
                                         size_t requested_size,
                                         Logger *debug_logger) = 0;
-  void inform_placement_to_workers(std::vector<std::string> workers_ip,
-                                   std::string self_ip, FileInfo *fi);
+  virtual void inform_placement_to_workers(std::vector<std::string> workers_ip,
+                                           std::string self_ip,
+                                           FileInfo *fi) = 0;
 };
 
 #endif // MESSAGING_H
