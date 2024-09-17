@@ -4,7 +4,7 @@
 #include "../messaging.h"
 #include <mercury.h>
 
-#define TRANSFER_PROTOCOL "verbs"
+#define TRANSFER_PROTOCOL "ofi+verbs"
 
 class MercuryMessaging : public Messaging {
 public:

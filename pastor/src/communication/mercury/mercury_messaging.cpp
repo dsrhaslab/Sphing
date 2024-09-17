@@ -17,7 +17,7 @@ void MercuryMessaging::updater(Policy *policy) {
   rpc_listener_init(
       &(singleton->rpc_updater_id), &(singleton->rpc_updater_class),
       &(singleton->rpc_updater_context), HG_TRUE,
-      transfer_protocol + "://" + self_ip + std::to_string(UPDATER_PORT),
+      transfer_protocol + "://" + self_ip + ":" + std::to_string(UPDATER_PORT),
       rpc_register_updater, HG_TRUE);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
@@ -30,7 +30,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
   rpc_listener_init(
       &(singleton->rpc_exchanger_id), &(singleton->rpc_exchanger_class),
       &(singleton->rpc_exchanger_context), HG_TRUE,
-      transfer_protocol + "://" + self_ip + std::to_string(EXCHANGER_PORT),
+      transfer_protocol + "://" + self_ip + ":" + std::to_string(EXCHANGER_PORT),
       rpc_register_exchanger, HG_FALSE);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
