@@ -2,7 +2,6 @@
 #define TCP_MESSAGING_H
 
 #include "../../data_plane/logic/metadata/metadata_container_service.h"
-#include "../../data_plane/logic/root/distributed_policies/policy.h"
 #include "../messaging.h"
 
 class TcpMessaging : public Messaging {
