@@ -22,8 +22,12 @@
 
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
 
-#define USE_HVAC 1
+#define USE_HVAC 0
+#if defined(INCLUDE_MERCURY)
 #define USE_MERCURY 1
+#else
+#define USE_MERCURY 0
+#endif
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;

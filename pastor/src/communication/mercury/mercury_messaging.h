@@ -1,15 +1,10 @@
 #ifndef MERCURY_MESSAGING_H
 #define MERCURY_MESSAGING_H
 
-#include "../../data_plane/logic/metadata/metadata_container_service.h"
-#include "../../data_plane/logic/root/distributed_policies/policy.h"
-#include "../../helpers/logger.h"
 #include "../messaging.h"
 #include <mercury.h>
-#include <string>
-#include <vector>
 
-#define TRANSFER_PROTOCOL "verbs"
+#define TRANSFER_PROTOCOL "ofi+verbs"
 
 class MercuryMessaging : public Messaging {
 public:

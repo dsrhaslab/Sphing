@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-hg_id_t rpc_listener_init(hg_id_t *id_pointer, 
+void rpc_listener_init(hg_id_t *id_pointer, 
                           hg_class_t **class_pointer,
                           hg_context_t **context_pointer,
                           hg_bool_t listen, 
@@ -14,7 +14,6 @@ hg_id_t rpc_listener_init(hg_id_t *id_pointer,
                           rpc_register rpc_register_function, 
                           hg_bool_t disable_response) {
     int ret;
-    hg_id_t rpc_id;
     hg_class_t *hg_class;
     hg_context_t *hg_context;
 
@@ -33,10 +32,11 @@ hg_id_t rpc_listener_init(hg_id_t *id_pointer,
     (*id_pointer) = rpc_register_function(hg_class);
 
     if (disable_response == HG_TRUE) {
-        HG_Registered_disable_response(hg_class, rpc_id, disable_response);
+        HG_Registered_disable_response(hg_class, *id_pointer, disable_response);
     }
 
     /* drive progress */
+    std:printf("[Mercury]: Driving Progress for Handler\n");
     hg_progress_function(hg_context);
 }
 
@@ -90,5 +90,6 @@ void *hg_progress_function(hg_context_t *hg_context) {
         HG_Progress(hg_context, 100);
     }
 
+    std:printf("[Mercury]: Progress Broke\n");
     return (NULL);
 }

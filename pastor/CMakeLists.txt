@@ -33,7 +33,8 @@ option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
 option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(INCLUDE_REMOTE "Include remote communication" ON)
-option(USE_TCP "Make remote communication use TCP" ON)
+option(USE_TCP "Make remote communication use TCP" OFF)
+option(USE_MERCURY "Make remote communication use MERCURY (VERBS)" ON)
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 
 find_package(absl REQUIRED
@@ -66,13 +67,16 @@ if (TRANSPARENT_MONARCH)
             src/data_plane/interfaces/transparent/*.h
             src/data_plane/logic/*.h
             src/helpers/*.h
-            src/communication/tcp/*.h)
+            src/communication/tcp/*.h
+            src/communication/mercury/*.h
+            src/communication/messaging.h)
 
     file(GLOB_RECURSE MONARCH_SRC_FILES
             src/data_plane/interfaces/transparent/*.cpp
             src/data_plane/logic/*.cpp
             src/helpers/*.cpp
-            src/communication/tcp/*.cpp)
+            src/communication/tcp/*.cpp
+            src/communication/mercury/*.cpp)
 
 else()
     message(STATUS "Building intrusive Monarch")
@@ -209,6 +213,10 @@ if(INCLUDE_REMOTE)
     else()
         if(USE_TCP)
             message("Using TCP")
+            add_compile_definitions(INCLUDE_TCP)
+        elseif(USE_MERCURY)
+            message("Using MERCURY")
+            add_compile_definitions(INCLUDE_MERCURY)
             add_compile_definitions(INCLUDE_TCP)
         else()
             message(FATAL_ERROR "Set some communication mechanism to build the application controller")

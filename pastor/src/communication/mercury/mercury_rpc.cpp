@@ -7,16 +7,6 @@
 #include <netdb.h>
 #include <sys/socket.h>
 
-hg_id_t rpc_register_updater(hg_class_t *hg_class) {   
-    return MERCURY_REGISTER(
-        hg_class, "rpc_updater", rpc_updater_in, void, rpc_updater_handler);
-}
-
-hg_id_t rpc_register_exchanger(hg_class_t *hg_class) {
-    return MERCURY_REGISTER(
-        hg_class, "rpc_exchanger", rpc_exchanger_in, void, rpc_exchanger_handler);
-}
-
 /* callback/handler triggered upon receipt of rpc request */
 hg_return_t
 rpc_updater_handler(hg_handle_t handle)
@@ -65,4 +55,14 @@ cb_bulk_end_sender(const struct hg_cb_info *info)
     free(state);
 
     return HG_SUCCESS;
+}
+
+hg_id_t rpc_register_updater(hg_class_t *hg_class) {   
+    return MERCURY_REGISTER(
+        hg_class, "rpc_updater", rpc_updater_in, void, rpc_updater_handler);
+}
+
+hg_id_t rpc_register_exchanger(hg_class_t *hg_class) {
+    return MERCURY_REGISTER(
+        hg_class, "rpc_exchanger", rpc_exchanger_in, void, rpc_exchanger_handler);
 }

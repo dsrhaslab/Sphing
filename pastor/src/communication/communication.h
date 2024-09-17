@@ -7,7 +7,7 @@
 #include "grpc/data_plane/bootstrap_client.h"
 #include "grpc/data_plane/remote_stage_builder.h"
 #elif defined(INCLUDE_MERCURY)
-// add mercury includes
+#include "mercury/mercury_messaging.h"
 #elif defined(INCLUDE_TCP)
 #include "tcp/tcp_messaging.h"
 #endif

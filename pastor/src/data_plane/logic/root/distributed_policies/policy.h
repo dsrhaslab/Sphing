@@ -1,6 +1,7 @@
 #ifndef POLICY_H
 #define POLICY_H
 
+#include "../../metadata/metadata_container_service.h"
 #include "../../metadata/file_info.h"
 #include <string>
 #include <vector>
