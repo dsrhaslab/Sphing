@@ -68,7 +68,8 @@ if (TRANSPARENT_MONARCH)
             src/data_plane/logic/*.h
             src/helpers/*.h
             src/communication/tcp/*.h
-            src/communication/mercury/*.h)
+            src/communication/mercury/*.h
+            src/communication/messaging.h)
 
     file(GLOB_RECURSE MONARCH_SRC_FILES
             src/data_plane/interfaces/transparent/*.cpp

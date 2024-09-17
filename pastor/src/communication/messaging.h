@@ -5,6 +5,7 @@
 #include "../helpers/logger.h"
 #include <string>
 #include <vector>
+#include <iostream>
 
 class Messaging {
 public:
