@@ -96,7 +96,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 Logger *debug_logger) {
 
   hg_addr_t worker_addr;
-  std::string addr = worker + ":" + std::to_string(UPDATER_PORT);
+  std::string addr = worker + ":" + std::to_string(EXCHANGER_PORT);
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
