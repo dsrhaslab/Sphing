@@ -96,7 +96,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 Logger *debug_logger) {
 
   hg_addr_t worker_addr;
-  hg_engine_addr_lookup(rpc_exchanger_class, worker.append(":" + EXCHANGER_PORT).c_str(), &worker_addr);
+  std::string addr = worker + ":" + std::to_string(UPDATER_PORT);
+  hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
   input.filename = fi->get_name().c_str();
@@ -161,7 +162,8 @@ void MercuryMessaging::inform_placement_to_workers(
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
 
-    hg_engine_addr_lookup(rpc_updater_class, worker.append(":" + UPDATER_PORT).c_str(), &worker_addr);
+    std::string addr = worker + ":" + std::to_string(UPDATER_PORT);
+    hg_engine_addr_lookup(rpc_updater_class, addr.c_str(), &worker_addr);
 
     /* create handle to represent this rpc operation */
     hg_handle_t handle;
