@@ -4,7 +4,8 @@
 #include "../messaging.h"
 #include <mercury.h>
 
-#define TRANSFER_PROTOCOL "ofi+verbs"
+#define TRANSFER_PROTOCOL "ofi+verbs;ofi_rxm"
+#define TRANSFER_DEVICE   "mlx5_0"
 
 class MercuryMessaging : public Messaging {
 public:
@@ -18,7 +19,6 @@ public:
 
   std::string self_ip;
   std::vector<std::string> workers_ip;
-  std::string transfer_protocol;
 
   void updater(Policy *policy);
   void exchanger(std::vector<std::string> workers_ip, std::string self_ip,
@@ -35,6 +35,6 @@ public:
                    Policy *policy);
 };
 
-static MercuryMessaging *singleton;
+static MercuryMessaging *singleton = NULL;
 
 #endif // MERCURY_MESSAGING_H

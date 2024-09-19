@@ -13,23 +13,32 @@ void rpc_listener_init(hg_id_t *id_pointer,
                           std::string local_addr, 
                           rpc_register rpc_register_function, 
                           hg_bool_t disable_response) {
+    printf("[Mercury]: Debug 1\n");
+    fflush(stdout);
     int ret;
     hg_class_t *hg_class;
     hg_context_t *hg_context;
 
     HG_Set_log_level("debug");
-
+    printf("[Mercury]: Debug 2 %s\n", local_addr.c_str());
+    fflush(stdout);
     /* boilerplate HG initialization steps */
     hg_class = HG_Init(local_addr.c_str(), listen);
     assert(hg_class);
     (*class_pointer) = hg_class;
 
+    printf("[Mercury]: Debug 3\n");
+    fflush(stdout);
     hg_engine_print_self_addr(hg_class);
 
+    printf("[Mercury]: Debug 4\n");
+    fflush(stdout);
     hg_context = HG_Context_create(hg_class);
     assert(hg_context);
     (*context_pointer) = hg_context;
 
+    printf("[Mercury]: Debug 5\n");
+    fflush(stdout);
     /* boilerplate register rpc type with Mercury */
     (*id_pointer) = rpc_register_function(hg_class);
 
@@ -40,6 +49,7 @@ void rpc_listener_init(hg_id_t *id_pointer,
     /* drive progress */
 
     printf("[Mercury]: Driving Progress for Handler\n");
+    fflush(stdout);
     hg_progress_function(hg_context);
 }
 
@@ -60,6 +70,7 @@ hg_engine_print_self_addr(hg_class_t *hg_class)
     (void) ret;
 
     printf("[Mercury]: Address String: \"%s\"\n", buf);
+    fflush(stdout);
 
     ret = HG_Addr_free(hg_class, addr);
     assert(ret == HG_SUCCESS);
@@ -119,5 +130,6 @@ void *hg_progress_function(hg_context_t *hg_context) {
     }
 
     std:printf("[Mercury]: Progress Broke\n");
+    fflush(stdout);
     return (NULL);
 }

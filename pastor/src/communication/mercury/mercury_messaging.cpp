@@ -15,10 +15,11 @@ void MercuryMessaging::updater(Policy *policy) {
     return;
 
   printf("[Mercury]: Listener Init - Updater\n");
+  fflush(stdout);
   rpc_listener_init(
       &(singleton->rpc_updater_id), &(singleton->rpc_updater_class),
       &(singleton->rpc_updater_context), HG_TRUE,
-      transfer_protocol + "://" + self_ip + ":" + std::to_string(UPDATER_PORT),
+      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + self_ip + ":" + std::to_string(UPDATER_PORT),
       rpc_register_updater, HG_TRUE);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
@@ -29,10 +30,11 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
                                  std::string self_ip, Policy *policy) {
 
   printf("[Mercury]: Listener Init - Exchanger\n");
+  fflush(stdout);
   rpc_listener_init(
       &(singleton->rpc_exchanger_id), &(singleton->rpc_exchanger_class),
       &(singleton->rpc_exchanger_context), HG_TRUE,
-      transfer_protocol + "://" + self_ip + ":" + std::to_string(EXCHANGER_PORT),
+      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + self_ip + ":" + std::to_string(EXCHANGER_PORT),
       rpc_register_exchanger, HG_FALSE);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
@@ -96,7 +98,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 Logger *debug_logger) {
 
   hg_addr_t worker_addr;
-  std::string addr = worker + ":" + std::to_string(EXCHANGER_PORT);
+  std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + worker + ":" + std::to_string(EXCHANGER_PORT);
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
@@ -133,6 +135,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   ret = HG_RETURN_MAX;
 
   printf("[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish\n");
+  fflush(stdout);
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -162,7 +165,7 @@ void MercuryMessaging::inform_placement_to_workers(
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
 
-    std::string addr = worker + ":" + std::to_string(UPDATER_PORT);
+    std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + worker + ":" + std::to_string(UPDATER_PORT);
     hg_engine_addr_lookup(rpc_updater_class, addr.c_str(), &worker_addr);
 
     /* create handle to represent this rpc operation */
@@ -191,6 +194,9 @@ MercuryMessaging::MercuryMessaging(std::string self_ip,
   this->self_ip = self_ip;
   this->workers_ip = workers_ip;
   this->policy = policy;
-  transfer_protocol = TRANSFER_PROTOCOL;
-  singleton = this;
+  if (singleton == NULL) {
+    singleton = this;
+  }
+  printf("[Mercury]: Singleton Address: %d\n", singleton);
+  fflush(stdout);
 }
