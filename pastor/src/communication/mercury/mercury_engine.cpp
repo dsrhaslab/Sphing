@@ -17,12 +17,19 @@ void rpc_listener_init(hg_id_t *id_pointer,
     hg_class_t *hg_class;
     hg_context_t *hg_context;
 
-    HG_Set_log_level("warning");
+    HG_Set_log_level("debug");
 
     /* boilerplate HG initialization steps */
     hg_class = HG_Init(local_addr.c_str(), listen);
     assert(hg_class);
     (*class_pointer) = hg_class;
+
+    hg_addr_t address;
+    HG_Addr_self(hg_class, &address);
+    char *buffer;
+    unsigned long buf_size;
+    HG_Addr_to_string(hg_class, buffer, &buf_size, address);
+    printf("[Mercury]: Own address is: %s", buffer);
 
     hg_context = HG_Context_create(hg_class);
     assert(hg_context);
@@ -36,12 +43,7 @@ void rpc_listener_init(hg_id_t *id_pointer,
     }
 
     /* drive progress */
-    hg_addr_t address;
-    HG_Addr_self(hg_class, &address);
-    char *buffer;
-    unsigned long buf_size;
-    HG_Addr_to_string(hg_class, buffer, &buf_size, address);
-    printf("[Mercury]: Own address is: %s", buffer);
+
     printf("[Mercury]: Driving Progress for Handler\n");
     hg_progress_function(hg_context);
 }
