@@ -8,3 +8,4 @@ void *hg_progress_function(hg_context_t *hg_context);
 void hg_engine_create_handle(hg_context_t *hg_context, hg_addr_t addr, hg_id_t id, hg_handle_t *handle);
 void hg_engine_addr_lookup(hg_class_t *hg_class, const char *name, hg_addr_t *addr);
 void hg_engine_addr_free(hg_class_t *hg_class, hg_addr_t addr);
+void hg_engine_print_self_addr(hg_class_t *hg_class);
