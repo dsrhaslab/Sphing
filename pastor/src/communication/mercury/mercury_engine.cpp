@@ -41,8 +41,8 @@ void rpc_listener_init(hg_id_t *id_pointer,
     char *buffer;
     unsigned long buf_size;
     HG_Addr_to_string(hg_class, buffer, &buf_size, address);
-    std:printf("[Mercury]: Own address is: %s", buffer);
-    std:printf("[Mercury]: Driving Progress for Handler\n");
+    printf("[Mercury]: Own address is: %s", buffer);
+    printf("[Mercury]: Driving Progress for Handler\n");
     hg_progress_function(hg_context);
 }
 
