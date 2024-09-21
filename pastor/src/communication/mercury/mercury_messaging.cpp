@@ -10,17 +10,14 @@
 #define UPDATER_PORT 50051
 #define EXCHANGER_PORT 50052
 
-void MercuryMessaging::updater(Policy *policy) {
-  if (!policy->receives_updates())
-    return;
+MercuryMessaging* MercuryMessaging::singleton = NULL;
 
-  printf("[Mercury]: Listener Init - Updater\n");
+void MercuryMessaging::updater(Policy *policy) {
+  
+  /* drive progress */
+  printf("[Mercury]: Driving Progress for Updater Handler %d\n", MercuryMessaging::singleton);
   fflush(stdout);
-  rpc_listener_init(
-      &(singleton->rpc_updater_id), &(singleton->rpc_updater_class),
-      &(singleton->rpc_updater_context), HG_TRUE,
-      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + self_ip + ":" + std::to_string(UPDATER_PORT),
-      rpc_register_updater, HG_TRUE);
+  hg_progress_function(MercuryMessaging::singleton->rpc_updater_context);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
    * register boilerplate out */
@@ -28,14 +25,11 @@ void MercuryMessaging::updater(Policy *policy) {
 
 void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
                                  std::string self_ip, Policy *policy) {
-
-  printf("[Mercury]: Listener Init - Exchanger\n");
+  
+  /* drive progress */
+  printf("[Mercury]: Driving Progress for Exchanger Handler %d\n", MercuryMessaging::singleton);
   fflush(stdout);
-  rpc_listener_init(
-      &(singleton->rpc_exchanger_id), &(singleton->rpc_exchanger_class),
-      &(singleton->rpc_exchanger_context), HG_TRUE,
-      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + self_ip + ":" + std::to_string(EXCHANGER_PORT),
-      rpc_register_exchanger, HG_FALSE);
+  hg_progress_function(MercuryMessaging::singleton->rpc_exchanger_context);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
    * register boilerplate out */
@@ -61,7 +55,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   size = input->requested_size;
 
   state->buffer = calloc(1, size * sizeof(char));
-  uint64_t r = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
+  uint64_t r = MercuryMessaging::singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
   if (size > r) {
     state->out.ret = -2;
@@ -98,7 +92,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 Logger *debug_logger) {
 
   hg_addr_t worker_addr;
-  std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + worker + ":" + std::to_string(EXCHANGER_PORT);
+  std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + worker + ":" + std::to_string(EXCHANGER_PORT);
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
@@ -165,7 +159,7 @@ void MercuryMessaging::inform_placement_to_workers(
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
 
-    std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + "/" + worker + ":" + std::to_string(UPDATER_PORT);
+    std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + worker + ":" + std::to_string(UPDATER_PORT);
     hg_engine_addr_lookup(rpc_updater_class, addr.c_str(), &worker_addr);
 
     /* create handle to represent this rpc operation */
@@ -191,12 +185,36 @@ void MercuryMessaging::inform_placement_to_workers(
 MercuryMessaging::MercuryMessaging(std::string self_ip,
                                    std::vector<std::string> workers_ip,
                                    Policy *policy) {
+  //mutex no MercuryMessaging::singleton
   this->self_ip = self_ip;
   this->workers_ip = workers_ip;
   this->policy = policy;
-  if (singleton == NULL) {
-    singleton = this;
+  if (MercuryMessaging::singleton == NULL) {
+    MercuryMessaging::singleton = this;
   }
-  printf("[Mercury]: Singleton Address: %d\n", singleton);
+  printf("[Mercury]: MercuryMessaging::singleton Setup: %d\n", MercuryMessaging::singleton);
   fflush(stdout);
+
+  // Begin Updater Listener
+  if (policy->receives_updates() && MercuryMessaging::singleton->rpc_updater_class == NULL) {
+    printf("[Mercury]: Listener Init - Updater\n");
+    fflush(stdout);
+    rpc_listener_init(
+        &(MercuryMessaging::singleton->rpc_updater_id), &(MercuryMessaging::singleton->rpc_updater_class),
+        &(MercuryMessaging::singleton->rpc_updater_context), HG_TRUE,
+        std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(UPDATER_PORT),
+        rpc_register_updater, HG_TRUE);
+  }
+
+  // Begin Exchanger Listener
+  if (MercuryMessaging::singleton->rpc_exchanger_class == NULL) {
+    printf("[Mercury]: Listener Init - Exchanger\n");
+    fflush(stdout);
+    rpc_listener_init(
+        &(MercuryMessaging::singleton->rpc_exchanger_id), &(MercuryMessaging::singleton->rpc_exchanger_class),
+        &(MercuryMessaging::singleton->rpc_exchanger_context), HG_TRUE,
+        std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(EXCHANGER_PORT),
+        rpc_register_exchanger, HG_FALSE);
+  }
+  
 }

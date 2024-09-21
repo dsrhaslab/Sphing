@@ -13,44 +13,31 @@ void rpc_listener_init(hg_id_t *id_pointer,
                           std::string local_addr, 
                           rpc_register rpc_register_function, 
                           hg_bool_t disable_response) {
-    printf("[Mercury]: Debug 1\n");
-    fflush(stdout);
     int ret;
     hg_class_t *hg_class;
     hg_context_t *hg_context;
 
-    HG_Set_log_level("debug");
-    printf("[Mercury]: Debug 2 %s\n", local_addr.c_str());
-    fflush(stdout);
+    HG_Set_log_level("error");
+    
     /* boilerplate HG initialization steps */
+    printf("Debug Class: %s\n", local_addr.c_str());
+    fflush(stdout);
     hg_class = HG_Init(local_addr.c_str(), listen);
     assert(hg_class);
     (*class_pointer) = hg_class;
 
-    printf("[Mercury]: Debug 3\n");
-    fflush(stdout);
-    hg_engine_print_self_addr(hg_class);
+    //hg_engine_print_self_addr(hg_class);
 
-    printf("[Mercury]: Debug 4\n");
-    fflush(stdout);
     hg_context = HG_Context_create(hg_class);
     assert(hg_context);
     (*context_pointer) = hg_context;
 
-    printf("[Mercury]: Debug 5\n");
-    fflush(stdout);
     /* boilerplate register rpc type with Mercury */
     (*id_pointer) = rpc_register_function(hg_class);
 
     if (disable_response == HG_TRUE) {
         HG_Registered_disable_response(hg_class, *id_pointer, disable_response);
     }
-
-    /* drive progress */
-
-    printf("[Mercury]: Driving Progress for Handler\n");
-    fflush(stdout);
-    hg_progress_function(hg_context);
 }
 
 void
@@ -120,6 +107,7 @@ void *hg_progress_function(hg_context_t *hg_context) {
     hg_return_t ret;
     unsigned int actual_count;
 
+    printf("[Mercury]: Starting Progress Loop %d\n", MercuryMessaging::singleton);
     while (1) {
         do {
             ret = HG_Trigger(hg_context, 0, 1, &actual_count);
@@ -129,7 +117,7 @@ void *hg_progress_function(hg_context_t *hg_context) {
         HG_Progress(hg_context, 100);
     }
 
-    std:printf("[Mercury]: Progress Broke\n");
+    printf("[Mercury]: Progress Broke\n");
     fflush(stdout);
     return (NULL);
 }
