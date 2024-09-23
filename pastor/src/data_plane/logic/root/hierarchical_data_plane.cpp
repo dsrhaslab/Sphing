@@ -24,7 +24,7 @@
 
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
 
-#define USE_HVAC 0
+#define USE_HVAC 1
 
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
