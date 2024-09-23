@@ -91,6 +91,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
 
+  printf("[Mercury]: Send_Exchange_Request - Start\n");
+  fflush(stdout);
   hg_addr_t worker_addr;
   std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + worker + ":" + std::to_string(EXCHANGER_PORT);
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
@@ -156,9 +158,10 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 
 void MercuryMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
+  printf("[Mercury, %s]: Inform_Placement_To_Workers: Start, filename: %s\n", self_ip.c_str(), fi->get_name().c_str());
+  fflush(stdout);
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
-
     std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + worker + ":" + std::to_string(UPDATER_PORT);
     hg_engine_addr_lookup(rpc_updater_class, addr.c_str(), &worker_addr);
 
@@ -169,8 +172,10 @@ void MercuryMessaging::inform_placement_to_workers(
 
     rpc_updater_in input;
     input.filename = fi->get_name().c_str();
-    input.worker = worker.c_str();
+    input.worker = self_ip.c_str();
 
+    printf("[Mercury, %s]: Informing %s of file %s\n", self_ip.c_str(), worker.c_str(), input.filename);
+    fflush(stdout);
     hg_return_t ret;
     ret = HG_Forward(handle, NULL, NULL, &input);
     assert(ret == 0);

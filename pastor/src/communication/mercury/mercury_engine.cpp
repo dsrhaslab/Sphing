@@ -20,8 +20,6 @@ void rpc_listener_init(hg_id_t *id_pointer,
     HG_Set_log_level("error");
     
     /* boilerplate HG initialization steps */
-    printf("Debug Class: %s\n", local_addr.c_str());
-    fflush(stdout);
     hg_class = HG_Init(local_addr.c_str(), listen);
     assert(hg_class);
     (*class_pointer) = hg_class;

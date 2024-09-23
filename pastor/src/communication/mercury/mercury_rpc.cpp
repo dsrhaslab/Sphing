@@ -12,19 +12,19 @@ hg_return_t
 rpc_updater_handler(hg_handle_t handle)
 {
     //mutex do singleton
-    printf("[Mercury]: Triggered Updater Handler\n");
-    fflush(stdout);
     hg_return_t ret;
-    rpc_updater_in *input;
+    rpc_updater_in input;
 
     /* decode input */
-    ret = HG_Get_input(handle, input);
+    ret = HG_Get_input(handle, &input);
     assert(ret == HG_SUCCESS);
 
-    //printf("Got RPC request with filename: %d\n", input->filename);
-    std::string file(input->filename);
-    std::string worker(input->worker);
+    std::string file(input.filename);
+    std::string worker(input.worker);
 
+    printf("[Mercury, %s]: Triggered Updater Handler. filename: %s; worker: %s\n", 
+        MercuryMessaging::singleton->self_ip.c_str(), file.c_str(), worker.c_str());
+    fflush(stdout);
     MercuryMessaging::singleton->policy->update(worker, file);
 
     return HG_SUCCESS;
@@ -34,7 +34,7 @@ rpc_updater_handler(hg_handle_t handle)
 static hg_return_t
 rpc_exchanger_handler(hg_handle_t handle)
 {
-    printf("[Mercury]: Triggered Exchanger Handler\n");
+    printf("[Mercury, %s]: Triggered Exchanger Handler\n", MercuryMessaging::singleton->self_ip.c_str());
     fflush(stdout);
     MercuryMessaging::singleton->sender(handle);
 
