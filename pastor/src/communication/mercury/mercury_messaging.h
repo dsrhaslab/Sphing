@@ -3,22 +3,27 @@
 
 #include "../messaging.h"
 #include <mercury.h>
+#include <mutex>
 
 #define TRANSFER_PROTOCOL "ofi+verbs"
+#define TRANSFER_DEVICE ""
 
 class MercuryMessaging : public Messaging {
 public:
-  hg_class_t *rpc_updater_class;
-  hg_class_t *rpc_exchanger_class;
-  hg_context_t *rpc_updater_context;
-  hg_context_t *rpc_exchanger_context;
+  static MercuryMessaging *singleton;
+  hg_class_t *rpc_updater_class = NULL;
+  hg_class_t *rpc_exchanger_class = NULL;
+  hg_context_t *rpc_updater_context = NULL;
+  hg_context_t *rpc_exchanger_context = NULL;
   hg_id_t rpc_updater_id;
   hg_id_t rpc_exchanger_id;
   Policy *policy;
 
   std::string self_ip;
   std::vector<std::string> workers_ip;
-  std::string transfer_protocol;
+
+  std::mutex updater_mutex;
+  std::mutex exchanger_mutex;
 
   void updater(Policy *policy);
   void exchanger(std::vector<std::string> workers_ip, std::string self_ip,
@@ -34,7 +39,5 @@ public:
   MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip,
                    Policy *policy);
 };
-
-static MercuryMessaging *singleton;
 
 #endif // MERCURY_MESSAGING_H

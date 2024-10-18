@@ -9,30 +9,39 @@
 
 /* callback/handler triggered upon receipt of rpc request */
 hg_return_t rpc_updater_handler(hg_handle_t handle) {
+  // mutex do singleton
   hg_return_t ret;
-  rpc_updater_in *input;
+  rpc_updater_in input;
 
   /* decode input */
-  ret = HG_Get_input(handle, input);
+  ret = HG_Get_input(handle, &input);
   assert(ret == HG_SUCCESS);
 
-  // printf("Got RPC request with filename: %d\n", input->filename);
-  std::string file(input->filename);
-  std::string worker(input->worker);
+  std::string file(input.filename);
+  std::string worker(input.worker);
 
-  singleton->policy->update(worker, file);
+  printf("[Mercury, %s]: Triggered Updater Handler. filename: %s; worker: %s\n",
+         MercuryMessaging::singleton->self_ip.c_str(), file.c_str(),
+         worker.c_str());
+  fflush(stdout);
+  MercuryMessaging::singleton->policy->update(worker, file);
 
   return HG_SUCCESS;
 }
 
 /* callback/handler triggered upon receipt of rpc request */
 static hg_return_t rpc_exchanger_handler(hg_handle_t handle) {
-  singleton->sender(handle);
+  printf("[Mercury, %s]: Triggered Exchanger Handler\n",
+         MercuryMessaging::singleton->self_ip.c_str());
+  fflush(stdout);
+  MercuryMessaging::singleton->sender(handle);
 
   return HG_SUCCESS;
 }
 
 static hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info) {
+  printf("[Mercury]: Finished Sending File\n");
+  fflush(stdout);
   assert(info->ret == HG_SUCCESS);
   hg_return_t ret;
   // printf("Callback called at the end of bulk transfer.");
