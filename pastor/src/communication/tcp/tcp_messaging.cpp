@@ -10,8 +10,8 @@
 #define EXCHANGER_PORT 50052
 
 void TcpMessaging::updater(Policy *policy) {
-  // if (!policy->receives_updates())
-  // return;
+  if (!policy->receives_updates())
+    return;
   int num_workers = workers_ip.size();
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
@@ -255,8 +255,8 @@ void TcpMessaging::inform_placement_to_workers(
   }
 }
 
-TcpMessaging::TcpMessaging(std::string self_ip,
-                           std::vector<std::string> workers_ip) {
-  self_ip = self_ip;
-  workers_ip = workers_ip;
+TcpMessaging::TcpMessaging(std::string self_ip_,
+                           std::vector<std::string> workers_ip_) {
+  self_ip = self_ip_;
+  workers_ip = workers_ip_;
 }

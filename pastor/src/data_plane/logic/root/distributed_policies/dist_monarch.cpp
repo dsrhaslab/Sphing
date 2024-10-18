@@ -199,19 +199,19 @@ void DistMonarchPolicy::set_metadata_container(
 }
 
 DistMonarchPolicy::DistMonarchPolicy(
-    std::string self_ip, std::vector<std::string> workers_ip,
-    boost::shared_mutex *erase_mutex,
-    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
-    Logger *debug_logger,
-    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix,
-    int *matrix_index, int use_mercury_) {
-  self_ip = self_ip;
-  workers_ip = workers_ip;
-  erase_mutex = erase_mutex;
-  files_caching = files_caching;
+    std::string self_ip_, std::vector<std::string> workers_ip_,
+    boost::shared_mutex *erase_mutex_,
+    std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching_,
+    Logger *debug_logger_,
+    std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix_,
+    int *matrix_index_, int use_mercury_) {
+  self_ip = self_ip_;
+  workers_ip = workers_ip_;
+  erase_mutex = erase_mutex_;
+  files_caching = files_caching_;
   worker_files_map = std::map<std::string, std::vector<std::string>>();
-  debug_logger = debug_logger;
-  storage_hierarchical_matrix = storage_hierarchical_matrix;
-  matrix_index = matrix_index;
+  debug_logger = debug_logger_;
+  storage_hierarchical_matrix = storage_hierarchical_matrix_;
+  matrix_index = matrix_index_;
   use_mercury = use_mercury_ == 1;
 }

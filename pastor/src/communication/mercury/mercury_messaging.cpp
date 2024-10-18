@@ -14,7 +14,8 @@ void MercuryMessaging::updater(Policy *policy) {
   if (!policy->receives_updates())
     return;
 
-  std:printf("[Mercury]: Listener Init - Updater\n");
+std:
+  printf("[Mercury]: Listener Init - Updater\n");
   rpc_listener_init(
       &(singleton->rpc_updater_id), &(singleton->rpc_updater_class),
       &(singleton->rpc_updater_context), HG_TRUE,
@@ -28,12 +29,14 @@ void MercuryMessaging::updater(Policy *policy) {
 void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
                                  std::string self_ip, Policy *policy) {
 
-  std:printf("[Mercury]: Listener Init - Exchanger\n");
-  rpc_listener_init(
-      &(singleton->rpc_exchanger_id), &(singleton->rpc_exchanger_class),
-      &(singleton->rpc_exchanger_context), HG_TRUE,
-      transfer_protocol + "://" + self_ip + ":" + std::to_string(EXCHANGER_PORT),
-      rpc_register_exchanger, HG_FALSE);
+std:
+  printf("[Mercury]: Listener Init - Exchanger\n");
+  rpc_listener_init(&(singleton->rpc_exchanger_id),
+                    &(singleton->rpc_exchanger_class),
+                    &(singleton->rpc_exchanger_context), HG_TRUE,
+                    transfer_protocol + "://" + self_ip + ":" +
+                        std::to_string(EXCHANGER_PORT),
+                    rpc_register_exchanger, HG_FALSE);
 
   /* possibly start a wait for a shutdown notice, would require retrieving the
    * register boilerplate out */
@@ -59,7 +62,8 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   size = input->requested_size;
 
   state->buffer = calloc(1, size * sizeof(char));
-  uint64_t r = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
+  uint64_t r =
+      singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
   if (size > r) {
     state->out.ret = -2;
@@ -77,7 +81,9 @@ void MercuryMessaging::sender(hg_handle_t handle) {
                        &state->bulk_handle);
   assert(ret == 0);
 
-  std:printf("[Mercury]: Sender - Sending File %s at offset %d with size %d\n", file, offset, size);
+std:
+  printf("[Mercury]: Sender - Sending File %s at offset %d with size %d\n",
+         file, offset, size);
   ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state, HG_BULK_PUSH,
                          hgi->addr, input->bulk_handle, 0, state->bulk_handle,
                          0, r, HG_OP_ID_IGNORE);
@@ -131,7 +137,9 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   unsigned int actual_count;
   ret = HG_RETURN_MAX;
 
-  std:printf("[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish\n");
+std:
+  printf(
+      "[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish\n");
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -183,12 +191,12 @@ void MercuryMessaging::inform_placement_to_workers(
   }
 }
 
-MercuryMessaging::MercuryMessaging(std::string self_ip,
-                                   std::vector<std::string> workers_ip,
-                                   Policy *policy) {
-  this->self_ip = self_ip;
-  this->workers_ip = workers_ip;
-  this->policy = policy;
+MercuryMessaging::MercuryMessaging(std::string self_ip_,
+                                   std::vector<std::string> workers_ip_,
+                                   Policy *policy_) {
+  this->self_ip = self_ip_;
+  this->workers_ip = workers_ip_;
+  this->policy = policy_;
   transfer_protocol = TRANSFER_PROTOCOL;
   singleton = this;
 }

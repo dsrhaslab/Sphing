@@ -23,7 +23,6 @@
 #include <thread>
 #include <vector>
 
-
 #if defined BAZEL_BUILD || defined TF_BAZEL_BUILD
 #include "third_party/ctpl/ctpl.h"
 #else
@@ -78,6 +77,7 @@ public:
   bool uses_large_seq_reads;
 
   // dht::DhtRunner dht_node;
+
   std::string self_ip;
   std::vector<std::string> workers_ip;
   // std::map<std::string, std::pair<std::atomic<int>, char*>> files_caching;

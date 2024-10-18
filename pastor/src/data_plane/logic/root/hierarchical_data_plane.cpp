@@ -80,7 +80,6 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
     workers_ip.push_back(std::string(p));
     p = strtok(NULL, ",");
   }
-
   self_ip = workers_ip[atoi(std::getenv("TASK_ID"))];
   std::cout << "self_ip: " << self_ip << std::endl;
 
@@ -1137,6 +1136,7 @@ void HierarchicalDataPlane::init(bool transparent_api_) {
       }
     }
   } else {
+    std::cerr << "init function" << std::endl;
     metadata_init();
     // TODO: metadata is only initiated in here, but I try to pass its address
     // when creating the class to distribution_policy
@@ -1145,13 +1145,14 @@ void HierarchicalDataPlane::init(bool transparent_api_) {
 
 void HierarchicalDataPlane::metadata_init() {
   metadata_container->init();
-  std::cout << self_ip << ": Metadata container initialized!" << std::endl;
+  std::cerr << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
   if (USE_MERCURY) {
     messaging = new MercuryMessaging(self_ip, workers_ip, distribution_policy);
   } else {
     messaging = new TcpMessaging(self_ip, workers_ip);
   }
+  std::cerr << "num of workers: " << workers_ip.size() << std::endl;
   auto updater =
       std::thread(&Messaging::updater, messaging, distribution_policy);
 
