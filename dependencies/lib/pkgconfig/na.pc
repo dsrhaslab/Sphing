@@ -1,0 +1,13 @@
+prefix=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies
+exec_prefix=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies
+libdir=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies/lib
+includedir=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies/include
+
+Name: na
+Description: Mercury Network Abstraction (NA) Library
+Version: 5.0.0
+Requires:
+Libs: -L${libdir} -lna 
+Libs.private: -L/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies/lib -lfabric
+Cflags: -I${includedir} 
+Requires.private: mercury_util

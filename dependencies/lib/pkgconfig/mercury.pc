@@ -1,0 +1,14 @@
+prefix=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies
+exec_prefix=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies
+libdir=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies/lib
+includedir=/work2/10444/andre_l_ferreira/frontera/DistMonarch/dependencies/include
+
+Name: mercury
+Description: RPC for High-Performance Computing
+Version: 2.4.0
+URL: http://mercury-hpc.github.io/
+Requires:
+Libs: -L${libdir} -lmercury 
+Libs.private: 
+Cflags: -I${includedir}  -I/home1/apps/intel23/boost/1.86.0/include
+Requires.private: mchecksum mercury_util na
