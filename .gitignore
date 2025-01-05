@@ -31,4 +31,8 @@
 *.out
 *.app
 
+# Build
 pastor/build/*
+
+# Dependencies
+dependencies/*
