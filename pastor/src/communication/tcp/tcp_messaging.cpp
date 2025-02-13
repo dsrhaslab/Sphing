@@ -226,6 +226,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
 
 void TcpMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
+    std::cout << "Entered inform placement." << std::endl << std::flush;
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
@@ -250,8 +251,8 @@ void TcpMessaging::inform_placement_to_workers(
       network_msg_size = htonl(size);
       send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
       send(client, self_ip.c_str(), size, 0);
-      std::cout << "Sender " << data_plane_->self_ip << " informs the placement of file " 
-      << fi->get_name() << "." << std::endl << std::flush;
+      std::cout << "Sender " << self_ip << " informs the placement of file " 
+      << fi->get_name() << " to worker " << worker_ip << std::endl << std::flush;
     }
     close(client);
   }
