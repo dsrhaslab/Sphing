@@ -66,6 +66,8 @@ void TcpMessaging::updater(Policy *policy) {
 
       // update known workers and files
       policy->update(worker, file);
+      std::cout << "Received information of placement of file " << file << " from worker "
+       << worker << "." << std::endl << std::flush;
     }
 
     close(client);
@@ -248,8 +250,8 @@ void TcpMessaging::inform_placement_to_workers(
       network_msg_size = htonl(size);
       send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
       send(client, self_ip.c_str(), size, 0);
-      // std::cerr << "Sender " << data_plane_->self_ip << " anuncia que tem o
-      // ficheiro" << fi->get_name() << "." << std::endl << std::flush;
+      std::cout << "Sender " << data_plane_->self_ip << " informs the placement of file " 
+      << fi->get_name() << "." << std::endl << std::flush;
     }
     close(client);
   }
