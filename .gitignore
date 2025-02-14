@@ -37,4 +37,5 @@ pastor/build/*
 # Dependencies
 dependencies/
 
-.vscode/
+# tmp files
+/.vscode/
