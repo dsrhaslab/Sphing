@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
-      "cwd": "d:/Trabalho/Universidade/Haslab/DistMonarch/pastor/src/communication/tcp",
-      "program": "d:/Trabalho/Universidade/Haslab/DistMonarch/pastor/src/communication/tcp/build/Debug/outDebug",
+      "cwd": "d:/Trabalho/Universidade/Haslab/DistMonarch/pastor/src/data_plane/logic/handlers/placement_handlers",
+      "program": "d:/Trabalho/Universidade/Haslab/DistMonarch/pastor/src/data_plane/logic/handlers/placement_handlers/build/Debug/outDebug",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [

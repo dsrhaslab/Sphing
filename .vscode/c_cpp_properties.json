@@ -1,21 +1,18 @@
 {
-    "configurations": [
-        {
-            "name": "Linux",
-            "includePath": [
-                "${workspaceFolder}/**",
-                "/home/tgvp/HASLab/dependencies/yaml-cpp/include",
-                "/home/tgvp/HASLab/dependencies/abseil-cpp/build",
-                "/home/tgvp/HASLab/dependencies/**"
-            ],
-            "defines": [
-                "INCLUDE_TCP"
-            ],
-            "compilerPath": "/usr/bin/gcc",
-            "cStandard": "c17",
-            "cppStandard": "gnu++17",
-            "intelliSenseMode": "linux-gcc-x64"
-        }
-    ],
-    "version": 4
+  "configurations": [
+    {
+      "name": "windows-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "INCLUDE_TCP"
+      ],
+      "compilerPath": "C:/ProgramData/chocolatey/bin/gcc.exe",
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "intelliSenseMode": "windows-gcc-x64"
+    }
+  ],
+  "version": 4
 }
