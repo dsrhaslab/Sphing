@@ -177,6 +177,7 @@ DistMonarchPolicy::get_files_that_worker_is_responsible_for(
 }
 
 bool DistMonarchPolicy::informs_workers_about_placements() {
+  std::cout << "DistMonarchPolicy::informs_workers_about_placements" << std::endl;
   return informs_workers_about_placements_;
 }
 

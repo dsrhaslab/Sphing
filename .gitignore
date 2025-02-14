@@ -36,3 +36,5 @@ pastor/build/*
 
 # Dependencies
 dependencies/
+
+.vscode/
