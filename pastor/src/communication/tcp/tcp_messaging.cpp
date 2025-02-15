@@ -66,8 +66,8 @@ void TcpMessaging::updater(Policy *policy) {
 
       // update known workers and files
       policy->update(worker, file);
-      std::cout << "Received information of placement of file " << file << " from worker "
-       << worker << "." << std::endl << std::flush;
+      std::cout << self_ip << " received information of placement of file " << file << " from worker "
+       << worker << std::endl << std::flush;
     }
 
     close(client);
@@ -131,7 +131,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    std::cerr << "Received request for file " << file << " with offset "
+    std::cerr << self_ip << " received request for file " << file << " with offset "
               << offset << " and size " << size << std::endl;
 
     // auto *fi = metadata_container->get_metadata(file);
@@ -226,7 +226,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
 
 void TcpMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
-    std::cout << "Entered inform placement." << std::endl << std::flush;
+    std::cout << "TcpMessaging::inform_placement_to_workers" << std::endl << std::flush;
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {

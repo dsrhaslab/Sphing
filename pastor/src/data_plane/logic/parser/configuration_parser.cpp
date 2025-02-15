@@ -205,7 +205,11 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
         configs["storage_sync_timeout"].as<int>());
   }
 
-  if (root_configs["debug"].as<std::string>() == "true")
+  // TODO Reenable debug from config file when it works again
+  //if (root_configs["debug"].as<std::string>() == "true")
+  std::cout << "Lucena: Testing configurations:" << std::endl << 
+      "\tHome_dir: " << root_configs["home_dir"].as<std::string>() << std::endl <<
+      "\tDebug: " << root_configs["debug"].as<std::string>() << std::endl << std::flush;
     builder->with_debug_enabled(
         root_configs["home_dir"].as<std::string>() + DEBUG_DIR, 0);
 

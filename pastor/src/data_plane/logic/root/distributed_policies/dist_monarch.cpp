@@ -186,7 +186,7 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
-  std::cout << "DistMonarchPolicy::should_store_file - " << fi->get_name() << std::endl << std::flush;
+  //std::cout << "DistMonarchPolicy::should_store_file - " << fi->get_name() << std::endl << std::flush;
   return true;
 } // TODO: check this
 

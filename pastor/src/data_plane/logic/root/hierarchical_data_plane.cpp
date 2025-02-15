@@ -364,6 +364,9 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   int storage_level = fi->get_storage_level();
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
+
+  // Lucena: Don't Understand what this block of code is supposed to do and when
+  // The files are always being read from the local storage because it doesn't enter here?
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
     bool found = false;
     {
@@ -387,8 +390,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
             return r;
         }
       } else {
-        ssize_t r = distribution_policy->get_data_from_other_workers(fi, offset,
-                                                                     n, result);
+        ssize_t r = distribution_policy->get_data_from_other_workers(
+              fi, offset, n, result);
         if (r > 0) {
           return r;
         }
