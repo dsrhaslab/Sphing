@@ -216,6 +216,10 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                              worker + " file " + fi->get_name() +
                              " with offset:" + std::to_string(offset) +
                              " and size:" + std::to_string(requested_size));
+      std::cout << "[TCPMessaging] " + self_ip + " reading from " +
+                             worker + " file " + fi->get_name() +
+                             " with offset:" + std::to_string(offset) +
+                             " and size:" + std::to_string(requested_size) << std::endl << std::flush;
       return requested_size;
     } else
       return -2;
