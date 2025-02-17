@@ -66,7 +66,7 @@ void TcpMessaging::updater(Policy *policy) {
 
       // update known workers and files
       policy->update(worker, file);
-      std::cout << self_ip << " received information of placement of file " << file << " from worker "
+      std::cout << "Receiver " << self_ip << " was informed of placement of file " << file << " from worker "
        << worker << std::endl << std::flush;
     }
 

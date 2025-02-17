@@ -350,7 +350,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       debug_write("Tried to read from offset: " + std::to_string(offset) +
                   " which goes beyond file size: " +
                   std::to_string(fi->_get_size()) + " name: " + fi->get_name());
-    std::cout << "Tried to read from offset: " << offset
+    std::cout << self_ip << " — Tried to read from offset: " << offset
               << " which goes beyond file size: " << fi->_get_size()
               << " name: " << fi->get_name() << std::endl;
     return 0;
@@ -365,9 +365,14 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
-  // Lucena: Don't Understand what this block of code is supposed to do and when
-  // The files are always being read from the local storage because it doesn't enter here?
+  /** Lucena: Don't Understand what this block of code is supposed to do and when
+    * The files are always being read from the local storage because it doesn't enter here?
+    * It looks like it is testing if the storage_level of the file is the last one...?  
+    * But in no way would a file stored in tha last one (PFS) be in-memory or in another node (assuming it is updated)
+    * It looks like the level of the file is not updated when added to another node. 
+  **/ 
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
+    std::cout << "HierarchicalDataPlane::base_read weird conditional enter" << std::endl << std::flush;
     bool found = false;
     {
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);

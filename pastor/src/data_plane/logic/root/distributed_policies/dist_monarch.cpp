@@ -18,6 +18,7 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
+  std::cout << "DistMonarchPolicy::get_data_from_other_workers" << std::endl << std::flush;
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
       if (!worker_files_map[worker].empty() &&
@@ -63,7 +64,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
+  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl << std::flush;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
