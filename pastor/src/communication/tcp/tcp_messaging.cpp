@@ -173,6 +173,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                                             char *result, uint64_t offset,
                                             size_t requested_size,
                                             Logger *debug_logger) {
+  std::cout << "TcpMessaging::send_exchange_request" << std::endl << std::flush;
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
