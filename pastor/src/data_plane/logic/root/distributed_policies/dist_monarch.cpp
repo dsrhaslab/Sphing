@@ -18,13 +18,15 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
-  std::cout << "DistMonarchPolicy::get_data_from_other_workers" << std::endl << std::flush;
+  std::cout << self_ip << ": DistMonarchPolicy::get_data_from_other_workers for file " << fi->get_name() << std::endl << std::flush;
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
+      std::cerr << self_ip << ": Trying to find file: " << fi->get_name() << " at worker: " << worker << std::endl;
       if (!worker_files_map[worker].empty() &&
           std::find(worker_files_map[worker].begin(),
                     worker_files_map[worker].end(),
                     fi->get_name()) != worker_files_map[worker].end()) {
+        std::cerr << self_ip << ": found file: " << fi->get_name() << " at worker: " << worker << std::endl;
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 

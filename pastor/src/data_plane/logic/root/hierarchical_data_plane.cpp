@@ -372,7 +372,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     * It looks like the level of the file is not updated when added to another node. 
   **/ 
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
-    std::cout << "HierarchicalDataPlane::base_read weird conditional enter" << std::endl << std::flush;
     bool found = false;
     {
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
