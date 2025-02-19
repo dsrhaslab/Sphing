@@ -414,7 +414,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                   " with offset: " + std::to_string(offset) +
                   " and size: " + std::to_string(requested_size));
 
-    std::cerr << self_ip << ": client reading from level " << storage_level
+    std::cout << self_ip << ": client reading from level " << storage_level
               << " file " << fi->get_name() << " with offset: " << offset
               << " and size: " << requested_size << std::endl << std::flush;
 
