@@ -345,6 +345,7 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
 ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
                                          bool _64_option) {
+
   if (offset >= fi->_get_size()) {
     if (debug_logger->is_activated())
       debug_write("Tried to read from offset: " + std::to_string(offset) +
@@ -365,11 +366,13 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
-  /** Lucena: Don't Understand what this block of code is supposed to do and when
+  /** 
+    * Lucena: Don't Understand what this block of code is supposed to do and when
     * The files are always being read from the local storage because it doesn't enter here?
     * It looks like it is testing if the storage_level of the file is the last one...?  
-    * But in no way would a file stored in tha last one (PFS) be in-memory or in another node (assuming it is updated)
+    * Only checks if the file is in the PFS and not cached by this node
     * It looks like the level of the file is not updated when added to another node. 
+    * 
   **/ 
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
     bool found = false;
@@ -413,7 +416,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
     std::cerr << self_ip << ": client reading from level " << storage_level
               << " file " << fi->get_name() << " with offset: " << offset
-              << " and size: " << requested_size << std::endl;
+              << " and size: " << requested_size << std::endl << std::flush;
 
     // Open check phase
     if (!transparent_api && fi->has_shareable_file_descriptors() &&
