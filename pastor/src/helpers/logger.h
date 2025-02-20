@@ -62,9 +62,6 @@ public:
       } else {
         log_path = path + "/" + log_name;
       }
-      std::stringstream msg;
-      msg << "Lucena: Logger: " << log_path;
-      std::cout << msg.str();
       log.open(log_path, std::ios_base::app);
     } else {
       std::cerr << "Could not find home directory.\n Specific logging will not "
