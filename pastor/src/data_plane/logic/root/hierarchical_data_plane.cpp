@@ -12,7 +12,7 @@
 
 #include <boost/thread/locks.hpp>
 #include <boost/thread/shared_mutex.hpp>
-//#include <boost/version.hpp>
+// #include <boost/version.hpp>
 
 #include "../handlers/control_handler.h"
 #include "../metadata/strict_file_info.h"
@@ -34,13 +34,15 @@ std::mutex map_mutex;
 
 HierarchicalDataPlaneBuilder *
 HierarchicalDataPlane::create(int instance_id_, int world_size_,
-                              int number_of_workers, int hierarchy_size) {
+                              int number_of_workers, int hierarchy_size)
+{
   return new HierarchicalDataPlaneBuilder{instance_id_, world_size_,
                                           number_of_workers, hierarchy_size};
 };
 
 HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
-                                             int hierarchy_size) {
+                                             int hierarchy_size)
+{
   neighbours_index = 0;
   placed_samples = 0;
   instance_id = id;
@@ -62,7 +64,8 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   transparent_api = false;
   uses_large_seq_reads = true;
   epoch_size_signal = 0;
-  std::cout << "HP" << std::endl << std::flush;
+  std::cout << "HP" << std::endl
+            << std::flush;
   /*std::cout << "Using Boost "
         << BOOST_VERSION / 100000     << "."  // major version
         << BOOST_VERSION / 100 % 1000 << "."  // minor version
@@ -76,19 +79,23 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "WRKS_ADDRS: " << val << std::endl;
 
   char *p = strtok(val, ",");
-  while (p != NULL) {
+  while (p != NULL)
+  {
     workers_ip.push_back(std::string(p));
     p = strtok(NULL, ",");
   }
   self_ip = workers_ip[atoi(std::getenv("TASK_ID"))];
   std::cout << "self_ip: " << self_ip << std::endl;
 
-  if (USE_HVAC) { // TODO: isto é temporário só para facilitar os testes
+  if (USE_HVAC)
+  { // TODO: isto é temporário só para facilitar os testes
     distribution_policy = new HVACPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
         control_handler, USE_MERCURY);
-  } else {
+  }
+  else
+  {
     distribution_policy = new DistMonarchPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
@@ -98,7 +105,8 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
 
 absl::string_view
-HierarchicalDataPlane::decode_filename(absl::string_view full_path) {
+HierarchicalDataPlane::decode_filename(absl::string_view full_path)
+{
   return absl::StripPrefix(full_path,
                            get_driver(storage_hierarchy_size - 1)->prefix());
 }
@@ -107,55 +115,70 @@ HierarchicalDataPlane::decode_filename(absl::string_view full_path) {
 // precede the open syscall and are executed by the same calling thread.
 
 int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
-                                bool _64_option) {
+                                bool _64_option)
+{
   std::string s_pathname(pathname);
   auto filename = decode_filename(s_pathname);
 
   // open is not directed to a file in source dir
 
-  if (filename.length() == s_pathname.length()) {
+  if (filename.length() == s_pathname.length())
+  {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, mode, _64_option);
-    if (debug_logger->is_activated()) {
-      if (_64_option) {
+    {
+      if (_64_option)
+      {
         debug_write("Stray open64_variadic(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID= " + std::to_string(getpid()));
-      } else {
+      }
+      else
+      {
         debug_write("Stray open_variadic(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID= " + std::to_string(getpid()));
       }
     }
     // always assumes that the last level is file system
     return fd;
-  } else {
-    absl::call_once(once_, [this]() { metadata_init(); });
+  }
+  else
+  {
+    absl::call_once(once_, [this]()
+                    { metadata_init(); });
     auto *fi = metadata_container->get_metadata(filename.data());
     int storage_level = fi->get_storage_level();
     int fildes;
     bool has_opened = true;
-    if (fi->has_shareable_file_descriptors()) {
+    if (fi->has_shareable_file_descriptors())
+    {
       has_opened =
           get_fs_driver(storage_level)
               ->open_descriptor(fi, flags, mode, _64_option, true) == 1;
       fildes = fi->get_file_descriptor(storage_level);
-    } else {
+    }
+    else
+    {
       fildes = get_fs_driver(storage_level)
                    ->passthrough_lib_open(pathname, flags, mode, _64_option);
     }
     metadata_container->store_fildes(fildes, fi);
-    if (debug_logger->is_activated()) {
-      if (_64_option) {
+    {
+      if (_64_option)
+      {
         debug_write("open64_variadic(" + std::string(pathname) +
                     ") = " + std::to_string(fildes) +
                     ". PID= " + std::to_string(getpid()));
-      } else {
+      }
+      else
+      {
         debug_write("open_variadic(" + std::string(pathname) +
                     ") = " + std::to_string(fildes) +
                     ". PID= " + std::to_string(getpid()));
       }
     }
 
-    if (profiler && has_opened) {
+    if (profiler && has_opened)
+    {
       profiler->submit_client_metadata_request("open", storage_level);
     }
 
@@ -164,53 +187,68 @@ int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
 }
 
 int HierarchicalDataPlane::open(const char *pathname, int flags,
-                                bool _64_option) {
+                                bool _64_option)
+{
   std::string s_pathname(pathname);
   auto filename = decode_filename(s_pathname);
   // open is not directed to a file in source dir
-  if (filename.length() == s_pathname.length()) {
+  if (filename.length() == s_pathname.length())
+  {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, _64_option);
-    if (debug_logger->is_activated()) {
-      if (_64_option) {
+    {
+      if (_64_option)
+      {
         debug_write("Stray open64(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID= " + std::to_string(getpid()));
-      } else {
+      }
+      else
+      {
         debug_write("Stray open(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID= " + std::to_string(getpid()));
       }
     }
     // always assumes that the last level is file system
     return fd;
-  } else {
-    absl::call_once(once_, [this]() { metadata_init(); });
+  }
+  else
+  {
+    absl::call_once(once_, [this]()
+                    { metadata_init(); });
     auto *fi = metadata_container->get_metadata(filename.data());
     int storage_level = fi->get_storage_level();
     int fildes;
     bool has_opened = true;
-    if (fi->has_shareable_file_descriptors()) {
+    if (fi->has_shareable_file_descriptors())
+    {
       has_opened = get_fs_driver(storage_level)
                        ->open_descriptor(fi, flags, _64_option, true) == 1;
       fildes = fi->get_file_descriptor(storage_level);
-    } else {
+    }
+    else
+    {
       fildes = get_fs_driver(storage_level)
                    ->passthrough_lib_open(pathname, flags, _64_option);
     }
 
     metadata_container->store_fildes(fildes, fi);
-    if (debug_logger->is_activated()) {
-      if (_64_option) {
+    {
+      if (_64_option)
+      {
         debug_write("open64(" + std::string(pathname) +
                     ") = " + std::to_string(fildes) +
                     ". PID= " + std::to_string(getpid()));
-      } else {
+      }
+      else
+      {
         debug_write("open(" + std::string(pathname) +
                     ") = " + std::to_string(fildes) +
                     ". PID= " + std::to_string(getpid()));
       }
     }
 
-    if (profiler && has_opened) {
+    if (profiler && has_opened)
+    {
       profiler->submit_client_metadata_request("open", storage_level);
     }
 
@@ -218,39 +256,49 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
   }
 }
 
-int HierarchicalDataPlane::close(int fildes) {
+int HierarchicalDataPlane::close(int fildes)
+{
   // close to a file not in source dir
   FileInfo *fi = nullptr;
-  if (is_training) {
+  if (is_training)
+  {
     fi = metadata_container->remove_fildes(fildes);
   }
-  if (!fi) {
+  if (!fi)
+  {
     int res = get_fs_driver(storage_hierarchy_size - 1)
                   ->passthrough_lib_close(fildes);
-    if (debug_logger->is_activated())
-      debug_write("Stray close(" + std::to_string(fildes) + ") = " +
-                  std::to_string(res) + ". PID= " + std::to_string(getpid()));
+
+    debug_write("Stray close(" + std::to_string(fildes) + ") = " +
+                std::to_string(res) + ". PID= " + std::to_string(getpid()));
     return res;
   }
-  if (debug_logger->is_activated())
-    debug_write("close(" + std::to_string(fildes) + ") = " + std::to_string(0) +
-                ". PID= " + std::to_string(getpid()));
+
+  debug_write("close(" + std::to_string(fildes) + ") = " + std::to_string(0) +
+              ". PID= " + std::to_string(getpid()));
 
   // Close all open fd for this file.
-  if (fi->has_shareable_file_descriptors()) {
-    for (int i = 0; i < storage_hierarchy_size; i++) {
-      if (is_file_system(i)) {
+  if (fi->has_shareable_file_descriptors())
+  {
+    for (int i = 0; i < storage_hierarchy_size; i++)
+    {
+      if (is_file_system(i))
+      {
         int has_closed = get_fs_driver(i)->close_descriptor(fi, true) == 1;
-        if (profiler && has_closed) {
+        if (profiler && has_closed)
+        {
           profiler->submit_client_metadata_request("close", i);
         }
       }
     }
-  } else {
+  }
+  else
+  {
     // current storage level has to be the same as the one in the open (small
     // files).
     get_fs_driver(fi->get_storage_level())->passthrough_lib_close(fildes);
-    if (profiler) {
+    if (profiler)
+    {
       profiler->submit_client_metadata_request("close",
                                                fi->get_storage_level());
     }
@@ -258,7 +306,8 @@ int HierarchicalDataPlane::close(int fildes) {
 
   {
     boost::unique_lock<boost::shared_mutex> lock_map(erase_mutex);
-    if ((files_caching.find(fi->get_name()) != files_caching.end())) {
+    if ((files_caching.find(fi->get_name()) != files_caching.end()))
+    {
       delete[] files_caching[fi->get_name()].second;
       int x = files_caching.erase(fi->get_name());
     }
@@ -268,33 +317,41 @@ int HierarchicalDataPlane::close(int fildes) {
 }
 
 ssize_t HierarchicalDataPlane::read(const std::string &filename, char *result,
-                                    uint64_t offset, size_t n) {
+                                    uint64_t offset, size_t n)
+{
   auto *fi = metadata_container->get_metadata(filename);
   return read(fi, result, offset, n, false);
 }
 
 ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result,
-                                            uint64_t offset, size_t n) {
+                                            uint64_t offset, size_t n)
+{
   auto *fi = metadata_container->get_metadata(file_id);
   return read(fi, result, offset, n, false);
 }
 
-ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result) {
+ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result)
+{
   auto *fi = metadata_container->get_metadata(file_id);
   return read(fi, result, 0, fi->_get_size(), false);
 }
 
 ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
-                                     uint64_t offset, bool _64_option) {
+                                     uint64_t offset, bool _64_option)
+{
   auto *fi = metadata_container->get_metadata_from_fildes(fildes);
-  if (!fi) {
+  if (!fi)
+  {
     std::cout << "HDP_pread could not find file descriptor" << std::endl;
-    if (debug_logger->is_activated()) {
-      if (_64_option) {
+    {
+      if (_64_option)
+      {
         debug_write("Stray pread64(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
                     ")" + "From Lustre . PID= " + std::to_string(getpid()));
-      } else {
+      }
+      else
+      {
         debug_write("Stray pread(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
                     ")" + "From Lustre . PID= " + std::to_string(getpid()));
@@ -303,14 +360,17 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_pread(fildes, result, nbyte, offset, _64_option);
   }
-  if (debug_logger->is_activated()) {
+  {
     int storage_level = fi->get_storage_level();
-    if (_64_option) {
+    if (_64_option)
+    {
       debug_write("pread64(" + std::to_string(fildes) + ", ..., " +
                   std::to_string(nbyte) + ", " + std::to_string(offset) + ")" +
                   " From: " + std::to_string(storage_level) +
                   " . PID= " + std::to_string(getpid()));
-    } else {
+    }
+    else
+    {
       debug_write("pread(" + std::to_string(fildes) + ", ..., " +
                   std::to_string(nbyte) + ", " + std::to_string(offset) + ")" +
                   " From: " + std::to_string(storage_level) +
@@ -321,18 +381,23 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
 }
 
 ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
-                                    size_t n, bool _64_option) {
+                                    size_t n, bool _64_option)
+{
   ssize_t bytes_size = 0;
-  if (profiler) {
+  if (profiler)
+  {
     TimeSubmission ts;
     ts.set_start();
     bytes_size = base_read(fi, result, offset, n, _64_option);
     ts.set_end();
     profiler->submit_client_read_time(ts);
-    if (metadata_container->is_train_file(fi->get_name())) {
+    if (metadata_container->is_train_file(fi->get_name()))
+    {
       check_epoch_finish(bytes_size);
     }
-  } else {
+  }
+  else
+  {
     bytes_size = base_read(fi, result, offset, n, _64_option);
   }
   return bytes_size;
@@ -344,13 +409,14 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
 // TODO: MODULAR -> eu acho que isto faz cenas
 ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
-                                         bool _64_option) {
+                                         bool _64_option)
+{
 
-  if (offset >= fi->_get_size()) {
-    if (debug_logger->is_activated())
-      debug_write("Tried to read from offset: " + std::to_string(offset) +
-                  " which goes beyond file size: " +
-                  std::to_string(fi->_get_size()) + " name: " + fi->get_name());
+  if (offset >= fi->_get_size())
+  {
+    debug_write("Tried to read from offset: " + std::to_string(offset) +
+                " which goes beyond file size: " +
+                std::to_string(fi->_get_size()) + " name: " + fi->get_name());
     std::cout << self_ip << " — Tried to read from offset: " << offset
               << " which goes beyond file size: " << fi->_get_size()
               << " name: " << fi->get_name() << std::endl;
@@ -366,61 +432,70 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
-  /** 
-    * Lucena: Don't Understand what this block of code is supposed to do and when
-    * The files are always being read from the local storage because it doesn't enter here?
-    * It looks like it is testing if the storage_level of the file is the last one...?  
-    * Only checks if the file is in the PFS and not cached by this node
-    * It looks like the level of the file is not updated when added to another node. 
-    * 
-  **/ 
-  if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1) {
+  /**
+   * Lucena: Don't Understand what this block of code is supposed to do and when
+   * The files are always being read from the local storage because it doesn't enter here?
+   * It looks like it is testing if the storage_level of the file is the last one...?
+   * Only checks if the file is in the PFS and not cached by this node
+   * It looks like the level of the file is not updated when added to another node.
+   *
+   **/
+  if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
+  {
     bool found = false;
     {
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
 
       found = files_caching.find(fi->get_name()) != files_caching.end() &&
               files_caching[fi->get_name()].first > offset;
-      if (found) {
+      if (found)
+      {
         memcpy(result, files_caching[fi->get_name()].second + offset,
                requested_size);
         return requested_size;
       }
     }
 
-    if (!found) {
-      if (distribution_policy->performs_eviction()) {
-        if (!from_worker_responsibility) {
+    if (!found)
+    {
+      if (distribution_policy->performs_eviction())
+      {
+        if (!from_worker_responsibility)
+        {
           ssize_t r = distribution_policy->get_data_from_other_workers(
               fi, offset, n, result);
           if (r > 0)
             return r;
         }
-      } else {
+      }
+      else
+      {
         ssize_t r = distribution_policy->get_data_from_other_workers(
-              fi, offset, n, result);
-        if (r > 0) {
+            fi, offset, n, result);
+        if (r > 0)
+        {
           return r;
         }
       }
     }
   }
-  if (true) { // TODO: when using with cache, the
-              // condition must be:
-              // if(from_worker_responsibility)
-    if (debug_logger->is_activated())
-      debug_write("client reading from level " + std::to_string(storage_level) +
-                  " file " + fi->get_name() +
-                  " with offset: " + std::to_string(offset) +
-                  " and size: " + std::to_string(requested_size));
+  if (true)
+  { // TODO: when using with cache, the
+    // condition must be:
+    // if(from_worker_responsibility)
 
-    std::cout << self_ip << ": client reading from level " << storage_level
-              << " file " << fi->get_name() << " with offset: " << offset
-              << " and size: " << requested_size << std::endl << std::flush;
+    std::string debug_message = "client reading from level " + std::to_string(storage_level) +
+                                " file " + fi->get_name() +
+                                " with offset: " + std::to_string(offset) +
+                                " and size: " + std::to_string(requested_size);
+    debug_write(debug_message);
+
+    std::cout << debug_message << std::flush;
 
     // Open check phase
     if (!transparent_api && fi->has_shareable_file_descriptors() &&
-        is_file_system(storage_level)) {
+        is_file_system(storage_level))
+    {
       check_open_phase(fi, storage_level);
     }
     Status<ssize_t> read_status = read_from_storage(
@@ -428,14 +503,17 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // Started reading must be called after read so that the first read opens de
     // file if fs driver.
 
-    if (read_status.state == SUCCESS) {
+    if (read_status.state == SUCCESS)
+    {
       // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
       // free space
       if (control_handler->check_placement_validity(
-              dynamic_cast<PlacedFileInfo *>(fi))) {
+              dynamic_cast<PlacedFileInfo *>(fi)))
+      {
         std::cout << "valid placement" << std::endl;
         auto *f = new File(fi, offset, requested_size);
-        if (f->is_full_read()) {
+        if (f->is_full_read())
+        {
           memcpy(f->get_content(), result, requested_size);
         }
         get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
@@ -446,7 +524,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // TODO this mechanism needs to be added with prefetch + relaxed read
     // Close check phase. Transparent uses the close method for this.
     if (!transparent_api && fi->has_shareable_file_descriptors() &&
-        is_file_system(storage_level)) {
+        is_file_system(storage_level))
+    {
       check_close_phase(fi, requested_size, offset, storage_level);
     }
     return read_status.return_value;
@@ -459,7 +538,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
                                          bool _64_option) {
   if (offset >= fi->_get_size()) {
-    if (debug_logger->is_activated())
+
       debug_write("Tried to read from offset: " + std::to_string(offset) +
                   " which goes beyond file size: " +
                   std::to_string(fi->_get_size()) + " name: " + fi->get_name());
@@ -493,7 +572,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     }
   }
 
-  if (debug_logger->is_activated())
+
     debug_write("client reading from level " + std::to_string(storage_level) +
                 " file " + fi->get_name() +
                 " with offset: " + std::to_string(offset) +
@@ -566,35 +645,43 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   return read_status.return_value;
 }
 */
-void HierarchicalDataPlane::evict_random_file() {
+void HierarchicalDataPlane::evict_random_file()
+{
   auto fe_name = get_random_stored_file();
 
-  if (fe_name.has_value()) {
+  if (fe_name.has_value())
+  {
     auto *fe = new File(metadata_container->get_metadata(fe_name.value()));
     auto fe_info = fe->get_info();
     control_handler->evict(
         new StrictFileInfo(fe_info->get_name(), fe_info->_get_size(),
                            fe_info->get_storage_level(), false));
-  } else { // no more files to evict and there is not enough space to
-           // store the file -> isn't this a problem?
+  }
+  else
+  { // no more files to evict and there is not enough space to
+    // store the file -> isn't this a problem?
     std::cerr << "There is no file to evict. Exiting..." << std::endl;
     exit(1);
   }
 }
 
-std::optional<std::string> HierarchicalDataPlane::get_random_stored_file() {
+std::optional<std::string> HierarchicalDataPlane::get_random_stored_file()
+{
   auto worker_files =
       distribution_policy->get_files_that_worker_is_responsible_for(self_ip);
-  if (worker_files.empty()) {
+  if (worker_files.empty())
+  {
     return {};
   }
   int random_index = rand() % worker_files.size();
   auto file_name = worker_files[random_index];
   auto fi = metadata_container->get_metadata(file_name);
   while (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) !=
-         0) {
+         0)
+  {
     worker_files.erase(worker_files.begin() + random_index);
-    if (worker_files.empty()) {
+    if (worker_files.empty())
+    {
       return {};
     }
     random_index = rand() % worker_files.size();
@@ -605,14 +692,18 @@ std::optional<std::string> HierarchicalDataPlane::get_random_stored_file() {
   return file_name;
 }
 
-void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level) {
+void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
+{
   // when using large sequential reads on intrusive open is called once.
   bool has_opened = true;
-  if (uses_large_seq_reads) {
-    if (fi->get_file_descriptor(storage_level) == -1) {
+  if (uses_large_seq_reads)
+  {
+    if (fi->get_file_descriptor(storage_level) == -1)
+    {
       has_opened = get_fs_driver(storage_level)
                        ->open_descriptor(fi, O_RDONLY, false, true) == 1;
-      if (profiler && has_opened) {
+      if (profiler && has_opened)
+      {
         profiler->submit_client_metadata_request("open", storage_level);
       }
     }
@@ -621,10 +712,12 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level) {
   // to avoid close.
   // TODO if this mode is true then eviction cannot be made only when we reach
   // EOF
-  else {
+  else
+  {
     has_opened = get_fs_driver(storage_level)
                      ->open_descriptor(fi, O_RDONLY, false, true) == 1;
-    if (profiler && has_opened) {
+    if (profiler && has_opened)
+    {
       profiler->submit_client_metadata_request("open", storage_level);
     }
   }
@@ -634,23 +727,29 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level) {
 void HierarchicalDataPlane::check_close_phase(FileInfo *fi,
                                               size_t requested_size,
                                               uint64_t offset,
-                                              int storage_level) {
+                                              int storage_level)
+{
   bool has_closed = true;
   if (offset + requested_size >= fi->_get_size() &&
-      is_file_system(storage_level)) {
+      is_file_system(storage_level))
+  {
     has_closed = get_fs_driver(storage_level)->close_descriptor(fi, true) == 1;
 
-    if (profiler && has_closed) {
+    if (profiler && has_closed)
+    {
       profiler->submit_client_metadata_request("close", storage_level);
     }
   }
-  if (fi->storage_changed()) {
+  if (fi->storage_changed())
+  {
     // To prevent close without open
-    if (fi->get_file_descriptor(fi->get_last_storage_read()) != -1) {
+    if (fi->get_file_descriptor(fi->get_last_storage_read()) != -1)
+    {
       has_closed = get_fs_driver(fi->get_last_storage_read())
                        ->close_descriptor(fi, true) == 1;
 
-      if (profiler && has_closed) {
+      if (profiler && has_closed)
+      {
         profiler->submit_client_metadata_request("close",
                                                  fi->get_last_storage_read());
       }
@@ -660,7 +759,8 @@ void HierarchicalDataPlane::check_close_phase(FileInfo *fi,
 }
 
 Status<ssize_t> HierarchicalDataPlane::read_from_storage(bool client_req,
-                                                         File *f, int level) {
+                                                         File *f, int level)
+{
   return read_from_storage(client_req, f->get_info(), f->get_content(),
                            f->get_offset(), f->get_requested_size(), level,
                            false);
@@ -669,20 +769,27 @@ Status<ssize_t> HierarchicalDataPlane::read_from_storage(bool client_req,
 Status<ssize_t>
 HierarchicalDataPlane::read_from_storage(bool client_req, FileInfo *fi,
                                          char *result, uint64_t offset,
-                                         size_t n, int level, bool _64_option) {
+                                         size_t n, int level, bool _64_option)
+{
   Status<ssize_t> s = NOT_FOUND;
-  if (profiler) {
+  if (profiler)
+  {
     StatSubmission ss;
     ss.set_start();
     s = base_read_from_storage(fi, result, offset, n, level, _64_option);
     ss.set_end();
     ss.set_n_bytes(n);
-    if (client_req) {
+    if (client_req)
+    {
       profiler->submit_storage_client_read(ss, level);
-    } else {
+    }
+    else
+    {
       profiler->submit_storage_background_read(ss, level);
     }
-  } else {
+  }
+  else
+  {
     s = base_read_from_storage(fi, result, offset, n, level, _64_option);
   }
   return s;
@@ -691,16 +798,19 @@ HierarchicalDataPlane::read_from_storage(bool client_req, FileInfo *fi,
 Status<ssize_t>
 HierarchicalDataPlane::base_read_from_storage(FileInfo *fi, char *result,
                                               uint64_t offset, size_t n,
-                                              int level, bool _64_option) {
+                                              int level, bool _64_option)
+{
   Status<ssize_t> s = NOT_FOUND;
   int found_level = level;
-  while (s.state == NOT_FOUND && found_level < storage_hierarchy_size) {
+  while (s.state == NOT_FOUND && found_level < storage_hierarchy_size)
+  {
     s = storage_hierarchical_matrix[matrix_index][found_level]->read(
         fi, result, offset, n, _64_option);
     if (s.state == NOT_FOUND)
       found_level += 1;
   }
-  if (s.state == NOT_FOUND) {
+  if (s.state == NOT_FOUND)
+  {
     std::cerr << "File : " << fi->get_name()
               << " could not be found anywhere. Requested level: " +
                      std::to_string(level) + " max level permitted: " +
@@ -713,22 +823,25 @@ HierarchicalDataPlane::base_read_from_storage(FileInfo *fi, char *result,
     exit(1);
   }
 
-  if (found_level != level) {
+  if (found_level != level)
+  {
     s = MISS;
     // f->get_info()->set_storage_level(found_level);
-    if (debug_logger->is_activated())
-      debug_write("File : " + fi->get_name() +
-                  " cache miss. Target level: " + std::to_string(level) +
-                  " Actual level: " + std::to_string(found_level));
+
+    debug_write("File : " + fi->get_name() +
+                " cache miss. Target level: " + std::to_string(level) +
+                " Actual level: " + std::to_string(found_level));
   }
   return s;
 }
 
 void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
-                                  int flags, int fd, off_t offset) {
+                                  int flags, int fd, off_t offset)
+{
   auto *fi = metadata_container->get_metadata_from_fildes(fd);
-  if (!fi) {
-    if (debug_logger->is_activated()) {
+  if (!fi)
+  {
+    {
       std::ostringstream address;
       address << addr;
       std::string addr_name = address.str();
@@ -741,7 +854,7 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_mmap(addr, length, prot, flags, fd, offset);
   }
-  if (debug_logger->is_activated()) {
+  {
     std::ostringstream address;
     address << addr;
     std::string addr_name = address.str();
@@ -755,18 +868,23 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
 }
 
 void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
-                                  int flags, FileInfo *fi, off_t offset) {
+                                  int flags, FileInfo *fi, off_t offset)
+{
   void *res;
-  if (profiler) {
+  if (profiler)
+  {
     TimeSubmission ts;
     ts.set_start();
     res = base_mmap(addr, length, prot, flags, fi, offset);
     ts.set_end();
     profiler->submit_client_read_time(ts);
-    if (metadata_container->is_train_file(fi->get_name())) {
+    if (metadata_container->is_train_file(fi->get_name()))
+    {
       check_epoch_finish(length);
     }
-  } else {
+  }
+  else
+  {
     res = base_mmap(addr, length, prot, flags, fi, offset);
   }
   return res;
@@ -774,12 +892,14 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
 
 // MODULAR -> acho que faz cenas
 void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
-                                       int flags, FileInfo *fi, off_t offset) {
-  if (offset >= fi->_get_size()) {
-    if (debug_logger->is_activated())
-      debug_write("Tried to mmap from offset: " + std::to_string(offset) +
-                  " which goes beyond file size: " +
-                  std::to_string(fi->_get_size()) + " name: " + fi->get_name());
+                                       int flags, FileInfo *fi, off_t offset)
+{
+  if (offset >= fi->_get_size())
+  {
+
+    debug_write("Tried to mmap from offset: " + std::to_string(offset) +
+                " which goes beyond file size: " +
+                std::to_string(fi->_get_size()) + " name: " + fi->get_name());
     // TODO careful with this return !!!!
     return (void *)-1;
   }
@@ -790,39 +910,45 @@ void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
   size_t requested_size =
       length + offset > fi->_get_size() ? fi->_get_size() - offset : length;
 
-  if (debug_logger->is_activated())
-    debug_write("client reading from level " + std::to_string(storage_level) +
-                " file " + fi->get_name() +
-                " with offset: " + std::to_string(offset) +
-                " and size: " + std::to_string(requested_size));
+  debug_write("client reading from level " + std::to_string(storage_level) +
+              " file " + fi->get_name() +
+              " with offset: " + std::to_string(offset) +
+              " and size: " + std::to_string(requested_size));
 
   // Open check phase
   if (!transparent_api && fi->has_shareable_file_descriptors() &&
-      is_file_system(storage_level)) {
+      is_file_system(storage_level))
+  {
     check_open_phase(fi, storage_level);
   }
   Status<void *> read_status = nullptr;
-  if (control_handler->uses_async_calls()) {
+  if (control_handler->uses_async_calls())
+  {
     read_status =
         mmap_from_storage(addr, length, prot, flags, fi, offset, storage_level);
     // Started reading must be called after read so that the first read opens
     // de file if fs driver.
-    if (read_status.state == SUCCESS) {
+    if (read_status.state == SUCCESS)
+    {
       // MODULAR: for HVAC, if it cannot be placed, then an eviction is made
       // to free space
       if (control_handler->check_placement_validity(
-              dynamic_cast<PlacedFileInfo *>(fi))) {
+              dynamic_cast<PlacedFileInfo *>(fi)))
+      {
         // Since mmap does not do any I/O so Monarch brings the entire sample
         auto *f = new File(fi, offset, 1);
         get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
         control_handler->place(f);
       }
     }
-  } else {
+  }
+  else
+  {
     // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
     // free space
     if (control_handler->check_placement_validity(
-            dynamic_cast<PlacedFileInfo *>(fi))) {
+            dynamic_cast<PlacedFileInfo *>(fi)))
+    {
       // Monarch brings the entire sample synchronously
       auto *f = new File(fi, offset, 1);
       control_handler->place(f);
@@ -835,7 +961,8 @@ void *HierarchicalDataPlane::base_mmap(void *addr, size_t length, int prot,
   // TODO this mechanism needs to be added with prefetch + relaxed read
   // Close check phase. Transparent uses the close method for this.
   if (fi->has_shareable_file_descriptors() && !transparent_api &&
-      is_file_system(storage_level)) {
+      is_file_system(storage_level))
+  {
     check_close_phase(fi, requested_size, offset, storage_level);
   }
   return read_status.return_value;
@@ -845,16 +972,20 @@ Status<void *> HierarchicalDataPlane::mmap_from_storage(void *addr,
                                                         size_t length, int prot,
                                                         int flags, FileInfo *fi,
                                                         off_t offset,
-                                                        int level) {
+                                                        int level)
+{
   Status<void *> s = NOT_FOUND;
-  if (profiler) {
+  if (profiler)
+  {
     StatSubmission ss;
     ss.set_start();
     s = base_mmap_from_storage(addr, length, prot, flags, fi, offset, level);
     ss.set_end();
     ss.set_n_bytes(length);
     profiler->submit_storage_client_read(ss, level);
-  } else {
+  }
+  else
+  {
     s = base_mmap_from_storage(addr, length, prot, flags, fi, offset, level);
   }
   return s;
@@ -863,24 +994,30 @@ Status<void *> HierarchicalDataPlane::mmap_from_storage(void *addr,
 Status<void *>
 HierarchicalDataPlane::base_mmap_from_storage(void *addr, size_t length,
                                               int prot, int flags, FileInfo *fi,
-                                              off_t offset, int level) {
+                                              off_t offset, int level)
+{
   Status<void *> s = NOT_FOUND;
   int found_level = level;
-  while (s.state == NOT_FOUND && found_level < storage_hierarchy_size) {
-    if (is_file_system(found_level)) {
+  while (s.state == NOT_FOUND && found_level < storage_hierarchy_size)
+  {
+    if (is_file_system(found_level))
+    {
       s = get_fs_driver(found_level)
               ->passthrough_lib_mmap(addr, length, prot, flags,
                                      fi->get_file_descriptor(level), offset);
-      if (s.return_value == MAP_FAILED) {
+      if (s.return_value == MAP_FAILED)
+      {
         s.state = NOT_FOUND;
-        if (debug_logger->is_activated()) {
+        {
           debug_write(
               "MAP_FAILED. errno: " + std::string(std::strerror(errno)) +
               ". on file: " + fi->get_name() +
               " fd: " + std::to_string(fi->get_file_descriptor(level)));
         }
       }
-    } else {
+    }
+    else
+    {
       // TODO dont know if this works
       char *ptr;
       get_driver(found_level)->read(fi, ptr, offset, length, false);
@@ -889,7 +1026,8 @@ HierarchicalDataPlane::base_mmap_from_storage(void *addr, size_t length,
     if (s.state == NOT_FOUND)
       found_level += 1;
   }
-  if (s.state == NOT_FOUND) {
+  if (s.state == NOT_FOUND)
+  {
     std::cerr << "File : " << fi->get_name()
               << " could not be found anywhere. Requested level: " +
                      std::to_string(level) + " max level permitted: " +
@@ -902,71 +1040,86 @@ HierarchicalDataPlane::base_mmap_from_storage(void *addr, size_t length,
     exit(1);
   }
 
-  if (found_level != level) {
+  if (found_level != level)
+  {
     s = MISS;
-    if (debug_logger->is_activated())
-      debug_write("Cache miss. Target level: " + std::to_string(level) +
-                  " Actual level: " + std::to_string(found_level));
+
+    debug_write("Cache miss. Target level: " + std::to_string(level) +
+                " Actual level: " + std::to_string(found_level));
   }
   return s;
 }
 
-Status<ssize_t> HierarchicalDataPlane::write(File *f, int level) {
+Status<ssize_t> HierarchicalDataPlane::write(File *f, int level)
+{
   Status<ssize_t> s = SUCCESS;
-  if (profiler) {
+  if (profiler)
+  {
     StatSubmission write_submission;
     write_submission.set_start();
     s = storage_hierarchical_matrix[matrix_index][level]->write(f);
     write_submission.set_end();
     write_submission.set_n_bytes(f->get_requested_size());
     profiler->submit_storage_write(write_submission, level);
-  } else {
+  }
+  else
+  {
     s = storage_hierarchical_matrix[matrix_index][level]->write(f);
   }
   return s;
 }
 
-Status<ssize_t> HierarchicalDataPlane::remove(FileInfo *fi, int level) {
+Status<ssize_t> HierarchicalDataPlane::remove(FileInfo *fi, int level)
+{
   return storage_hierarchical_matrix[matrix_index][level]->remove(fi);
 }
 
-File *HierarchicalDataPlane::remove_for_copy(FileInfo *fi, int level) {
+File *HierarchicalDataPlane::remove_for_copy(FileInfo *fi, int level)
+{
   return storage_hierarchical_matrix[matrix_index][level]->remove_for_copy(fi);
 }
 
-int HierarchicalDataPlane::get_target_class_from_id(int id) {
+int HierarchicalDataPlane::get_target_class_from_id(int id)
+{
   return metadata_container->get_metadata(id)->get_target();
 }
 
-size_t HierarchicalDataPlane::get_file_size(const std::string &filename) {
+size_t HierarchicalDataPlane::get_file_size(const std::string &filename)
+{
   return metadata_container->get_metadata(filename)->_get_size();
 }
 
-size_t HierarchicalDataPlane::get_file_size_from_id(int id) {
+size_t HierarchicalDataPlane::get_file_size_from_id(int id)
+{
   return metadata_container->get_metadata(id)->_get_size();
 }
 
-int HierarchicalDataPlane::get_target_class(const std::string &filename) {
+int HierarchicalDataPlane::get_target_class(const std::string &filename)
+{
   return metadata_container->get_metadata(filename)->get_target();
 }
 
-void HierarchicalDataPlane::check_epoch_finish(size_t n) {
+void HierarchicalDataPlane::check_epoch_finish(size_t n)
+{
   std::unique_lock<std::mutex> ul(epoch_change_mutex);
   epoch_size_signal += n;
-  if (epoch_size_signal == metadata_container->get_train_full_size()) {
+  if (epoch_size_signal == metadata_container->get_train_full_size())
+  {
     profiling_service->signal_finished_epoch();
     epoch_size_signal = 0;
   }
 }
 
-ctpl::thread_pool *HierarchicalDataPlane::t_pool(int storage_index) {
+ctpl::thread_pool *HierarchicalDataPlane::t_pool(int storage_index)
+{
   if (!shared_thread_pool)
     return storage_hierarchy_thread_pools[storage_index];
   return storage_hierarchy_thread_pools[0];
 }
 
 int HierarchicalDataPlane::get_storage_hierarchical_matrix_index(
-    int rank_, int worker_id_) {
+    int rank_, int worker_id_)
+{
   return worker_id_ + rank_ * num_workers;
 }
 
@@ -974,82 +1127,99 @@ int HierarchicalDataPlane::get_storage_hierarchical_matrix_index(
 // TODO stability should be reached when all storage level are 99.99% full and
 // not related to index. The if is kind of strange, but for now does no harm
 int HierarchicalDataPlane::get_list_index(int rank_, int worker_id_,
-                                          int local_index) {
+                                          int local_index)
+{
   if (local_index == metadata_container->get_file_count() - 1)
     reached_stability = true;
   return metadata_container->get_id(rank_, local_index);
 }
 
-bool HierarchicalDataPlane::is_file_system(int level) {
+bool HierarchicalDataPlane::is_file_system(int level)
+{
   return storage_hierarchical_matrix[matrix_index][level]->file_system_type();
 }
 
-FileSystemDriver *HierarchicalDataPlane::get_fs_driver(int level) {
+FileSystemDriver *HierarchicalDataPlane::get_fs_driver(int level)
+{
   auto *driver = storage_hierarchical_matrix[matrix_index][level];
-  if (driver->alloc_type()) {
+  if (driver->alloc_type())
+  {
     return (FileSystemDriver *)(((AllocableDataStorageDriver *)driver)
                                     ->get_base_storage_driver());
   }
   return (FileSystemDriver *)driver;
 }
 
-bool HierarchicalDataPlane::is_allocable(int rank_, int worker_id_, int level) {
+bool HierarchicalDataPlane::is_allocable(int rank_, int worker_id_, int level)
+{
   int line = get_storage_hierarchical_matrix_index(rank_, worker_id_);
   return storage_hierarchical_matrix[line][level]->alloc_type();
 }
 
-bool HierarchicalDataPlane::is_allocable(int level) {
+bool HierarchicalDataPlane::is_allocable(int level)
+{
   return storage_hierarchical_matrix[matrix_index][level]->alloc_type();
 }
 
-bool HierarchicalDataPlane::is_blocking(int level) {
+bool HierarchicalDataPlane::is_blocking(int level)
+{
   auto *driver = storage_hierarchical_matrix[matrix_index][level];
-  if (driver->alloc_type()) {
+  if (driver->alloc_type())
+  {
     return ((AllocableDataStorageDriver *)driver)->blocking_type();
   }
   return false;
 }
 
-bool HierarchicalDataPlane::is_eventual(int level) {
+bool HierarchicalDataPlane::is_eventual(int level)
+{
   auto *driver = storage_hierarchical_matrix[matrix_index][level];
-  if (driver->alloc_type()) {
+  if (driver->alloc_type())
+  {
     return ((AllocableDataStorageDriver *)driver)->eventual_type();
   }
   return false;
 }
 
 AllocableDataStorageDriver *
-HierarchicalDataPlane::get_alloc_driver(int rank_, int worker_id_, int level) {
+HierarchicalDataPlane::get_alloc_driver(int rank_, int worker_id_, int level)
+{
   int line = get_storage_hierarchical_matrix_index(rank_, worker_id_);
   return (AllocableDataStorageDriver *)storage_hierarchical_matrix[line][level];
 }
 
-AllocableDataStorageDriver *HierarchicalDataPlane::get_alloc_driver(int level) {
+AllocableDataStorageDriver *HierarchicalDataPlane::get_alloc_driver(int level)
+{
   return (AllocableDataStorageDriver *)
       storage_hierarchical_matrix[matrix_index][level];
 }
 
 BlockingAllocableDataStorageDriver *
-HierarchicalDataPlane::get_blocking_alloc_driver(int level) {
+HierarchicalDataPlane::get_blocking_alloc_driver(int level)
+{
   return (BlockingAllocableDataStorageDriver *)
       storage_hierarchical_matrix[matrix_index][level];
 }
 
 DataStorageDriver *HierarchicalDataPlane::get_driver(int rank_, int worker_id_,
-                                                     int level) {
+                                                     int level)
+{
   int line = get_storage_hierarchical_matrix_index(rank_, worker_id_);
   return storage_hierarchical_matrix[line][level];
 }
 
-DataStorageDriver *HierarchicalDataPlane::get_driver(int level) {
+DataStorageDriver *HierarchicalDataPlane::get_driver(int level)
+{
   return storage_hierarchical_matrix[matrix_index][level];
 }
 
 // TODO does not count level 0 if it's in-memory type with prefetch
 int HierarchicalDataPlane::free_level(int rank_, int worker_id_, FileInfo *fi,
-                                      int offset) {
+                                      int offset)
+{
   for (int i = offset; i < storage_hierarchy_size - 1; i++)
-    if (is_allocable(rank_, worker_id_, i)) {
+    if (is_allocable(rank_, worker_id_, i))
+    {
       auto *driver = get_alloc_driver(rank_, worker_id_, i);
       if ((type != "prefetch_enabled" || !driver->in_memory_type()) &&
           !driver->becomesFull(fi))
@@ -1059,19 +1229,25 @@ int HierarchicalDataPlane::free_level(int rank_, int worker_id_, FileInfo *fi,
 }
 
 // TODO more generic
-int HierarchicalDataPlane::alloc_free_level(FileInfo *fi, int offset) {
-  for (int i = offset; i < storage_hierarchy_size - 1; i++) {
+int HierarchicalDataPlane::alloc_free_level(FileInfo *fi, int offset)
+{
+  for (int i = offset; i < storage_hierarchy_size - 1; i++)
+  {
     if (get_alloc_driver(i)->conditional_allocate_storage(fi).state !=
-        STORAGE_FULL) {
+        STORAGE_FULL)
+    {
       return i;
     }
   }
   return -1;
 }
 
-int HierarchicalDataPlane::free_level(FileInfo *fi, int offset) {
-  for (int i = offset; i < storage_hierarchy_size - 1; i++) {
-    if (!get_alloc_driver(i)->becomesFull(fi)) {
+int HierarchicalDataPlane::free_level(FileInfo *fi, int offset)
+{
+  for (int i = offset; i < storage_hierarchy_size - 1; i++)
+  {
+    if (!get_alloc_driver(i)->becomesFull(fi))
+    {
       return i;
     }
   }
@@ -1079,73 +1255,90 @@ int HierarchicalDataPlane::free_level(FileInfo *fi, int offset) {
 }
 
 EventualAllocableDataStorageDriver *
-HierarchicalDataPlane::get_eventual_alloc_driver(int level) {
+HierarchicalDataPlane::get_eventual_alloc_driver(int level)
+{
   return (EventualAllocableDataStorageDriver *)
       storage_hierarchical_matrix[matrix_index][level];
 }
 
-int HierarchicalDataPlane::eventual_free_level(FileInfo *fi, int offset) {
-  for (int i = offset; i < storage_hierarchy_size - 1; i++) {
-    if (!get_eventual_alloc_driver(i)->eventual_becomesFull(fi)) {
+int HierarchicalDataPlane::eventual_free_level(FileInfo *fi, int offset)
+{
+  for (int i = offset; i < storage_hierarchy_size - 1; i++)
+  {
+    if (!get_eventual_alloc_driver(i)->eventual_becomesFull(fi))
+    {
       return i;
     }
   }
   return -1;
 }
 
-bool HierarchicalDataPlane::enforce_rate_limit() {
+bool HierarchicalDataPlane::enforce_rate_limit()
+{
   if (rate_limiter != nullptr)
     return rate_limiter->rate_limit();
   return false;
 }
 
-void HierarchicalDataPlane::enforce_rate_brake(int new_brake_id) {
+void HierarchicalDataPlane::enforce_rate_brake(int new_brake_id)
+{
   std::cerr << "Method not available" << std::endl;
   exit(1);
 }
 
 void HierarchicalDataPlane::enforce_rate_continuation(
-    int new_brake_release_id) {
+    int new_brake_release_id)
+{
   std::cerr << "Method not available" << std::endl;
   exit(1);
 }
 
-void HierarchicalDataPlane::apply_job_termination() {
+void HierarchicalDataPlane::apply_job_termination()
+{
   if (rate_limiter != nullptr)
     rate_limiter->apply_job_termination();
 }
 
-void HierarchicalDataPlane::apply_job_start() {
+void HierarchicalDataPlane::apply_job_start()
+{
   if (rate_limiter != nullptr)
     rate_limiter->apply_job_start();
 }
 
-void HierarchicalDataPlane::await_termination() {
+void HierarchicalDataPlane::await_termination()
+{
   if (rate_limiter != nullptr)
     rate_limiter->await_termination();
 }
 
-void HierarchicalDataPlane::set_total_jobs(int iter_size) {
+void HierarchicalDataPlane::set_total_jobs(int iter_size)
+{
   if (rate_limiter != nullptr)
     rate_limiter->set_total_jobs(iter_size);
 }
 
-void HierarchicalDataPlane::init(bool transparent_api_) {
+void HierarchicalDataPlane::init(bool transparent_api_)
+{
   transparent_api = transparent_api_;
   worker_id = 0;
   rank = 0;
   instance_id = 0;
   matrix_index = 0;
-  if (debug_logger->is_activated()) {
+  {
     debug_write("Init called by PID: " + std::to_string(getpid()));
   }
-  if (transparent_api) {
-    for (int i = 0; i < storage_hierarchy_size; i++) {
-      if (is_file_system(i)) {
+  if (transparent_api)
+  {
+    for (int i = 0; i < storage_hierarchy_size; i++)
+    {
+      if (is_file_system(i))
+      {
         get_fs_driver(i)->enable_transparent_api();
       }
     }
-  } else {
+  }
+  else
+  {
     std::cerr << "init function" << std::endl;
     metadata_init();
     // TODO: metadata is only initiated in here, but I try to pass its address
@@ -1153,13 +1346,17 @@ void HierarchicalDataPlane::init(bool transparent_api_) {
   }
 }
 
-void HierarchicalDataPlane::metadata_init() {
+void HierarchicalDataPlane::metadata_init()
+{
   metadata_container->init();
   std::cerr << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
-  if (USE_MERCURY) {
+  if (USE_MERCURY)
+  {
     messaging = new MercuryMessaging(self_ip, workers_ip, distribution_policy);
-  } else {
+  }
+  else
+  {
     messaging = new TcpMessaging(self_ip, workers_ip);
   }
   std::cerr << "num of workers: " << workers_ip.size() << std::endl;
@@ -1170,20 +1367,25 @@ void HierarchicalDataPlane::metadata_init() {
   auto exchanger = std::thread(&Messaging::exchanger, messaging, workers_ip,
                                self_ip, distribution_policy);
   exchanger.detach();
-  if (debug_logger->is_activated())
-    debug_write("Metadata container initialized!");
 
-  if (world_size > 1 || num_workers > 1) {
+  debug_write("Metadata container initialized!");
+
+  if (world_size > 1 || num_workers > 1)
+  {
     metadata_container->make_partition(rank, world_size, worker_id,
                                        num_workers);
-    if (debug_logger->is_activated())
-      debug_write("Metadatada container has partitioned file count set to: " +
-                  std::to_string(metadata_container->get_file_count()));
 
-    for (int w = 0; w < num_workers; w++) {
-      for (int r = 0; r < world_size; r++) {
-        for (int i = 0; i < storage_hierarchy_size - 1; i++) {
-          if (is_allocable(r, w, i)) {
+    debug_write("Metadatada container has partitioned file count set to: " +
+                std::to_string(metadata_container->get_file_count()));
+
+    for (int w = 0; w < num_workers; w++)
+    {
+      for (int r = 0; r < world_size; r++)
+      {
+        for (int i = 0; i < storage_hierarchy_size - 1; i++)
+        {
+          if (is_allocable(r, w, i))
+          {
             auto *driver = get_alloc_driver(r, w, i);
             size_t total_size = driver->get_max_storage_size();
             size_t new_size =
@@ -1193,61 +1395,72 @@ void HierarchicalDataPlane::metadata_init() {
         }
       }
     }
-    if (debug_logger->is_activated())
-      debug_write("Allocable drivers max_storage_size have been resized "
-                  "according to the given partition");
+
+    debug_write("Allocable drivers max_storage_size have been resized "
+                "according to the given partition");
   }
 
-  if (instance_id == 0) {
+  if (instance_id == 0)
+  {
     auto dirs = metadata_container->get_dirs_for_environment();
     // ignore source level
-    for (int i = 0; i < storage_hierarchy_size - 1; i++) {
+    for (int i = 0; i < storage_hierarchy_size - 1; i++)
+    {
       (storage_hierarchical_matrix[matrix_index][i])
           ->create_environment(dirs, true);
     }
     (storage_hierarchical_matrix[matrix_index][storage_hierarchy_size - 1])
         ->create_environment(dirs, false);
 
-    if (debug_logger->is_activated())
-      debug_write("Instance 0 created storage environment");
+    debug_write("Instance 0 created storage environment");
   }
 
   control_handler->prepare_environment();
 
   // TODO take this out of here. logic in the wrong place
-  if (storage_hierarchy_size > 1) {
-    if (control_handler->get_placement_policy() == PUSH_DOWN) {
+  if (storage_hierarchy_size > 1)
+  {
+    if (control_handler->get_placement_policy() == PUSH_DOWN)
+    {
       size_t full_capacity = 0;
-      for (int i = 0; i < storage_hierarchy_size - 1; i++) {
-        if (is_allocable(i)) {
+      for (int i = 0; i < storage_hierarchy_size - 1; i++)
+      {
+        if (is_allocable(i))
+        {
           full_capacity += get_alloc_driver(i)->get_max_storage_size();
         }
       }
       becomes_full = metadata_container->get_full_size() > full_capacity;
-    } else {
+    }
+    else
+    {
       becomes_full = metadata_container->get_full_size() >
                      get_alloc_driver(0)->get_max_storage_size();
     }
     std::string b_f = becomes_full ? "true" : "false";
-    if (debug_logger->is_activated())
-      debug_write("First storage level becomes full: " + b_f);
+
+    debug_write("First storage level becomes full: " + b_f);
   }
 
   is_training = true;
 }
 
-void HierarchicalDataPlane::start() {
-  if (rank == -1) {
+void HierarchicalDataPlane::start()
+{
+  if (rank == -1)
+  {
     debug_write("Adjusting rank...");
     rank = 0;
   }
 
-  if (worker_id == -1) {
+  if (worker_id == -1)
+  {
     debug_write("Adjusting worker_id");
     worker_id = 0;
   }
 
-  if (profiling_service) {
+  if (profiling_service)
+  {
     profiling_service->start();
   }
 
@@ -1257,7 +1470,8 @@ void HierarchicalDataPlane::start() {
 }
 
 // TODO use decent method -> print to file in home_dir
-std::vector<std::string> HierarchicalDataPlane::configs() {
+std::vector<std::string> HierarchicalDataPlane::configs()
+{
   std::vector<std::string> res;
   res.push_back("- HierarchicalModule\n");
   res.push_back("\t- hierarchy " + std::to_string(storage_hierarchy_size) +
@@ -1269,9 +1483,11 @@ std::vector<std::string> HierarchicalDataPlane::configs() {
   res.push_back(
       "\t\ttotal_used_threads: " + std::to_string(total_used_threads) + "\n");
 
-  for (int i = 0; i < storage_hierarchy_size; i++) {
+  for (int i = 0; i < storage_hierarchy_size; i++)
+  {
     res.push_back("\t\t- storage_driver_" + std::to_string(i) + ":\n");
-    if (!shared_thread_pool) {
+    if (!shared_thread_pool)
+    {
       res.push_back("\t\t\tthread_pool_size: " +
                     std::to_string(storage_hierarchy_thread_pools[i]->size()) +
                     "\n");
@@ -1285,51 +1501,63 @@ std::vector<std::string> HierarchicalDataPlane::configs() {
   return res;
 }
 
-void HierarchicalDataPlane::print() {
+void HierarchicalDataPlane::print()
+{
   if (instance_id == 0)
     for (const auto &str : configs())
       std::cout << str;
 }
 
-int HierarchicalDataPlane::get_file_count() {
+int HierarchicalDataPlane::get_file_count()
+{
   return metadata_container->get_file_count();
 }
 
-void HierarchicalDataPlane::make_blocking_drivers() {
-  for (int i = 0; i < storage_hierarchy_size - 1; i++) {
-    if (is_allocable(i)) {
+void HierarchicalDataPlane::make_blocking_drivers()
+{
+  for (int i = 0; i < storage_hierarchy_size - 1; i++)
+  {
+    if (is_allocable(i))
+    {
       storage_hierarchical_matrix[matrix_index][i] =
           new BlockingAllocableDataStorageDriver(get_alloc_driver(i));
     }
   }
 }
 
-void HierarchicalDataPlane::make_eventual_drivers() {
-  for (int i = 0; i < storage_hierarchy_size - 1; i++) {
-    if (is_allocable(i)) {
+void HierarchicalDataPlane::make_eventual_drivers()
+{
+  for (int i = 0; i < storage_hierarchy_size - 1; i++)
+  {
+    if (is_allocable(i))
+    {
       storage_hierarchical_matrix[matrix_index][i] =
           new EventualAllocableDataStorageDriver(get_alloc_driver(i));
     }
   }
 }
 
-void HierarchicalDataPlane::debug_write(const std::string &msg) {
+void HierarchicalDataPlane::debug_write(const std::string &msg)
+{
   debug_logger->_write("[HierarchicalDataPlane] " + msg);
 }
 
-void HierarchicalDataPlane::set_distributed_params(int rank_, int worker_id_) {
+void HierarchicalDataPlane::set_distributed_params(int rank_, int worker_id_)
+{
   HierarchicalDataPlane::rank = rank_;
   HierarchicalDataPlane::worker_id = worker_id_;
   HierarchicalDataPlane::matrix_index =
       get_storage_hierarchical_matrix_index(rank, worker_id);
 }
 
-void HierarchicalDataPlane::start_sync_loop(int offset) {
+void HierarchicalDataPlane::start_sync_loop(int offset)
+{
   if (world_size == 1 && num_workers == 1)
     return;
   while (placed_samples !=
-         metadata_container->get_iter_size()) { // TODO: HVAC must do this
-                                                // all the time, and
+         metadata_container->get_iter_size())
+  { // TODO: HVAC must do this
+    // all the time, and
     // not only whilst the placed samples are
     // different from metadata_container?
     sleep(storage_sync_timeout);
@@ -1340,20 +1568,28 @@ void HierarchicalDataPlane::start_sync_loop(int offset) {
 // TODO doesn't support in-memory type due to eviction policy
 // Its thread since the housekeeper does not interact with the neighbours
 // storages
-void HierarchicalDataPlane::synchronize_storages(int offset) {
+void HierarchicalDataPlane::synchronize_storages(int offset)
+{
   // if (!reached_stability || !distribution_policy->receives_updates()) {
-  if (!reached_stability) {
-    for (int i = 0; i < placed_samples; i++) {
-      for (int r = 0; r < world_size; r++) {
-        for (int w = 0; w < num_workers; w++) {
+  if (!reached_stability)
+  {
+    for (int i = 0; i < placed_samples; i++)
+    {
+      for (int r = 0; r < world_size; r++)
+      {
+        for (int w = 0; w < num_workers; w++)
+        {
           // dont update your own storage
-          if (get_storage_hierarchical_matrix_index(r, w) != matrix_index) {
+          if (get_storage_hierarchical_matrix_index(r, w) != matrix_index)
+          {
             int index = get_list_index(r, w, neighbours_index);
             auto *fi =
                 metadata_container->get_metadata_from_ordered_id(r, index);
-            if (fi->get_storage_level() == storage_hierarchy_size - 1) {
+            if (fi->get_storage_level() == storage_hierarchy_size - 1)
+            {
               int level = free_level(r, w, fi, offset);
-              if (level > 0) {
+              if (level > 0)
+              {
                 get_alloc_driver(r, w, level)->allocate_storage(fi);
                 fi->loaded_to(level);
               }

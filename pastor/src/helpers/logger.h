@@ -76,9 +76,11 @@ public:
   }
 
   inline void _write(const std::string &msg) {
-    log_mutex.lock();
-    log << msg << std::endl;
-    log_mutex.unlock();
+    if (is_activated()) {
+      log_mutex.lock();
+      log << msg << std::endl;
+      log_mutex.unlock();
+    }
   }
 
   inline void no_lock_write(const std::string &msg) { log << msg << std::endl; }
