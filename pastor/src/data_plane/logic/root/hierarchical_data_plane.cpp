@@ -487,7 +487,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     std::string debug_message = "client reading from level " + std::to_string(storage_level) +
                                 " file " + fi->get_name() +
                                 " with offset: " + std::to_string(offset) +
-                                " and size: " + std::to_string(requested_size);
+                                " and size: " + std::to_string(requested_size) + std::endl;
     debug_write(debug_message);
 
     std::cout << debug_message << std::flush;
