@@ -42,8 +42,8 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           }
           r = messaging->send_exchange_request(worker, fi, result, offset,
                                                requested_size, debug_logger);
-          std::cerr << "sending exchange request: " << fi->get_name()
-                    << std::endl;
+          std::string debug_message_3 = "sending exchange request: " + fi->get_name();
+          std::cerr << debug_message_3 << std::endl;
           count++;
         }
 
