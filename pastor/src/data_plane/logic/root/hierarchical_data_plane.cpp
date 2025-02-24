@@ -414,7 +414,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
   if (offset >= fi->_get_size())
   {
-    std::string debug_message = self_ip + "Tried to read from offset: " + std::to_string(offset) +
+    std::string debug_message = self_ip + ": Tried to read from offset: " + std::to_string(offset) +
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);

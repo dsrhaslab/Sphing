@@ -20,12 +20,14 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        size_t n, char *result) {
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      std::cout << self_ip << ": Trying to find file: " << fi->get_name() << " at worker: " << worker << std::endl << std::flush;
+      std::string debug_message = self_ip + ": Trying to find file: " + fi->get_name() + " at worker: " + worker;
+      std::cout << debug_message << std::endl;
       if (!worker_files_map[worker].empty() &&
           std::find(worker_files_map[worker].begin(),
                     worker_files_map[worker].end(),
                     fi->get_name()) != worker_files_map[worker].end()) {
-        std::cout << self_ip << ": Found file: " << fi->get_name() << " at worker: " << worker << std::endl << std::flush;
+        std::string debug_message_2 = self_ip + ": Found file: " + fi->get_name() + " at worker: " + worker;
+        std::cout << debug_message_2 << std::endl;
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
