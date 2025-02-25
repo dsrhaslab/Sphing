@@ -26,8 +26,6 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           std::find(worker_files_map[worker].begin(),
                     worker_files_map[worker].end(),
                     fi->get_name()) != worker_files_map[worker].end()) {
-        std::string debug_message_2 = self_ip + ": Found file: " + fi->get_name() + " at worker: " + worker;
-        std::cout << debug_message_2 << std::endl;
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
@@ -42,8 +40,9 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           }
           r = messaging->send_exchange_request(worker, fi, result, offset,
                                                requested_size, debug_logger);
-          std::string debug_message_3 = "sending exchange request: " + fi->get_name();
-          std::cerr << debug_message_3 << std::endl;
+          std::string debug_message_3 = self_ip + ": sending exchange request: " + 
+                                        fi->get_name() + " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
+          std::cout << debug_message_3 << std::endl;
           count++;
         }
 
@@ -101,8 +100,9 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       }
       r = messaging->send_exchange_request(worker, fi, result, offset,
                                            requested_size, debug_logger);
-      std::string debug_message = self_ip + ": sending exchange request <prefetcher>: " + fi->get_name();
-      std::cerr << debug_message << std::endl;
+      std::string debug_message = self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
+                                  " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
+      std::cout << debug_message << std::endl;
 
       if (r == -1) { // significa que houve algum problema no exchange request
         return;
@@ -160,7 +160,7 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
   }
 
   if (r <= 0) {
-    std::cerr << self_ip << " tried reading " << size << " from "
+    std::cout << self_ip << " tried reading " << size << " from "
               << fi->get_name() << " on offset " << offset << "and read" << r
               << " characters." << std::endl;
   }

@@ -621,7 +621,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                               fe_info->get_storage_level(), false));
      } else { // no more files to evict and there is not enough space to
               // store the file -> isn't this a problem?
-       std::cerr << "There is no file to evict. Exiting..." << std::endl;
+       std::cout << "There is no file to evict. Exiting..." << std::endl;
        exit(1);
      }
    }
@@ -659,7 +659,7 @@ void HierarchicalDataPlane::evict_random_file()
   else
   { // no more files to evict and there is not enough space to
     // store the file -> isn't this a problem?
-    std::cerr << "There is no file to evict. Exiting..." << std::endl;
+    std::cout << "There is no file to evict. Exiting..." << std::endl;
     exit(1);
   }
 }
@@ -810,7 +810,7 @@ HierarchicalDataPlane::base_read_from_storage(FileInfo *fi, char *result,
   }
   if (s.state == NOT_FOUND)
   {
-    std::cerr << "File : " << fi->get_name()
+    std::cout << "File : " << fi->get_name()
               << " could not be found anywhere. Requested level: " +
                      std::to_string(level) + " max level permitted: " +
                      std::to_string(found_level - 1) +
@@ -1027,7 +1027,7 @@ HierarchicalDataPlane::base_mmap_from_storage(void *addr, size_t length,
   }
   if (s.state == NOT_FOUND)
   {
-    std::cerr << "File : " << fi->get_name()
+    std::cout << "File : " << fi->get_name()
               << " could not be found anywhere. Requested level: " +
                      std::to_string(level) + " max level permitted: " +
                      std::to_string(found_level - 1) +
@@ -1281,14 +1281,14 @@ bool HierarchicalDataPlane::enforce_rate_limit()
 
 void HierarchicalDataPlane::enforce_rate_brake(int new_brake_id)
 {
-  std::cerr << "Method not available" << std::endl;
+  std::cout << "Method not available" << std::endl;
   exit(1);
 }
 
 void HierarchicalDataPlane::enforce_rate_continuation(
     int new_brake_release_id)
 {
-  std::cerr << "Method not available" << std::endl;
+  std::cout << "Method not available" << std::endl;
   exit(1);
 }
 
@@ -1338,7 +1338,7 @@ void HierarchicalDataPlane::init(bool transparent_api_)
   }
   else
   {
-    std::cerr << "init function" << std::endl;
+    std::cout << "init function" << std::endl;
     metadata_init();
     // TODO: metadata is only initiated in here, but I try to pass its address
     // when creating the class to distribution_policy
@@ -1348,7 +1348,7 @@ void HierarchicalDataPlane::init(bool transparent_api_)
 void HierarchicalDataPlane::metadata_init()
 {
   metadata_container->init();
-  std::cerr << self_ip << ": Metadata container initialized!" << std::endl;
+  std::cout << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
   if (USE_MERCURY)
   {
@@ -1358,7 +1358,7 @@ void HierarchicalDataPlane::metadata_init()
   {
     messaging = new TcpMessaging(self_ip, workers_ip);
   }
-  std::cerr << "num of workers: " << workers_ip.size() << std::endl;
+  std::cout << "num of workers: " << workers_ip.size() << std::endl;
   auto updater =
       std::thread(&Messaging::updater, messaging, distribution_policy);
 

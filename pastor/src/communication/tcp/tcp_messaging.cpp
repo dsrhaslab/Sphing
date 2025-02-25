@@ -16,7 +16,7 @@ void TcpMessaging::updater(Policy *policy) {
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
-    std::cerr << "Failed to create socket descriptor. " << strerror(errno)
+    std::cout << "Failed to create socket descriptor. " << strerror(errno)
               << std::endl;
     return;
   }
@@ -31,12 +31,12 @@ void TcpMessaging::updater(Policy *policy) {
   std::mutex map_mutex;
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
-    std::cerr << "Failed to bind socket! " << strerror(errno) << std::endl;
+    std::cout << "Failed to bind socket! " << strerror(errno) << std::endl;
     return;
   }
 
   if (listen(server_socket, num_workers) < 0) {
-    std::cerr << "Failed to listen on socket! " << strerror(errno) << std::endl;
+    std::cout << "Failed to listen on socket! " << strerror(errno) << std::endl;
     exit(EXIT_FAILURE);
   }
 
@@ -80,7 +80,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
   int server_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (server_socket == -1) {
-    std::cerr << "Failed to create socket descriptor. " << strerror(errno)
+    std::cout << "Failed to create socket descriptor. " << strerror(errno)
               << std::endl;
     return;
   }
@@ -93,12 +93,12 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
   address.sin_port = htons(EXCHANGER_PORT);
 
   if (bind(server_socket, (struct sockaddr *)&address, sizeof(address)) < 0) {
-    std::cerr << "Failed to bind socket! " << strerror(errno) << std::endl;
+    std::cout << "Failed to bind socket! " << strerror(errno) << std::endl;
     return;
   }
 
   if (listen(server_socket, num_workers) < 0) {
-    std::cerr << "Failed to listen on socket! " << strerror(errno) << std::endl;
+    std::cout << "Failed to listen on socket! " << strerror(errno) << std::endl;
     exit(EXIT_FAILURE);
   }
 
@@ -131,8 +131,10 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    std::cerr << self_ip << " received request for file " << file << " with offset "
-              << offset << " and size " << size << std::endl;
+    std::string debug_message = self_ip + " received request for file " + file + " with offset " + 
+                                std::to_string(offset) + " and size " + std::to_string(size) + " to worker " + inet_ntoa(client_address.sin_addr);
+
+    std::cout << debug_message << std::endl;
 
     // auto *fi = metadata_container->get_metadata(file);
 
@@ -144,16 +146,17 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
 void TcpMessaging::sender(int client, std::string self_ip, std::string file,
                           int offset, int size, Policy *policy) {
-  std::cerr << "Sender: " << file << std::endl;
+  std::cout << "Sender: " << file << std::endl;
   char buf[size];
   auto r = policy->get_file(file, offset, size, buf);
-  std::cerr << "Got file sender: " << file << std::endl;
+  std::string debug_message = self_ip + ": Got file sender: " + file;
+  std::cout << debug_message << std::endl;
 
   ssize_t sent = -1;
   if (r > 0)
     sent = send(client, buf, r, 0);
   else
-    std::cerr << "Tried reading " << size << " from " << file << " on offset "
+    std::cout << "Tried reading " << size << " from " << file << " on offset "
               << offset << " and read " << r << " characters." << std::endl;
 
   shutdown(client, SHUT_WR);
@@ -178,7 +181,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
 
   if (client < 0) {
     perror("error creating socket - send_exchange_request");
-    // std::cerr << "Error creating socket - send_exchange_request" <<
+    // std::cout << "Error creating socket - send_exchange_request" <<
     // std::endl;
     return -1;
   }
@@ -223,6 +226,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                              " and size:" + std::to_string(requested_size) << std::endl << std::flush;
       return requested_size;
     } else
+      perror("total not equal to requested_size - send_exchange_request");
       return -2;
   }
   perror("connecting to client - send_exchange_request");
@@ -235,7 +239,7 @@ void TcpMessaging::inform_placement_to_workers(
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
-      std::cerr << "Error creating socket" << std::endl;
+      std::cout << "Error creating socket" << std::endl;
       exit(1);
     }
     int port_server = UPDATER_PORT;
