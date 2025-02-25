@@ -101,8 +101,8 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       }
       r = messaging->send_exchange_request(worker, fi, result, offset,
                                            requested_size, debug_logger);
-      std::cerr << "sending exchange request <prefetcher>: " << fi->get_name()
-                << std::endl;
+      std::string debug_message = self_ip + ": sending exchange request <prefetcher>: " + fi->get_name();
+      std::cerr << debug_message << std::endl;
 
       if (r == -1) { // significa que houve algum problema no exchange request
         return;
