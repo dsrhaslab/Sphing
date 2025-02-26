@@ -40,8 +40,9 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           }
           r = messaging->send_exchange_request(worker, fi, result, offset,
                                                requested_size, debug_logger);
-          std::string debug_message_3 = self_ip + ": sending exchange request: " + 
-                                        fi->get_name() + " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
+          std::string debug_message_3 = "[DistMonarchPolicy] " + self_ip + ": sending exchange request: " + 
+                                        fi->get_name() + " of offset " + std::to_string(offset) + 
+                                        " and size " + std::to_string(requested_size) + " to worker " + worker;
           std::cout << debug_message_3 << std::endl;
           count++;
         }
@@ -100,7 +101,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       }
       r = messaging->send_exchange_request(worker, fi, result, offset,
                                            requested_size, debug_logger);
-      std::string debug_message = self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
+      std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
                                   " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
       std::cout << debug_message << std::endl;
 

@@ -131,8 +131,8 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    std::string debug_message = self_ip + " received request for file " + file + " with offset " + 
-                                std::to_string(offset) + " and size " + std::to_string(size) + " to worker " + inet_ntoa(client_address.sin_addr);
+    std::string debug_message = "[TCPMessaging] " + self_ip + " received request for file " + file + " with offset " + 
+                                std::to_string(offset) + " and size " + std::to_string(size) + " from worker " + inet_ntoa(client_address.sin_addr);
 
     std::cout << debug_message << std::endl;
 
@@ -149,7 +149,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   std::cout << "Sender: " << file << std::endl;
   char buf[size];
   auto r = policy->get_file(file, offset, size, buf);
-  std::string debug_message = self_ip + ": Got file sender: " + file;
+  std::string debug_message = "[TCPMessaging] " + self_ip + ": Got file sender: " + file;
   std::cout << debug_message << std::endl;
 
   ssize_t sent = -1;
@@ -229,6 +229,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
       perror("total not equal to requested_size - send_exchange_request");
       return -2;
   }
+  close(client);
   perror("connecting to client - send_exchange_request");
   return -1;
 }
