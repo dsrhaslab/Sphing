@@ -102,7 +102,8 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       r = messaging->send_exchange_request(worker, fi, result, offset,
                                            requested_size, debug_logger);
       std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
-                                  " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
+                                  " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size) + 
+                                  " with received size " + std::to_string(r);
       std::cout << debug_message << std::endl;
 
       if (r < 0) { // significa que houve algum problema no exchange request
