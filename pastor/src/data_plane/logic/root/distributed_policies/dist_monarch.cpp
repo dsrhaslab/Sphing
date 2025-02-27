@@ -105,7 +105,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                   " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size);
       std::cout << debug_message << std::endl;
 
-      if (r == -1) { // significa que houve algum problema no exchange request
+      if (r < 0) { // significa que houve algum problema no exchange request
         return;
       }
     }
