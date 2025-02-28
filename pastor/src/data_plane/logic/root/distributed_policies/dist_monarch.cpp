@@ -5,7 +5,7 @@
 #include "../storage_drivers/data_storage_driver.h"
 #include <thread>
 
-#define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
+#define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
@@ -67,7 +67,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl << std::flush;
+  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   memcpy(file, result, requested_size);
   bool b = false;
