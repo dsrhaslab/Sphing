@@ -146,7 +146,6 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
 void TcpMessaging::sender(int client, std::string self_ip, std::string file,
                           int offset, int size, Policy *policy) {
-  std::cout << "Sender: " << file << std::endl;
   char buf[size];
   auto r = policy->get_file(file, offset, size, buf);
   std::string debug_message = "[TCPMessaging] " + self_ip + ": Got file sender: " + file;
