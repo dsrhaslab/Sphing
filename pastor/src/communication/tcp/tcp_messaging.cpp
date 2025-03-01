@@ -226,7 +226,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                              " and size:" + std::to_string(requested_size) << std::endl;
       return requested_size;
     } else {
-      fprintf(stderr, "total not equal to requested_size - send_exchange_request, selfip %s; worker %s; file %s; offset %d; size %d\n", self_ip, worker, file, offset, size);
+      fprintf(stderr, "total not equal to requested_size - send_exchange_request, selfip %s; worker %s; file %s; offset %d; size %d\n", self_ip, worker, fi->get_name(), offset, requested_size);
       perror("");
       return -2;
     }
