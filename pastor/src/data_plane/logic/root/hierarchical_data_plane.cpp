@@ -509,7 +509,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       if (control_handler->check_placement_validity(
               dynamic_cast<PlacedFileInfo *>(fi)))
       {
-        std::cout << "valid placement" << std::endl;
+        //std::cout << "valid placement" << std::endl;
         auto *f = new File(fi, offset, requested_size);
         if (f->is_full_read())
         {
