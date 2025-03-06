@@ -176,7 +176,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                                             char *result, uint64_t offset,
                                             size_t requested_size,
                                             Logger *debug_logger) {
-  std::cout << "TcpMessaging::send_exchange_request" << std::endl << std::flush;
+  //std::cout << "TcpMessaging::send_exchange_request" << std::endl;
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
@@ -215,15 +215,14 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
     close(client);
 
     if (total == requested_size) {
-      if (debug_logger->is_activated())
-        debug_logger->_write("[TCPMessaging] " + self_ip + " reading from " +
-                             worker + " file " + fi->get_name() +
-                             " with offset:" + std::to_string(offset) +
-                             " and size:" + std::to_string(requested_size));
+      /*debug_logger->_write("[TCPMessaging] " + self_ip + " reading from " +
+                            worker + " file " + fi->get_name() +
+                            " with offset:" + std::to_string(offset) +
+                            " and size:" + std::to_string(requested_size));
       std::cout << "[TCPMessaging] " + self_ip + " reading from " +
                              worker + " file " + fi->get_name() +
                              " with offset:" + std::to_string(offset) +
-                             " and size:" + std::to_string(requested_size) << std::endl;
+                             " and size:" + std::to_string(requested_size) << std::endl;*/
       return requested_size;
     } else {
       fprintf(stderr, "total not equal to requested_size - send_exchange_request, selfip %s; worker %s; file %s; offset %d; size %d - ", self_ip.c_str(), worker.c_str(), fi->get_name().c_str(), offset, requested_size);

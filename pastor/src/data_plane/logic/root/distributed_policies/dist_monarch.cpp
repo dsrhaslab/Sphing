@@ -43,6 +43,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           std::string debug_message_3 = "[DistMonarchPolicy] " + self_ip + ": sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
                                         " and size " + std::to_string(requested_size) + " to worker " + worker;
+          debug_logger->_write(debug_message_3);
           std::cout << debug_message_3 << std::endl;
           count++;
         }
@@ -147,7 +148,7 @@ FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
 ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
   auto *fi = metadata_container->get_metadata(file);
-  std::cout << "metadata_container is working" << std::endl;
+  //std::cout << "metadata_container is working" << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
