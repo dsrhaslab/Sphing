@@ -237,7 +237,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
 
 void TcpMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
-    std::cout << "TcpMessaging::inform_placement_to_workers" << std::endl << std::flush;
+    //std::cout << "TcpMessaging::inform_placement_to_workers" << std::endl;
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
