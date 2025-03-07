@@ -50,8 +50,7 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
   Status<ssize_t> status = NOT_FOUND;
   if (data_plane_->distribution_policy->should_store_file(data_plane_->self_ip,
                                                           fi)) {
-    std::cout << data_plane_->self_ip << " should store file " << fi->get_name()
-              << std::endl << std::flush;
+    //std::cout << data_plane_->self_ip << " should store file " << fi->get_name() << std::endl;
     if (fi->has_shareable_file_descriptors() &&
         data_plane_->is_file_system(target_level)) {
       auto *fs_driver = data_plane_->get_fs_driver(target_level);
