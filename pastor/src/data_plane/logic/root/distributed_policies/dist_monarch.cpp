@@ -92,18 +92,19 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   requested_size = requested_size + offset > fi->_get_size()
                        ? fi->_get_size() - offset
                        : requested_size;
+  Messaging *messaging;
+  if (use_mercury) {
+    messaging = new MercuryMessaging(self_ip, workers_ip, this);
+  } else {
+    messaging = new TcpMessaging(self_ip, workers_ip);
+  }
+
   while (requested_size > 0) {
     char buf[requested_size];
     ssize_t r = -3;
 
     while (r != requested_size) {
-      Messaging *messaging;
-      if (use_mercury) {
-        messaging = new MercuryMessaging(self_ip, workers_ip, this);
-      } else {
-        messaging = new TcpMessaging(self_ip, workers_ip);
-      }
-      r = messaging->send_exchange_request(worker, fi, result, offset,
+      r = messaging->send_exchange_request(worker, fi, buf, offset,
                                            requested_size, debug_logger);
       std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
                                   " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size) + 
@@ -118,6 +119,10 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
+      if(b) {
+        perror("The files in the prefetcher were empty what?");
+      }
+
       if (!b) { // não está nos ficheiros cached, então é preciso meter lá
         memcpy((*files_caching)[fi->get_name()].second + offset, buf,
                requested_size);
@@ -127,8 +132,6 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       }
     }
 
-    if (b)
-      break;
     offset += requested_size;
     requested_size = requested_size + offset > fi->_get_size()
                          ? fi->_get_size() - offset
