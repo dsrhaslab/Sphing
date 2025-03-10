@@ -124,7 +124,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
         break;
       }
 
-      if (!b) { // não está nos ficheiros cached, então é preciso meter lá
+      if (!b) {
         memcpy((*files_caching)[fi->get_name()].second + offset, buf,
                requested_size);
         // files_caching[fi->get_name()].first += requested_size;
