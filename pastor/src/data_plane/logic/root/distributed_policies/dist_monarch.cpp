@@ -121,6 +121,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
       if(b) {
         perror("The files in the prefetcher were empty what?");
+        break;
       }
 
       if (!b) { // não está nos ficheiros cached, então é preciso meter lá
