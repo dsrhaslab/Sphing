@@ -131,7 +131,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
-    std::string debug_message = "[TCPMessaging] " + self_ip + " received request for file " + file + " with offset " + 
+    std::string debug_message = "[TCPMessaging] " + self_ip + ": received request for file " + file + " with offset " + 
                                 std::to_string(offset) + " and size " + std::to_string(size) + " from worker " + inet_ntoa(client_address.sin_addr);
 
     std::cout << debug_message << std::endl;
@@ -148,7 +148,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
                           int offset, int size, Policy *policy) {
   char buf[size];
   auto r = policy->get_file(file, offset, size, buf);
-  std::string debug_message = "[TCPMessaging] " + self_ip + ": Got file sender: " + file + 
+  std::string debug_message = "[TCPMessaging] " + self_ip + ": Created File Sender: " + file + 
                               " offset " + std::to_string(offset) + " and size " + std::to_string(size);
   std::cout << debug_message << std::endl;
 
@@ -215,14 +215,14 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
     close(client);
 
     if (total == requested_size) {
-      /*debug_logger->_write("[TCPMessaging] " + self_ip + " reading from " +
+      debug_logger->_write("[TCPMessaging] " + self_ip + " reading from " +
                             worker + " file " + fi->get_name() +
                             " with offset:" + std::to_string(offset) +
                             " and size:" + std::to_string(requested_size));
       std::cout << "[TCPMessaging] " + self_ip + " reading from " +
                              worker + " file " + fi->get_name() +
                              " with offset:" + std::to_string(offset) +
-                             " and size:" + std::to_string(requested_size) << std::endl;*/
+                             " and size:" + std::to_string(requested_size) << std::endl;
       return requested_size;
     } else {
       fprintf(stderr, "total not equal to requested_size - send_exchange_request, selfip %s; worker %s; file %s; offset %d; size %d - ", self_ip.c_str(), worker.c_str(), fi->get_name().c_str(), offset, requested_size);
