@@ -197,6 +197,10 @@ void MercuryMessaging::inform_placement_to_workers(
   }
 }
 
+void MercuryMessaging::debug_write(const std::string &msg) {
+  debug_logger->_write("[MercuryMessaging] " + msg);
+}
+
 MercuryMessaging::MercuryMessaging(std::string self_ip_,
                                    std::vector<std::string> workers_ip_,
                                    Policy *policy_) {
