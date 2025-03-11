@@ -303,6 +303,10 @@ void HVACPolicy::set_metadata_container(
   metadata_container = metadata_container_;
 }
 
+void HVACPolicy::debug_write(const std::string &msg) {
+  debug_logger->_write("[HVACPolicy] " + msg);
+}
+
 HVACPolicy::HVACPolicy(
     std::string self_ip_, std::vector<std::string> workers_ip_,
     boost::shared_mutex *erase_mutex_,

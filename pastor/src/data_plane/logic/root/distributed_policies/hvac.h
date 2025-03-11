@@ -62,6 +62,8 @@ public:
   void set_metadata_container(
       MetadataContainerService<FileInfo> *metadata_container_);
 
+  void debug_write(const std::string &msg);
+
   HVACPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
       boost::shared_mutex *erase_mutex,
