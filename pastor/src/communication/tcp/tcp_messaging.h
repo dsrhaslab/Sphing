@@ -20,7 +20,7 @@ public:
   void inform_placement_to_workers(std::vector<std::string> workers_ip,
                                    std::string self_ip, FileInfo *fi);
 
-  //void debug_write(const std::string &msg);
+  virtual void debug_write(const std::string &msg);
 
   TcpMessaging(std::string self_ip, std::vector<std::string> workers_ip, Logger *debug_logger);
 };
