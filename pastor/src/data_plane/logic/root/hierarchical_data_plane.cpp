@@ -252,6 +252,9 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
       profiler->submit_client_metadata_request("open", storage_level);
     }
 
+    std::string debug_message = self_ip + ": opened file " + std::string(pathname);
+    std::cout << debug_message << std::endl;
+
     return fildes;
   }
 }
@@ -490,7 +493,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " and size: " + std::to_string(requested_size);
     //debug_write(debug_message);
 
-    std::cout << debug_message << std::endl;
+    //std::cout << debug_message << std::endl;
 
     // Open check phase
     if (!transparent_api && fi->has_shareable_file_descriptors() &&
