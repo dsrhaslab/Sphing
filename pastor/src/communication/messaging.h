@@ -9,8 +9,12 @@
 
 class Messaging {
 public:
+  Logger *debug_logger;
   std::string self_ip;
   std::vector<std::string> workers_ip;
+
+  virtual void debug_write(const std::string &msg);
+
   virtual void updater(Policy *policy) = 0;
   virtual void exchanger(std::vector<std::string> workers_ip,
                          std::string self_ip, Policy *policy) = 0;

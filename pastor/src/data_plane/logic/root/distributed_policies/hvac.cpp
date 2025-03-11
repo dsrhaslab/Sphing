@@ -38,7 +38,7 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
       if (use_mercury) {
         messaging = new MercuryMessaging(self_ip, workers_ip, this);
       } else {
-        messaging = new TcpMessaging(self_ip, workers_ip);
+        messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
       }
 
       std::cerr << "Send request to " << responsible_worker << " for file "
@@ -121,7 +121,7 @@ void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
       if (use_mercury) {
         messaging = new MercuryMessaging(self_ip, workers_ip, this);
       } else {
-        messaging = new TcpMessaging(self_ip, workers_ip);
+        messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
       }
       r = messaging->send_exchange_request(worker, fi, result, offset,
                                            requested_size, debug_logger);

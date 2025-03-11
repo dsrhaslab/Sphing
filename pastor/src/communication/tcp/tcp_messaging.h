@@ -7,6 +7,7 @@ class TcpMessaging : public Messaging {
 public:
   std::string self_ip;
   std::vector<std::string> workers_ip;
+  //Logger *debug_logger;
 
   void updater(Policy *policy);
   void exchanger(std::vector<std::string> workers_ip, std::string self_ip,
@@ -19,7 +20,9 @@ public:
   void inform_placement_to_workers(std::vector<std::string> workers_ip,
                                    std::string self_ip, FileInfo *fi);
 
-  TcpMessaging(std::string self_ip, std::vector<std::string> workers_ip);
+  void debug_write(const std::string &msg);
+
+  TcpMessaging(std::string self_ip, std::vector<std::string> workers_ip, Logger *debug_logger);
 };
 
 #endif // TCP_MESSAGING_H

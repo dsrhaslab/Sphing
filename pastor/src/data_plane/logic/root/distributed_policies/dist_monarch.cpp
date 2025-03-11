@@ -20,8 +20,6 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        size_t n, char *result) {
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      //std::string debug_message = self_ip + ": Trying to find file: " + fi->get_name() + " at worker: " + worker;
-      //std::cout << debug_message << std::endl;
       if (!worker_files_map[worker].empty() &&
           std::find(worker_files_map[worker].begin(),
                     worker_files_map[worker].end(),
@@ -36,15 +34,14 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           if (use_mercury) {
             messaging = new MercuryMessaging(self_ip, workers_ip, this);
           } else {
-            messaging = new TcpMessaging(self_ip, workers_ip);
+            messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
           }
           r = messaging->send_exchange_request(worker, fi, result, offset,
                                                requested_size, debug_logger);
           std::string debug_message_3 = "[DistMonarchPolicy] " + self_ip + ": sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
                                         " and size " + std::to_string(requested_size) + " to worker " + worker;
-          debug_logger->_write(debug_message_3);
-          std::cout << debug_message_3 << std::endl;
+          debug_write(debug_message_3);
           count++;
         }
 
@@ -52,9 +49,9 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
             r == requested_size) { // lança numa thread o prefetcher para no
                                    // caso de TFRecords ir buscar o resto
                                    // dos ficheiros
-          std::thread mem_prefetcher(&DistMonarchPolicy::mem_prefetcher, this,
+          //std::thread mem_prefetcher(&DistMonarchPolicy::mem_prefetcher, this,
                                      worker, result, fi, requested_size);
-          mem_prefetcher.detach();
+          //mem_prefetcher.detach();
         }
 
         if (r > 0)
@@ -68,7 +65,9 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::cout << "DistMonarchPolicy::mem_prefetcher" << std::endl;
+  std::string debug_message = "[DistMonarchPolicy] mem_prefetcher for file " + fi->get_name() +
+                              " at worker " + worker;
+  std::cout << debug_message << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   if (file == NULL) {
     return;
@@ -96,7 +95,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   if (use_mercury) {
     messaging = new MercuryMessaging(self_ip, workers_ip, this);
   } else {
-    messaging = new TcpMessaging(self_ip, workers_ip);
+    messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
   }
 
   while (requested_size > 0) {
@@ -109,7 +108,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
                                   " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size) + 
                                   " with received size " + std::to_string(r);
-      std::cout << debug_message << std::endl;
+      debug_write(debug_message);
 
       if (r < 0) { // significa que houve algum problema no exchange request
         return;
@@ -152,7 +151,6 @@ FileSystemDriver *DistMonarchPolicy::get_fs_driver(int level) {
 ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
                                     char *buf) {
   auto *fi = metadata_container->get_metadata(file);
-  //std::cout << "metadata_container is working" << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -170,9 +168,10 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
   }
 
   if (r <= 0) {
-    std::cout << self_ip << " tried reading " << size << " from "
-              << fi->get_name() << " on offset " << offset << "and read" << r
-              << " characters." << std::endl;
+    std::string debug_message = self_ip + " tried reading " + std::to_string(size) + " from "
+    + fi->get_name() + " on offset " + std::to_string(offset) + "and read" + std::to_string(r)
+    + " characters.";
+    std::cerr << debug_message << std::endl;
   }
 
   return r;
@@ -191,7 +190,6 @@ DistMonarchPolicy::get_files_that_worker_is_responsible_for(
 }
 
 bool DistMonarchPolicy::informs_workers_about_placements() {
-  //std::cout << "DistMonarchPolicy::informs_workers_about_placements" << std::endl;
   return informs_workers_about_placements_;
 }
 
@@ -200,7 +198,7 @@ bool DistMonarchPolicy::reshapes_to_full_request() {
 }
 
 bool DistMonarchPolicy::should_store_file(std::string self_ip, FileInfo *fi) {
-  //std::cout << "DistMonarchPolicy::should_store_file - " << fi->get_name() << std::endl << std::flush;
+  //std::cout << "DistMonarchPolicy::should_store_file - " << fi->get_name() << std::endl;
   return true;
 } // TODO: check this
 
@@ -211,6 +209,10 @@ bool DistMonarchPolicy::receives_updates() { return receives_updates_; }
 void DistMonarchPolicy::set_metadata_container(
     MetadataContainerService<FileInfo> *metadata_container_) {
   metadata_container = metadata_container_;
+}
+
+void DistMonarchPolicy::debug_write(const std::string &msg) {
+  debug_logger->_write("[DistMonarchPolicy] " + msg);
 }
 
 DistMonarchPolicy::DistMonarchPolicy(

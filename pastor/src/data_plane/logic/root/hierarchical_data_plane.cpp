@@ -418,7 +418,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);
-    std::cout << debug_message << std::endl;
+    std::cerr << debug_message << std::endl;
     return 0;
   }
 
@@ -437,7 +437,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
    * It looks like it is testing if the storage_level of the file is the last one...?
    * Only checks if the file is in the PFS and not cached by this node
    * It looks like the level of the file is not updated when added to another node.
-   *
+   * Works by not changing the level when in another node, so checks prefetch.
    **/
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
   {
@@ -483,7 +483,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // condition must be:
     // if(from_worker_responsibility)
 
-    std::string debug_message = self_ip + ": client reading from level " + std::to_string(storage_level) +
+    std::string debug_message = self_ip + ": client reading from level " + 
+                                std::to_string(storage_level) +
                                 " file " + fi->get_name() +
                                 " with offset: " + std::to_string(offset) +
                                 " and size: " + std::to_string(requested_size);
@@ -1356,7 +1357,7 @@ void HierarchicalDataPlane::metadata_init()
   }
   else
   {
-    messaging = new TcpMessaging(self_ip, workers_ip);
+    messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
   }
   std::cout << "num of workers: " << workers_ip.size() << std::endl;
   auto updater =
