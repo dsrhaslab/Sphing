@@ -22,7 +22,7 @@ public:
                            char *buf) = 0;
   virtual void set_metadata_container(
       MetadataContainerService<FileInfo> *metadata_container_) = 0;
-  virtual void debug_write(const std::string &msg);
+  virtual void debug_write(const std::string &msg) = 0;
 };
 
 #endif // POLICY_H

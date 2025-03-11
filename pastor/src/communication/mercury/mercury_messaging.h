@@ -36,7 +36,7 @@ public:
   void inform_placement_to_workers(std::vector<std::string> workers_ip,
                                    std::string self_ip, FileInfo *fi);
 
-  void debug_write(const std::string &msg);
+  //void debug_write(const std::string &msg);
 
   MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip,
                    Policy *policy);
