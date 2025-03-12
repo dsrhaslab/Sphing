@@ -36,12 +36,13 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           } else {
             messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
           }
-          r = messaging->send_exchange_request(worker, fi, result, offset,
-                                               requested_size, debug_logger);
-          std::string debug_message_3 = "[DistMonarchPolicy] " + self_ip + ": sending exchange request: " + 
+          std::string debug_message_3 = self_ip + ": sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
-                                        " and size " + std::to_string(requested_size) + " to worker " + worker;
+                                        " and size " + std::to_string(requested_size) + 
+                                        " to worker " + worker;
           debug_write(debug_message_3);
+          r = messaging->send_exchange_request(worker, fi, result, offset,
+            requested_size, debug_logger);
           count++;
         }
 
@@ -65,8 +66,8 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::string debug_message = "[DistMonarchPolicy] mem_prefetcher for file " + fi->get_name() +
-                              " at worker " + worker;
+  std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": mem_prefetcher for file " + 
+                              fi->get_name() + " located at worker " + worker;
   std::cout << debug_message << std::endl;
   char *file = new char[MAX_FILE_SIZE];
   if (file == NULL) {
