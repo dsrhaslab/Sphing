@@ -207,6 +207,8 @@ MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip,
                                                 Policy *policy) {
   std::lock_guard<std::mutex> lock(singleton_mutex_);
   if (singleton == nullptr) {
+    printf("[Mercury]: MercuryMessaging::singleton Setup: %d\n",
+      MercuryMessaging::singleton);
     singleton = new MercuryMessaging(self_ip, workers_ip, policy);
   }
   return singleton;
@@ -219,18 +221,16 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
   this->self_ip = self_ip_;
   this->workers_ip = workers_ip_;
   this->policy = policy_;
-  printf("[Mercury]: MercuryMessaging::singleton Setup: %d\n",
-         MercuryMessaging::singleton);
   fflush(stdout);
 
   // Begin Updater Listener
   if (policy->receives_updates() &&
-      MercuryMessaging::singleton->rpc_updater_class == NULL) {
+      this->rpc_updater_class == NULL) {
     printf("[Mercury]: Listener Init - Updater\n");
     fflush(stdout);
-    rpc_listener_init(&(MercuryMessaging::singleton->rpc_updater_id),
-                      &(MercuryMessaging::singleton->rpc_updater_class),
-                      &(MercuryMessaging::singleton->rpc_updater_context),
+    rpc_listener_init(&(this->rpc_updater_id),
+                      &(this->rpc_updater_class),
+                      &(this->rpc_updater_context),
                       HG_TRUE,
                       std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
                           self_ip + ":" + std::to_string(UPDATER_PORT),
@@ -238,12 +238,12 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
   }
 
   // Begin Exchanger Listener
-  if (MercuryMessaging::singleton->rpc_exchanger_class == NULL) {
+  if (this->rpc_exchanger_class == NULL) {
     printf("[Mercury]: Listener Init - Exchanger\n");
     fflush(stdout);
-    rpc_listener_init(&(MercuryMessaging::singleton->rpc_exchanger_id),
-                      &(MercuryMessaging::singleton->rpc_exchanger_class),
-                      &(MercuryMessaging::singleton->rpc_exchanger_context),
+    rpc_listener_init(&(this->rpc_exchanger_id),
+                      &(this->rpc_exchanger_class),
+                      &(this->rpc_exchanger_context),
                       HG_TRUE,
                       std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
                           self_ip + ":" + std::to_string(EXCHANGER_PORT),
