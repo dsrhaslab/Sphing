@@ -201,6 +201,16 @@ void MercuryMessaging::debug_write(const std::string &msg) {
   debug_logger->_write("[MercuryMessaging] " + msg);
 }
 
+MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip, 
+                                                std::vector<std::string> workers_ip,
+                                                Policy *policy) {
+  std::lock_guard<std::mutex> lock(singleton_mutex_);
+  if (singleton == nullptr) {
+    singleton = new MercuryMessaging(self_ip, workers_ip, policy);
+  }
+  return singleton;
+}
+
 MercuryMessaging::MercuryMessaging(std::string self_ip_,
                                    std::vector<std::string> workers_ip_,
                                    Policy *policy_) {
@@ -208,9 +218,6 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
   this->self_ip = self_ip_;
   this->workers_ip = workers_ip_;
   this->policy = policy_;
-  if (MercuryMessaging::singleton == NULL) {
-    MercuryMessaging::singleton = this;
-  }
   printf("[Mercury]: MercuryMessaging::singleton Setup: %d\n",
          MercuryMessaging::singleton);
   fflush(stdout);
