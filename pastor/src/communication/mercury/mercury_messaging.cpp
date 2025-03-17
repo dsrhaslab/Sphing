@@ -10,7 +10,8 @@
 #define UPDATER_PORT 50051
 #define EXCHANGER_PORT 50052
 
-MercuryMessaging *MercuryMessaging::singleton = NULL;
+MercuryMessaging *MercuryMessaging::singleton = nullptr;
+std::mutex MercuryMessaging::singleton_mutex_;
 
 void MercuryMessaging::updater(Policy *policy) {
 
