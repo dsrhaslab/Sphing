@@ -232,8 +232,7 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
                       &(this->rpc_updater_class),
                       &(this->rpc_updater_context),
                       HG_TRUE,
-                      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
-                          self_ip + ":" + std::to_string(UPDATER_PORT),
+                      std::string(TRANSFER_PROTOCOL), //+ "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(UPDATER_PORT),
                       rpc_register_updater, HG_TRUE);
   }
 
@@ -245,8 +244,7 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
                       &(this->rpc_exchanger_class),
                       &(this->rpc_exchanger_context),
                       HG_TRUE,
-                      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
-                          self_ip + ":" + std::to_string(EXCHANGER_PORT),
+                      std::string(TRANSFER_PROTOCOL), //+ "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(EXCHANGER_PORT),
                       rpc_register_exchanger, HG_FALSE);
   }
 }
