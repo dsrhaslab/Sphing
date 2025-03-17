@@ -41,6 +41,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
 void MercuryMessaging::sender(hg_handle_t handle) {
 
   /* create bulk_state for callbacks (needed to free after transfer) */
+  MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
   sender_state *state = (sender_state *)malloc(sizeof(sender_state *));
   assert(state);
   state->handle = handle;
@@ -58,7 +59,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   size = input->requested_size;
 
   state->buffer = calloc(1, size * sizeof(char));
-  uint64_t r = MercuryMessaging::singleton->policy->get_file(
+  uint64_t r = singleton->policy->get_file(
       file, offset, size, (char *)state->buffer);
 
   if (size > r) {
@@ -96,7 +97,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
 
-  printf("[Mercury]: Send_Exchange_Request - Start\n");
+  std::cout << "[Mercury]: Send_Exchange_Request - Start" << std::endl;
   fflush(stdout);
   hg_addr_t worker_addr;
   std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
@@ -136,9 +137,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   unsigned int actual_count;
   ret = HG_RETURN_MAX;
 
-  printf(
-      "[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish\n");
-  fflush(stdout);
+  std::cout << "[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish" << std::endl;
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -154,6 +153,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   ssize_t r = out.ret;
   assert(ret == 0);
 
+  std::cout << "[Mercury]: Send_Exchange_Request - Bulk Transfer Finished!" << std::endl;
+
   /* clean up resources consumed by this rpc */
   HG_Bulk_free(bulk_handle);
   HG_Free_output(handle, &out);
@@ -165,9 +166,9 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 
 void MercuryMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
-  printf("[Mercury, %s]: Inform_Placement_To_Workers: Start, filename: %s\n",
-         self_ip.c_str(), fi->get_name().c_str());
-  fflush(stdout);
+  std::string debug_message = "[Mercury, " + self_ip + 
+                              ": Inform_Placement_To_Workers: Start, filename: " + fi->get_name();
+  std::cout << debug_message << std::endl;
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
     std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
@@ -214,6 +215,12 @@ MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip,
   return singleton;
 }
 
+MercuryMessaging *MercuryMessaging::Get_Instance() {
+  std::lock_guard<std::mutex> lock(singleton_mutex_);
+  assert(singleton != nullptr);
+  return singleton;
+}
+
 MercuryMessaging::MercuryMessaging(std::string self_ip_,
                                    std::vector<std::string> workers_ip_,
                                    Policy *policy_) {
@@ -232,7 +239,7 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
                       &(this->rpc_updater_class),
                       &(this->rpc_updater_context),
                       HG_TRUE,
-                      std::string(TRANSFER_PROTOCOL), //+ "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(UPDATER_PORT),
+                      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(UPDATER_PORT),
                       rpc_register_updater, HG_TRUE);
   }
 
@@ -244,7 +251,7 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
                       &(this->rpc_exchanger_class),
                       &(this->rpc_exchanger_context),
                       HG_TRUE,
-                      std::string(TRANSFER_PROTOCOL), //+ "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(EXCHANGER_PORT),
+                      std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + ":" + std::to_string(EXCHANGER_PORT),
                       rpc_register_exchanger, HG_FALSE);
   }
 }

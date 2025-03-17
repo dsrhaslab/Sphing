@@ -39,7 +39,7 @@ public:
   static MercuryMessaging *Get_Instance(std::string self_ip, 
                                  std::vector<std::string> workers_ip,
                                  Policy *policy);
-
+  static MercuryMessaging *Get_Instance();
   void updater(Policy *policy);
   void exchanger(std::vector<std::string> workers_ip, std::string self_ip,
                  Policy *policy);
