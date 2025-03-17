@@ -13,9 +13,7 @@ void rpc_listener_init(hg_id_t *id_pointer, hg_class_t **class_pointer,
                        hg_bool_t disable_response) {
   int ret;
   hg_class_t *hg_class;
-  hg_context_t *hg_context;
-
-  HG_Set_log_level("error");
+  hg_context_t *hg_context;  
 
   /* boilerplate HG initialization steps */
   hg_class = HG_Init(local_addr.c_str(), listen);
