@@ -46,7 +46,6 @@ static hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info) {
   fflush(stdout);
   assert(info->ret == HG_SUCCESS);
   hg_return_t ret;
-  // printf("Callback called at the end of bulk transfer.");
 
   sender_state *state = (sender_state *)info->arg;
 
