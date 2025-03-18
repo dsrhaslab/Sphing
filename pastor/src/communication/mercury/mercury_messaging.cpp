@@ -90,7 +90,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
                          0, r, HG_OP_ID_IGNORE);
   assert(ret == 0);
 
-  std::cout << "[Mercury] Bulk Transfer survived" << std::endl
+  std::cout << "[Mercury] Bulk Transfer call survived" << std::endl;
 
   // return HG_SUCCESS;
 
