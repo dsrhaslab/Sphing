@@ -41,6 +41,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
 void MercuryMessaging::sender(hg_handle_t handle) {
 
   /* create bulk_state for callbacks (needed to free after transfer) */
+  std::cout << "[Mercury] Entered Sender" << std::endl;
   MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
   sender_state *state = (sender_state *)malloc(sizeof(sender_state *));
   assert(state);
@@ -57,6 +58,10 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   std::string file(input->filename);
   offset = input->offset;
   size = input->requested_size;
+
+  std::string debug_message = "[Mercury, " + singleton->self_ip + "] Sender — file " + file +
+                              " at offset " + std::to_string(offset) + " of size " + std::to_string(size);
+  std::cout << debug_message << std::endl;
 
   state->buffer = calloc(1, size * sizeof(char));
   uint64_t r = singleton->policy->get_file(
