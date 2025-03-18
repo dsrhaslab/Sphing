@@ -96,8 +96,6 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 uint64_t offset,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
-
-  std::cout << "[Mercury]: Send_Exchange_Request - Start" << std::endl;
   fflush(stdout);
   hg_addr_t worker_addr;
   std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
@@ -137,7 +135,10 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   unsigned int actual_count;
   ret = HG_RETURN_MAX;
 
-  std::cout << "[Mercury]: Send_Exchange_Request - Waiting for Bulk Transfer Finish" << std::endl;
+  std::string debug_message = "[Mercury, " + self_ip +
+                  "]: Send_Exchange_Request - Sent Bulk Transfer for file " + fi->get_name() +
+                  " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size);
+  std::cout << debug_message << std::endl;
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -167,7 +168,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 void MercuryMessaging::inform_placement_to_workers(
     std::vector<std::string> workers_ip, std::string self_ip, FileInfo *fi) {
   std::string debug_message = "[Mercury, " + self_ip + 
-                              ": Inform_Placement_To_Workers: Start, filename: " + fi->get_name();
+                              "]: Inform_Placement_To_Workers: Start, filename: " + fi->get_name();
   std::cout << debug_message << std::endl;
   hg_addr_t worker_addr;
   for (std::string worker : workers_ip) {
