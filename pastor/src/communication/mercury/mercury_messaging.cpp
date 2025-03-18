@@ -137,7 +137,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 
   std::string debug_message = "[Mercury, " + self_ip +
                   "]: Send_Exchange_Request - Sent Bulk Transfer for file " + fi->get_name() +
-                  " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size);
+                  " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size) +
+                  " to worker " + worker;
   std::cout << debug_message << std::endl;
   while (ret != HG_SUCCESS) {
 
