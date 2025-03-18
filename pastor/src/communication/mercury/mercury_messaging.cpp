@@ -79,7 +79,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   assert(ret == 0);
 
   printf("[Mercury]: Sender - Sending File %s at offset %d with size %d\n",
-         file, offset, size);
+         file.c_str(), offset, size);
   ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state, HG_BULK_PUSH,
                          hgi->addr, input->bulk_handle, 0, state->bulk_handle,
                          0, r, HG_OP_ID_IGNORE);

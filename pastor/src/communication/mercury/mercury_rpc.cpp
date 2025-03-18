@@ -34,7 +34,7 @@ hg_return_t rpc_updater_handler(hg_handle_t handle) {
 static hg_return_t rpc_exchanger_handler(hg_handle_t handle) {
   MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
   printf("[Mercury, %s]: Triggered Exchanger Handler\n",
-         MercuryMessaging::singleton->self_ip.c_str());
+         singleton->self_ip.c_str());
   fflush(stdout);
   singleton->sender(handle);
 
