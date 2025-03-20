@@ -63,10 +63,10 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   std::cout << debug_message << std::endl;
 
   state->buffer = calloc(1, size * sizeof(char));
-  state->r = singleton->policy->get_file(
+  state->out.ret = singleton->policy->get_file(
       file, offset, size, (char *)state->buffer);
 
-  if (size > state->r) {
+  if (size < state->out.ret) {
     state->out.ret = -2;
   } else {
     state->out.ret = input->requested_size;
@@ -78,13 +78,13 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   assert(hgi);
 
   /* register buffer for rdma/bulk access by server */
-  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &state->r, HG_BULK_READ_ONLY,
+  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &state->out.retr, HG_BULK_READ_ONLY,
                        &state->bulk_handle);
   assert(ret == HG_SUCCESS);
 
   ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state, HG_BULK_PUSH,
                          hgi->addr, input->bulk_handle, 0, state->bulk_handle,
-                         0, state->r, HG_OP_ID_IGNORE);
+                         0, state->out.ret, HG_OP_ID_IGNORE);
 
   assert(ret == HG_SUCCESS);
 
@@ -130,10 +130,10 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                        &input.requested_size, HG_BULK_WRITE_ONLY,
                        &input.bulk_handle);
   bulk_handle = input.bulk_handle;
-  assert(ret == 0);
+  assert(ret == HG_SUCCESS);
 
   ret = HG_Forward(handle, NULL, NULL, &input);
-  assert(ret == 0);
+  assert(ret == HG_SUCCESS);
 
   hg_engine_addr_free(rpc_exchanger_class, worker_addr);
 
