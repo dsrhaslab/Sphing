@@ -78,7 +78,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   assert(hgi);
 
   /* register buffer for rdma/bulk access by server */
-  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &state->out.retr, HG_BULK_READ_ONLY,
+  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &state->out.ret, HG_BULK_READ_ONLY,
                        &state->bulk_handle);
   assert(ret == HG_SUCCESS);
 
