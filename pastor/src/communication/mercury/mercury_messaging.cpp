@@ -63,10 +63,10 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   std::cout << debug_message << std::endl;
 
   state->buffer = calloc(1, size * sizeof(char));
-  uint64_t r = singleton->policy->get_file(
+  state->r = singleton->policy->get_file(
       file, offset, size, (char *)state->buffer);
 
-  if (size > r) {
+  if (size > state->r) {
     state->out.ret = -2;
   } else {
     state->out.ret = input->requested_size;
@@ -78,19 +78,19 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   assert(hgi);
 
   /* register buffer for rdma/bulk access by server */
-  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &r, HG_BULK_READ_ONLY,
+  ret = HG_Bulk_create(hgi->hg_class, 1, &state->buffer, &state->r, HG_BULK_READ_ONLY,
                        &state->bulk_handle);
-  assert(ret == 0);
+  assert(ret == HG_SUCCESS);
 
-  printf("[Mercury]: Sender - Sending File %s at offset %d with size %d\n",
-         file.c_str(), offset, size);
-  fflush(stdout);
   ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state, HG_BULK_PUSH,
                          hgi->addr, input->bulk_handle, 0, state->bulk_handle,
-                         0, r, HG_OP_ID_IGNORE);
-  assert(ret == 0);
+                         0, state->r, HG_OP_ID_IGNORE);
+
+  assert(ret == HG_SUCCESS);
 
   std::cout << "[Mercury] Bulk Transfer call survived" << std::endl;
+
+  HG_Free_input(handle, &input);
 
   // return HG_SUCCESS;
 

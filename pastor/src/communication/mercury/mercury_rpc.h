@@ -19,6 +19,7 @@ hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info);
 /* struct used to carry state of overall operation across callbacks */
 typedef struct sender_state {
   void *buffer;
+  uint64_t r;
   hg_bulk_t bulk_handle;
   hg_handle_t handle;
   rpc_exchanger_out out;
