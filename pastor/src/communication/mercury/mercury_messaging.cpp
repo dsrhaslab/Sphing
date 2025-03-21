@@ -54,9 +54,9 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   ret = HG_Get_input(handle, &input);
   assert(ret == HG_SUCCESS);
 
-  std::string file(input->filename);
-  offset = input->offset;
-  size = input->requested_size;
+  std::string file(input.filename);
+  offset = input.offset;
+  size = input.requested_size;
 
   std::string debug_message = "[Mercury, " + singleton->self_ip + "]: Sender — file " + file +
                               " at offset " + std::to_string(offset) + " of size " + std::to_string(size);
@@ -69,7 +69,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   if (size < state->out.ret) {
     state->out.ret = -2;
   } else {
-    state->out.ret = input->requested_size;
+    state->out.ret = input.requested_size;
   }
 
   /* register local target buffer for bulk access */
@@ -83,7 +83,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   assert(ret == HG_SUCCESS);
 
   ret = HG_Bulk_transfer(hgi->context, cb_bulk_end_sender, state, HG_BULK_PUSH,
-                         hgi->addr, input->bulk_handle, 0, state->bulk_handle,
+                         hgi->addr, input.bulk_handle, 0, state->bulk_handle,
                          0, state->out.ret, HG_OP_ID_IGNORE);
 
   assert(ret == HG_SUCCESS);
