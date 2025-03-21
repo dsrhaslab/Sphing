@@ -67,6 +67,6 @@ hg_id_t rpc_register_updater(hg_class_t *hg_class) {
 }
 
 hg_id_t rpc_register_exchanger(hg_class_t *hg_class) {
-  return MERCURY_REGISTER(hg_class, "rpc_exchanger", rpc_exchanger_in, void,
+  return MERCURY_REGISTER(hg_class, "rpc_exchanger", rpc_exchanger_in, rpc_exchanger_out,
                           rpc_exchanger_handler);
 }
