@@ -67,7 +67,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
       file, offset, size, (char *)state->buffer);
 
   if (size < state->out.ret) {
-    state->out.ret = -2;
+    state->out.ret = 0;
   } else {
     state->out.ret = input.requested_size;
   }
