@@ -47,18 +47,18 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   state->handle = handle;
 
   hg_return_t ret;
-  rpc_exchanger_in *input;
+  rpc_exchanger_in input;
   int offset, size;
 
   /* decode input */
-  ret = HG_Get_input(handle, input);
+  ret = HG_Get_input(handle, &input);
   assert(ret == HG_SUCCESS);
 
   std::string file(input->filename);
   offset = input->offset;
   size = input->requested_size;
 
-  std::string debug_message = "[Mercury, " + singleton->self_ip + "] Sender — file " + file +
+  std::string debug_message = "[Mercury, " + singleton->self_ip + "]: Sender — file " + file +
                               " at offset " + std::to_string(offset) + " of size " + std::to_string(size);
   std::cout << debug_message << std::endl;
 
