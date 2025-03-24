@@ -100,7 +100,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 uint64_t offset,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
-  fflush(stdout);
+  std::cout << "[Mercury] Send_exchange_request" << std::endl;
   hg_addr_t worker_addr;
   std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
                      worker + ":" + std::to_string(EXCHANGER_PORT);
