@@ -107,7 +107,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
-  input.filename = fi->get_name().c_str();
+  input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
+  snprintf(input.filename, fi->get_name().length(), "%s", fi->get_name().c_str());
   input.offset = offset;
   input.requested_size = requested_size;
 
