@@ -53,7 +53,7 @@ void MercuryMessaging::sender(hg_handle_t handle) {
   ret = HG_Get_input(handle, &state->in);
   assert(ret == HG_SUCCESS);
 
-  printf("[Mercury, %s] Test of filename: %s\n", self_ip.c_str(), state->in.filename);
+  printf("[Mercury, %s]: Test of filename: %s\n", self_ip.c_str(), state->in.filename);
 
   std::string file(state->in.filename);
   offset = state->in.offset;
@@ -163,7 +163,8 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   ssize_t r = out.ret;
   assert(ret == 0);
 
-  std::cout << "[Mercury]: Send_Exchange_Request - Bulk Transfer Finished!" << std::endl;
+  printf("[Mecury, %s] Send_Exchange_Request - FINISHED Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
+    self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
 
   /* clean up resources consumed by this rpc */
   HG_Bulk_free(bulk_handle);
