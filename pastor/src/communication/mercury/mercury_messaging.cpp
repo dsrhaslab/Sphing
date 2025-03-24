@@ -148,6 +148,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   //std::cout << debug_message << std::endl;
   printf("[Mecury, %s] Send_Exchange_Request - Sent Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
           self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
+  fflush(stdout);
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -163,9 +164,9 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   ssize_t r = out.ret;
   assert(ret == 0);
 
-  printf("[Mecury, %s] Send_Exchange_Request - FINISHED Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
+  printf("[Mercury, %s] Send_Exchange_Request - FINISHED Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
     self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
-
+  fflush(stdout);
   /* clean up resources consumed by this rpc */
   HG_Bulk_free(bulk_handle);
   HG_Free_output(handle, &out);
