@@ -100,7 +100,6 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 uint64_t offset,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
-  std::cout << "[Mercury] Send_exchange_request" << std::endl;
   hg_addr_t worker_addr;
   std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
                      worker + ":" + std::to_string(EXCHANGER_PORT);
@@ -140,11 +139,13 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   unsigned int actual_count;
   ret = HG_RETURN_MAX;
 
-  std::string debug_message = "[Mercury, " + self_ip +
-                  "]: Send_Exchange_Request - Sent Bulk Transfer for file " + fi->get_name() +
-                  " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size) +
-                  " to worker " + worker;
-  std::cout << debug_message << std::endl;
+  //std::string debug_message = "[Mercury, " + self_ip +
+  //                "]: Send_Exchange_Request - Sent Bulk Transfer for file " + fi->get_name() +
+  //                " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size) +
+  //                " to worker " + worker;
+  //std::cout << debug_message << std::endl;
+  printf("[Mecury, %s] Send_Exchange_Request - Sent Bulk Transfer for file %s at offset %d of size %d to worker %s",
+          self_ip.c_str(), input.filename, input.offset, input.size, worker.c_str());
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
