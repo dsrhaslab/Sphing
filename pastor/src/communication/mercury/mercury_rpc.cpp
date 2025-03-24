@@ -53,6 +53,7 @@ static hg_return_t cb_bulk_end_sender(const struct hg_cb_info *info) {
   assert(ret == HG_SUCCESS);
 
   /* clean up resources consumed by this rpc */
+  HG_Free_input(state->handle, state->in);
   HG_Bulk_free(state->bulk_handle);
   HG_Destroy(state->handle);
   free(state->buffer);

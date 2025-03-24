@@ -20,5 +20,6 @@ typedef struct sender_state {
   void *buffer;
   hg_bulk_t bulk_handle;
   hg_handle_t handle;
+  rpc_exchanger_in in;
   rpc_exchanger_out out;
 } sender_state;
