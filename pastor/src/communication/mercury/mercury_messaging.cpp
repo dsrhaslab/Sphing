@@ -157,16 +157,16 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 
     ret = HG_Trigger(context, 0, 1, &actual_count);
   }
+  printf("[Mercury, %s] Send_Exchange_Request - FINISHED Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
+    self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
+  fflush(stdout);
 
   /* decode response */
   rpc_exchanger_out out;
   ret = HG_Get_output(handle, &out);
-  ssize_t r = out.ret;
   assert(ret == 0);
+  ssize_t r = out.ret;
 
-  printf("[Mercury, %s] Send_Exchange_Request - FINISHED Bulk Transfer for file %s at offset %d of size %d to worker %s\n",
-    self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
-  fflush(stdout);
   /* clean up resources consumed by this rpc */
   HG_Bulk_free(bulk_handle);
   HG_Free_output(handle, &out);
