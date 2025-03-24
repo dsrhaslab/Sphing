@@ -69,8 +69,9 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
   std::cout << debug_message << std::endl;
+
   char *file = new char[MAX_FILE_SIZE];
-  if (file == NULL) {
+  if (file == NULL || file == nullptr) {
     return;
   }
   memcpy(file, result, requested_size);
@@ -99,17 +100,13 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
   }
 
+  char buf[requested_size];
   while (requested_size > 0) {
-    char buf[requested_size];
     ssize_t r = -3;
 
     while (r != requested_size) {
       r = messaging->send_exchange_request(worker, fi, buf, offset,
                                            requested_size, debug_logger);
-      std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": sending exchange request <prefetcher>: " + fi->get_name() + 
-                                  " of offset " + std::to_string(offset) + " and size " + std::to_string(requested_size) + 
-                                  " with received size " + std::to_string(r);
-      debug_write(debug_message);
 
       if (r < 0) { // significa que houve algum problema no exchange request
         return;
@@ -119,11 +116,6 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
-      if(b) {
-        perror("The files in the prefetcher were empty what?");
-        break;
-      }
-
       if (!b) {
         memcpy((*files_caching)[fi->get_name()].second + offset, buf,
                requested_size);
@@ -132,6 +124,9 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
         (*files_caching)[fi->get_name()].first.exchange(i);
       }
     }
+
+    if (b)
+      break;
 
     offset += requested_size;
     requested_size = requested_size + offset > fi->_get_size()

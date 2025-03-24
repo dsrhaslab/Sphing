@@ -92,7 +92,14 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                                 ssize_t requested_size) {
+  std::string debug_message = "[HVACPolicy] " + self_ip + ": mem_prefetcher for file " + 
+                              fi->get_name() + " located at worker " + worker;
+  std::cout << debug_message << std::endl;
+
   char *file = new char[MAX_FILE_SIZE];
+  if (file == NULL || file == nullptr) {
+    return;
+  }
   memcpy(file, result, requested_size);
   bool b = false;
 
@@ -112,20 +119,21 @@ void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
   requested_size = requested_size + offset > fi->_get_size()
                        ? fi->_get_size() - offset
                        : requested_size;
+  Messaging *messaging;
+  if (use_mercury) {
+    messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this);
+  } else {
+    messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
+  }
+  
+  char buf[requested_size];
   while (requested_size > 0) {
-    char buf[requested_size];
     ssize_t r = -3;
 
     while (r != requested_size) {
-      Messaging *messaging;
-      if (use_mercury) {
-        messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this);
-      } else {
-        messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
-      }
-      r = messaging->send_exchange_request(worker, fi, result, offset,
+      r = messaging->send_exchange_request(worker, fi, buf, offset,
                                            requested_size, debug_logger);
-      if (r == -1) { // significa que houve algum problema no exchange request
+      if (r < 0) { // significa que houve algum problema no exchange request
         return;
       }
     }
