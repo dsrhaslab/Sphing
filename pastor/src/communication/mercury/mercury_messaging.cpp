@@ -106,7 +106,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   hg_engine_addr_lookup(rpc_exchanger_class, addr.c_str(), &worker_addr);
 
   rpc_exchanger_in input;
-  input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
+  input.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
   snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
   input.offset = offset;
   input.requested_size = requested_size;
@@ -145,7 +145,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
   //                " to worker " + worker;
   //std::cout << debug_message << std::endl;
   printf("[Mecury, %s] Send_Exchange_Request - Sent Bulk Transfer for file %s at offset %d of size %d to worker %s",
-          self_ip.c_str(), input.filename, input.offset, input.size, worker.c_str());
+          self_ip.c_str(), input.filename, input.offset, input.requested_size, worker.c_str());
   while (ret != HG_SUCCESS) {
 
     /* Keep calling Progress even in the case of timeout */
@@ -190,7 +190,7 @@ void MercuryMessaging::inform_placement_to_workers(
                             &handle);
 
     rpc_updater_in input;
-    input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
+    input.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
     snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
     input.worker = self_ip.c_str();
 
