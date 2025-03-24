@@ -33,8 +33,8 @@ option(TRANSPARENT_MONARCH "Build monarch transparent version" ON)
 option(BUILD_CONTROLLER_EXECUTABLE "Includes the Controller executable on build" OFF)
 option(BUILD_LOCAL_TEST "Build Monarch test" OFF) # Monarch test isn't working...
 option(INCLUDE_REMOTE "Include remote communication" ON)
-option(USE_TCP "Make remote communication use TCP" OFF)
-option(USE_MERCURY "Make remote communication use MERCURY (VERBS)" ON)
+option(USE_TCP "Make remote communication use TCP" ON)
+option(USE_MERCURY "Make remote communication use MERCURY (VERBS)" OFF)
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 
 find_package(absl REQUIRED
