@@ -108,7 +108,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
 
   rpc_exchanger_in input;
   input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
-  snprintf(input.filename, fi->get_name().length(), "%s", fi->get_name().c_str());
+  snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
   input.offset = offset;
   input.requested_size = requested_size;
 
@@ -190,7 +190,7 @@ void MercuryMessaging::inform_placement_to_workers(
 
     rpc_updater_in input;
     input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
-    snprintf(input.filename, fi->get_name().length(), "%s", fi->get_name().c_str());
+    snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
     input.worker = self_ip.c_str();
 
     printf("[Mercury, %s]: Informing %s of file %s\n", self_ip.c_str(),
