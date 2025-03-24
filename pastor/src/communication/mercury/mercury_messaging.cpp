@@ -189,7 +189,8 @@ void MercuryMessaging::inform_placement_to_workers(
                             &handle);
 
     rpc_updater_in input;
-    input.filename = fi->get_name().c_str();
+    input.filename = malloc(sizeof(char)*(fi->get_name().length()+1));
+    snprintf(input.filename, fi->get_name().length(), "%s", fi->get_name().c_str());
     input.worker = self_ip.c_str();
 
     printf("[Mercury, %s]: Informing %s of file %s\n", self_ip.c_str(),
