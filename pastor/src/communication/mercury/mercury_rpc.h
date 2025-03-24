@@ -3,11 +3,11 @@
 #include <mercury_proc_string.h>
 
 MERCURY_GEN_PROC(rpc_updater_in,
-                 ((hg_string_t)(filename))((hg_string_t)(worker)))
+                 ((hg_const_string_t)(filename))((hg_const_string_t)(worker)))
 // MERCURY_GEN_PROC(rpc_updater_out)
 
 MERCURY_GEN_PROC(rpc_exchanger_in,
-                 ((hg_string_t)(filename))((uint32_t)(offset))((uint64_t)(requested_size))((hg_bulk_t)(bulk_handle)))
+                 ((hg_const_string_t)(filename))((uint32_t)(offset))((uint64_t)(requested_size))((hg_bulk_t)(bulk_handle)))
                      
 MERCURY_GEN_PROC(rpc_exchanger_out, ((uint64_t)(ret)))
 
