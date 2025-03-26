@@ -33,6 +33,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
     ssize_t r = -3;
     int count = 0;
+    /**
+     * Lucena: This count variable does nothing of value, as the code does not break at any point
+     */
     while (!(r > 0) && count < 1) {
       Messaging *messaging;
       if (use_mercury) {
@@ -41,8 +44,10 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
         messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
       }
 
-      std::cerr << "Send request to " << responsible_worker << " for file "
-                << fi->get_name() << std::endl;
+      std::string debug_message = "Send request to " + responsible_worker + " for file " +
+                                  fi->get_name();
+      debug_write(debug_message);
+      
       int n_attempts = 0;
       while (r < 0) {
         r = messaging->send_exchange_request(responsible_worker, fi, result,
