@@ -4,7 +4,7 @@
 #include "../../../../communication/tcp/tcp_messaging.h"
 #include "../../metadata/placed_file_info.h"
 
-#define MAX_FILE_SIZE 125072862 // biggest file size in TFRecords
+#define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 void HVACPolicy::update(std::string worker, std::string file) {
   return;
