@@ -13,6 +13,7 @@ void HVACPolicy::update(std::string worker, std::string file) {
 
 ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
                                                 size_t n, char *result) {
+  std::string debug_message;
   std::string responsible_worker =
       hash_ring->get_responsible_worker(fi->get_name());
 
@@ -44,25 +45,26 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
         messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
       }
 
-      std::string debug_message = "Send request to " + responsible_worker + " for file " +
+      debug_message = "Send request to " + responsible_worker + " for file " +
                                   fi->get_name();
       debug_write(debug_message);
-      
+
       int n_attempts = 0;
       while (r < 0) {
         r = messaging->send_exchange_request(responsible_worker, fi, result,
                                              offset, requested_size,
                                              debug_logger);
         if (r == -1) {
-          std::cerr << "could not send exchange request to "
-                    << responsible_worker << " for file " << fi->get_name()
-                    << " will sleep for " << n_attempts + 1 << " seconds."
-                    << std::endl;
+          debug_message = "could not send exchange request to "
+                    + responsible_worker + " for file " + fi->get_name()
+                    + " will sleep for " + std::to_string(n_attempts + 1) + " seconds.";
+          debug_write(debug_message);
           sleep(++n_attempts);
         } else if (r == -2) {
-          std::cerr << "didn't get response from " << responsible_worker
-                    << " for file " << fi->get_name() << " will sleep for "
-                    << n_attempts + 1 << " seconds." << std::endl;
+          debug_message = "didn't get response from " + responsible_worker
+                    + " for file " + fi->get_name() + " will sleep for "
+                    + std::to_string(n_attempts + 1) + " seconds.";
+          debug_write(debug_message);
           sleep(++n_attempts);
         }
       }
