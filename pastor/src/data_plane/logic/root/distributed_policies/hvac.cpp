@@ -84,9 +84,10 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     if (r > 0) {
       return r;
     } else {
-      std::cerr << "Tried reading " << n << " from " << fi->get_name()
-                << " on offset " << offset << " and read " << r
-                << " characters." << std::endl;
+      debug_message = "Tried reading " + std::to_string(n) + " from " + fi->get_name()
+                + " on offset " + std::to_string(offset) + " and read " + std::to_string(r)
+                + " characters.";
+      debug_write(debug_message);
     }
 
   } else if (std::find(worker_files_map[self_ip].begin(),
@@ -99,9 +100,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                                 ssize_t requested_size) {
-  std::string debug_message = "[HVACPolicy] " + self_ip + ": mem_prefetcher for file " + 
+  std::string debug_message = self_ip + ": mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
-  std::cout << debug_message << std::endl;
+  debug_write(debug_message);
 
   char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
