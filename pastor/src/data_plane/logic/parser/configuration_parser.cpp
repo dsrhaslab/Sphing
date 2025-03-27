@@ -206,9 +206,6 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
   }
 
   if (root_configs["debug"].as<std::string>() == "true")
-  /*std::cout << "Lucena: Testing configurations:" << std::endl << 
-      "\tHome_dir: " << root_configs["home_dir"].as<std::string>() << std::endl <<
-      "\tDebug: " << root_configs["debug"].as<std::string>() << std::endl << std::flush;*/
     builder->with_debug_enabled(
         root_configs["home_dir"].as<std::string>() + DEBUG_DIR, 0);
 
@@ -222,6 +219,10 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
     auto *profiler = parseProfiler(root_configs);
     builder->with_profiling_enabled(
         profiler, parseProfilingService(root_configs, profiler));
+  }
+
+  if (root_configs["policy"].as<std::string>()) {
+    builder->with_policy(root_configs["policy"].as<std::string>());
   }
 
   return builder;

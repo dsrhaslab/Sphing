@@ -28,6 +28,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
         ssize_t r = -3;
+        // Lucena: This count variable does nothing of value, as the code does not break at any point
         int count = 0;
         while (!(r > 0) && count < 1) {
           Messaging *messaging;

@@ -13,6 +13,7 @@ void HVACPolicy::update(std::string worker, std::string file) {
 
 ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
                                                 size_t n, char *result) {
+  std::string debug_message;
   std::string responsible_worker =
       hash_ring->get_responsible_worker(fi->get_name());
 
@@ -33,6 +34,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
     ssize_t r = -3;
     int count = 0;
+    /**
+     * Lucena: This count variable does nothing of value, as the code does not break at any point
+     */
     while (!(r > 0) && count < 1) {
       Messaging *messaging;
       if (use_mercury) {
@@ -41,23 +45,26 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
         messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
       }
 
-      std::cerr << "Send request to " << responsible_worker << " for file "
-                << fi->get_name() << std::endl;
+      debug_message = "Send request to " + responsible_worker + " for file " +
+                                  fi->get_name();
+      debug_write(debug_message);
+
       int n_attempts = 0;
       while (r < 0) {
         r = messaging->send_exchange_request(responsible_worker, fi, result,
                                              offset, requested_size,
                                              debug_logger);
         if (r == -1) {
-          std::cerr << "could not send exchange request to "
-                    << responsible_worker << " for file " << fi->get_name()
-                    << " will sleep for " << n_attempts + 1 << " seconds."
-                    << std::endl;
+          debug_message = "could not send exchange request to "
+                    + responsible_worker + " for file " + fi->get_name()
+                    + " will sleep for " + std::to_string(n_attempts + 1) + " seconds.";
+          debug_write(debug_message);
           sleep(++n_attempts);
         } else if (r == -2) {
-          std::cerr << "didn't get response from " << responsible_worker
-                    << " for file " << fi->get_name() << " will sleep for "
-                    << n_attempts + 1 << " seconds." << std::endl;
+          debug_message = "didn't get response from " + responsible_worker
+                    + " for file " + fi->get_name() + " will sleep for "
+                    + std::to_string(n_attempts + 1) + " seconds.";
+          debug_write(debug_message);
           sleep(++n_attempts);
         }
       }
@@ -77,9 +84,10 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
     if (r > 0) {
       return r;
     } else {
-      std::cerr << "Tried reading " << n << " from " << fi->get_name()
-                << " on offset " << offset << " and read " << r
-                << " characters." << std::endl;
+      debug_message = "Tried reading " + std::to_string(n) + " from " + fi->get_name()
+                + " on offset " + std::to_string(offset) + " and read " + std::to_string(r)
+                + " characters.";
+      debug_write(debug_message);
     }
 
   } else if (std::find(worker_files_map[self_ip].begin(),
@@ -92,9 +100,9 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
 void HVACPolicy::mem_prefetcher(std::string worker, char *result, FileInfo *fi,
                                 ssize_t requested_size) {
-  std::string debug_message = "[HVACPolicy] " + self_ip + ": mem_prefetcher for file " + 
+  std::string debug_message = self_ip + ": mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
-  std::cout << debug_message << std::endl;
+  debug_write(debug_message);
 
   char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
