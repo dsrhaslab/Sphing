@@ -86,20 +86,6 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   }
   self_ip = workers_ip[atoi(std::getenv("TASK_ID"))];
   std::cout << "self_ip: " << self_ip << std::endl;
-
-  if (USE_HVAC)
-  { // TODO: isto é temporário só para facilitar os testes
-    distribution_policy = new HVACPolicy(
-        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-        &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
-        control_handler, USE_MERCURY);
-  }
-  else
-  {
-    distribution_policy = new DistMonarchPolicy(
-        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
-        &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
-  }
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
@@ -486,14 +472,14 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     // condition must be:
     // if(from_worker_responsibility)
 
-    std::string debug_message = self_ip + ": client reading from level " + 
+    std::string debug_message = self_ip + ": client reading from level " +
                                 std::to_string(storage_level) +
                                 " file " + fi->get_name() +
                                 " with offset: " + std::to_string(offset) +
                                 " and size: " + std::to_string(requested_size);
-    //debug_write(debug_message);
+    // debug_write(debug_message);
 
-    //std::cout << debug_message << std::endl;
+    // std::cout << debug_message << std::endl;
 
     // Open check phase
     if (!transparent_api && fi->has_shareable_file_descriptors() &&
@@ -513,7 +499,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       if (control_handler->check_placement_validity(
               dynamic_cast<PlacedFileInfo *>(fi)))
       {
-        //std::cout << "valid placement" << std::endl;
+        // std::cout << "valid placement" << std::endl;
         auto *f = new File(fi, offset, requested_size);
         if (f->is_full_read())
         {
@@ -1608,3 +1594,20 @@ void HierarchicalDataPlane::synchronize_storages(int offset)
 }
 
 Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
+
+void HierarchicalDataPlane::set_policy(const std::string &policy)
+{
+  if (std::to_lower(policy).contains("dist"))
+  {
+    distribution_policy = new DistMonarchPolicy(
+        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+        &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
+  }
+  else
+  {
+    distribution_policy = new HVACPolicy(
+        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+        &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
+        control_handler, USE_MERCURY);
+  }
+}

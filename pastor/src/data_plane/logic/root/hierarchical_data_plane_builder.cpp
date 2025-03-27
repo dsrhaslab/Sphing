@@ -24,7 +24,8 @@ HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::configurations(){
     return *this;
 }
 
-HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::policies(){
+HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::with_policy(const std::string& policy){
+    data_plane->set_policy(policy);
     return *this;
 }
 

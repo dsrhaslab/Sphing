@@ -22,7 +22,7 @@ public:
     HierarchicalDataPlane* get_ptr();
     HierarchicalDataPlaneBuilder& hierarchy();
     HierarchicalDataPlaneBuilder& configurations();
-    HierarchicalDataPlaneBuilder& policies();
+    HierarchicalDataPlaneBuilder& with_policy(const std::string& policy);
     HierarchicalDataPlaneBuilder& with_storage_hierarchy(std::vector<std::vector<DataStorageDriver*>> matrix);
     HierarchicalDataPlaneBuilder& with_storage_hierarchy_pools(std::vector<ctpl::thread_pool*> pools);
     HierarchicalDataPlaneBuilder& with_debug_enabled(const std::string& dir_path, int unique_id);
