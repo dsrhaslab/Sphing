@@ -221,7 +221,7 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
         profiler, parseProfilingService(root_configs, profiler));
   }
 
-  if (root_configs["policy"].as<std::string>()) {
+  if (root_configs["policy"]) {
     builder->with_policy(root_configs["policy"].as<std::string>());
   }
 
