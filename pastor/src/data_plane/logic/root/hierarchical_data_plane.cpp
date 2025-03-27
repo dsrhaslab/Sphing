@@ -1595,7 +1595,7 @@ void HierarchicalDataPlane::synchronize_storages(int offset)
 
 Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
-void HierarchicalDataPlane::set_policy(const std::string &policy)
+void HierarchicalDataPlane::set_policy(const std::string& policy)
 {
   if (std::to_lower(policy).contains("dist"))
   {
