@@ -1595,15 +1595,15 @@ void HierarchicalDataPlane::synchronize_storages(int offset)
 
 Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
-void HierarchicalDataPlane::set_policy(const std::string &policy)
+void HierarchicalDataPlane::set_policy(std::string policy)
 {
-  if (std::to_lower(policy).contains("dist"))
+  if (policy == "DistMonarch")
   {
     distribution_policy = new DistMonarchPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
-  else
+  else if (policy == "HVAC")
   {
     distribution_policy = new HVACPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,

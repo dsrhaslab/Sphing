@@ -91,7 +91,7 @@ public:
                     bool _64_option);
   void check_epoch_finish(size_t n);
   Messaging *get_messaging();
-  void set_policy(const std::string& policy);
+  void set_policy(std::string policy);
   void evict_random_file();
 
 private:
