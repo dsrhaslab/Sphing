@@ -1595,15 +1595,9 @@ void HierarchicalDataPlane::synchronize_storages(int offset)
 
 Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
-<<<<<<< HEAD
 void HierarchicalDataPlane::set_policy(std::string policy)
 {
   if (policy == "DistMonarch")
-=======
-void HierarchicalDataPlane::set_policy(const std::string& policy)
-{
-  if (std::tolower(policy).contains("dist"))
->>>>>>> c460bd09ac4b31da390c91a508a782f00f4bc2c6
   {
     distribution_policy = new DistMonarchPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
