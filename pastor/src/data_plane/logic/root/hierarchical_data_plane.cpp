@@ -1597,7 +1597,8 @@ Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
 void HierarchicalDataPlane::set_policy(std::string policy)
 {
-  std::cout << policy << std::endl;
+  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy; 
+  std::cout << debug_message << std::endl;
   if (policy == "DistMonarch")
   {
     distribution_policy = new DistMonarchPolicy(
