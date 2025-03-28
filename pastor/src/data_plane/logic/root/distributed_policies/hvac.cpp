@@ -180,18 +180,19 @@ FileSystemDriver *HVACPolicy::get_fs_driver(int level) {
 ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
                              char *buf) {
   // print values in metadata_container
+  std::string debug_message = "metadata_container is nullptr";
   while (metadata_container == nullptr) {
-    std::cerr << "metadata_container is nullptr" << std::endl;
+    debug_write(debug_message);
   }
   FileInfo *fi = metadata_container->get_metadata(
       file); // sus -> como é que o metadata_container sabe sempre esta info?
              // não sabe e estoura...
   if (!fi) {
-    std::cerr << "Ficheiro" << file << " não está no metadata_container"
-              << std::endl; // TODO!!!!
-    /*
+    debug_message = "Ficheiro" + file + " não está no metadata_container";
+    debug_write(debug_message); // TODO!!!!
     if (fi->get_file_descriptor(fi->get_storage_level()) == -1) {
-      std::cerr << fi->get_name() << " will be read from storage." << std::endl;
+      debug_message = fi->get_name() + " will be read from storage."; 
+      std::cerr << debug_message << std::endl;
       Status<ssize_t> read_status =
           base_read_from_storage(fi, buf, offset, size, 0,
                                  false); // TODO: fix this...
@@ -213,7 +214,6 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
         }
       }
     }
-    */
   }
   int storage_level = fi->get_storage_level();
 
@@ -320,7 +320,7 @@ void HVACPolicy::set_metadata_container(
 }
 
 void HVACPolicy::debug_write(const std::string &msg) {
-  debug_logger->_write("[HVACPolicy] " + msg);
+  debug_logger->_write("[HVACPolicy, " + self_ip + "] " + msg);
 }
 
 HVACPolicy::HVACPolicy(
