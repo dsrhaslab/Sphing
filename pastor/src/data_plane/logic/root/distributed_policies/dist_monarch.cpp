@@ -209,7 +209,7 @@ void DistMonarchPolicy::set_metadata_container(
 }
 
 void DistMonarchPolicy::debug_write(const std::string &msg) {
-  debug_logger->_write("[DistMonarchPolicy] " + msg);
+  debug_logger->_write("[DistMonarchPolicy, " + self_ip + "] " + msg);
 }
 
 DistMonarchPolicy::DistMonarchPolicy(
