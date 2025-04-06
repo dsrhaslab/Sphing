@@ -156,9 +156,11 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   ssize_t sent = -1;
   if (r > 0)
     sent = send(client, buf, r, 0);
-  else
-    std::cerr << "[TCPMessaging] " + self_ip + ": Tried reading " << size << " from " << 
-              file << " on offset " << offset << " and read " << r << " characters." << std::endl;
+  else {
+    debug_message = self_ip + ": Tried reading " + std::to_string(size) + " from " + file +
+                    " on offset " + std::to_string(offset) + " and read " + std::to_string(r) + " characters.";
+    debug_write(debug_message);
+  }
 
   shutdown(client, SHUT_WR);
   for (;;) {
