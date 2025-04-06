@@ -521,9 +521,9 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   }
   return 0;
 }
-/*
 
-ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
+
+/*ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
                                          bool _64_option) {
   if (offset >= fi->_get_size()) {

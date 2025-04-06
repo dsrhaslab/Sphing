@@ -188,11 +188,11 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
       file); // sus -> como é que o metadata_container sabe sempre esta info?
              // não sabe e estoura...
   if (!fi) {
-    debug_message = "Ficheiro" + file + " não está no metadata_container";
+    debug_message = "Ficheiro " + file + " não está no metadata_container";
     debug_write(debug_message); // TODO!!!!
     if (fi->get_file_descriptor(fi->get_storage_level()) == -1) {
       debug_message = fi->get_name() + " will be read from storage."; 
-      std::cerr << debug_message << std::endl;
+      debug_write(debug_message);
       Status<ssize_t> read_status =
           base_read_from_storage(fi, buf, offset, size, 0,
                                  false); // TODO: fix this...
@@ -215,11 +215,12 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
       }
     }
   }
+  
   int storage_level = fi->get_storage_level();
+  
+  debug_message = "got file " + fi->get_name() +
+                  " with FD: " + std::to_string(fi->get_file_descriptor(storage_level));
 
-  std::cerr << "got file " << fi->get_name()
-            << " with FD: " << fi->get_file_descriptor(storage_level)
-            << std::endl;
   auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
@@ -228,18 +229,16 @@ ssize_t HVACPolicy::get_file(std::string file, int offset, int size,
     fd = fi->get_file_descriptor(storage_level);
     r = m_pread(fi->get_file_descriptor(storage_level), buf, size,
                 static_cast<off_t>(offset));
-    std::cerr << "pread done " << fi->get_name() << std::endl;
+    debug_message = "pread done " + fi->get_name();
   } else {
     get_fs_driver(storage_level)->open_descriptor(fi, O_RDONLY, false, true);
-    std::cerr << "Opened file descriptor for file " << fi->get_name()
-              << std ::endl;
+    debug_message = "Opened file descriptor for file " + fi->get_name();
     fd = fi->get_file_descriptor(storage_level);
-    std::cerr << "Got file descriptor: " << fd << " file " << fi->get_name()
-              << std::endl;
+    debug_message = "Got file descriptor: " + std::to_string(fd) + " file " + fi->get_name();
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
-    std::cerr << "Pread done " << fi->get_name() << std::endl;
+    debug_message = "Pread done " + fi->get_name();
     get_fs_driver(storage_level)->close_descriptor(fi, true);
-    std::cerr << "Closed file descriptor " << fi->get_name() << std::endl;
+    debug_message = "Closed file descriptor " + fi->get_name();
   }
 
   if (r <= 0) {
