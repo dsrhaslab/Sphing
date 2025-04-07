@@ -40,10 +40,8 @@ option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
 find_package(absl REQUIRED
         PATHS $ENV{INSTALL_DIR})
 find_package(Threads REQUIRED)
-if(USE_MERCURY)
-    find_package(mercury REQUIRED
+find_package(mercury REQUIRED
         PATHS $ENV{INSTALL_DIR})
-endif()
 
 # Include third_party hdr files
 include_directories("third_party/utils"
@@ -79,12 +77,6 @@ if (TRANSPARENT_MONARCH)
             src/helpers/*.cpp
             src/communication/tcp/*.cpp
             src/communication/mercury/*.cpp)
-    if(USE_MERCURY)
-        file(GLOB_RECURSE MONARCH_HDR_FILES
-                src/communication/mercury/*.h)
-        file(GLOB_RECURSE MONARCH_SRC_FILES
-                src/communication/mercury/*.cpp)
-    endif()
 
 else()
     message(STATUS "Building intrusive Monarch")
@@ -119,11 +111,8 @@ target_link_libraries(monarch
         absl::raw_hash_map
         absl::algorithm_container
         absl::memory
+        mercury
         )
-if(USE_MERCURY)
-    target_link_libraries(monarch
-        mercury)
-endif()
 
 
 if(INCLUDE_REMOTE)
