@@ -239,7 +239,7 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
     }
 
     std::string debug_message = self_ip + ": opened file " + std::string(pathname);
-    std::cout << debug_message << std::endl;
+    debug_write(debug_message);
 
     return fildes;
   }
@@ -407,7 +407,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);
-    std::cerr << debug_message << std::endl;
+    //std::cerr << debug_message << std::endl;
     return 0;
   }
 
