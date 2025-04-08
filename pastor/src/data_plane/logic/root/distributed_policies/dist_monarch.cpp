@@ -69,7 +69,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
   std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
-  std::cout << debug_message << std::endl;
+  debug_write(debug_message);
 
   char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
@@ -168,7 +168,7 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
     std::string debug_message = self_ip + " tried reading " + std::to_string(size) + " from "
     + fi->get_name() + " on offset " + std::to_string(offset) + "and read" + std::to_string(r)
     + " characters.";
-    std::cerr << debug_message << std::endl;
+    debug_write(debug_message);
   }
 
   return r;
@@ -177,8 +177,6 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
 std::vector<std::string>
 DistMonarchPolicy::get_files_that_worker_is_responsible_for(
     std::string self_ip) {
-  std::cout << "DistMonarchPolicy::get_files_that_worker_is_responsible_for"
-            << std::endl;
   std::vector<std::string> files;
   for (auto &file : worker_files_map[self_ip]) {
     files.push_back(file);

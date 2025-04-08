@@ -261,8 +261,9 @@ void TcpMessaging::inform_placement_to_workers(
       network_msg_size = htonl(size);
       send(client, (const char *)&network_msg_size, sizeof(uint32_t), 0);
       send(client, self_ip.c_str(), size, 0);
-      std::cout << "Sender " << self_ip << " informs the placement of file " 
-      << fi->get_name() << " to worker " << worker_ip << std::endl << std::flush;
+      std::string debug_message = "Sender " + self_ip + " informs the placement of file " 
+      + fi->get_name() + " to worker " + worker_ip;
+      debug_write(debug_message);
     }
     close(client);
   }

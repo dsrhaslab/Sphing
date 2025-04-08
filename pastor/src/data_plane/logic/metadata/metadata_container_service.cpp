@@ -64,7 +64,7 @@ T *MetadataContainerService<T>::get_metadata_from_fildes(int fildes) {
   const std::lock_guard<std::mutex> lock(test_mutex);
   auto it = file_descriptors_to_info.find(fildes);
   if (it == file_descriptors_to_info.end()) {
-    std::cout << "could not get metadata from fildes" << std::endl;
+    //std::cout << "could not get metadata from fildes" << std::endl;
     return nullptr;
   } else {
     return it->second;
