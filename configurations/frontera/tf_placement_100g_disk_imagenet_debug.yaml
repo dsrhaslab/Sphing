@@ -18,6 +18,6 @@ data_plane:
 metadata_container:
   epochs: "3"
   shuffling: "true"
-home_dir: "/scratch1/10444/andre_l_ferreira/middleware_output"
-debug: "false"
+home_dir: "/tmp/middleware_output"
+debug: "true"
 policy: "DistMonarch"
