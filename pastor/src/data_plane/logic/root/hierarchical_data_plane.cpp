@@ -331,7 +331,6 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
   auto *fi = metadata_container->get_metadata_from_fildes(fildes);
   if (!fi)
   {
-    std::cout << "HDP_pread could not find file descriptor" << std::endl;
     {
       if (_64_option)
       {
