@@ -1,0 +1,23 @@
+---
+data_plane:
+  type: "root_standalone"
+  type_configs:
+    control_policy: "solo_placement"
+    async_placement: "true"
+    dedicated_thread_pool: "true"
+  shared_tpool_size: "1"
+  has_shareable_file_descriptors: "true"
+  hierarchy:
+    - type: "file_system"
+      block_size: "max"
+      max_storage_size: "100000000000"
+      prefix: "/tmp/oimages_tfrecords"
+    - type: "file_system"
+      block_size: "max"
+      prefix: "/projects/I20240002/franeves08/train"
+metadata_container:
+  epochs: "3"
+  shuffling: "true"
+home_dir: "/tmp/middleware_output"
+debug: "true"
+policy: "DistMonarch"
