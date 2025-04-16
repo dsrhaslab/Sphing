@@ -20,12 +20,11 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
-{
   boost::shared_lock<boost::shared_mutex> lock(*worker_files_mutex);
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      if (!worker_files_map[worker].empty() &&
-          std::find(worker_files_map[worker].begin(),
+      if (!worker_files_map[worker].empty()) {
+        if (std::find(worker_files_map[worker].begin(),
                     worker_files_map[worker].end(),
                     fi->get_name()) != worker_files_map[worker].end()) {
         size_t requested_size =
@@ -62,9 +61,10 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
         if (r > 0)
           return r;
+
+        }
       }
     }
-  }
   }
   return 0;
 }
