@@ -8,17 +8,19 @@
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
-
+  {
   boost::unique_lock<boost::shared_mutex> lock(*worker_files_mutex);
   if (worker_files_map.find(worker) == worker_files_map.end())
     worker_files_map.insert({worker, std::vector<std::string>()});
 
   worker_files_map[worker].push_back(file);
+  }
 }
 
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
+  {
   boost::shared_lock<boost::shared_mutex> lock(*worker_files_mutex);
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
@@ -63,7 +65,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
       }
     }
   }
-
+  }
   return 0;
 }
 
