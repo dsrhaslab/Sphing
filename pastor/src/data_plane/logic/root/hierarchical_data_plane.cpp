@@ -29,6 +29,7 @@
 #define USE_MERCURY 0
 #endif
 
+boost::shared_mutex worker_files_mutex;
 boost::shared_mutex erase_mutex;
 std::mutex map_mutex;
 
@@ -1601,7 +1602,7 @@ void HierarchicalDataPlane::set_policy(std::string policy)
   if (policy == "DistMonarch")
   {
     distribution_policy = new DistMonarchPolicy(
-        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
+        self_ip, workers_ip, &worker_files_mutex, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
   else if (policy == "HVAC")

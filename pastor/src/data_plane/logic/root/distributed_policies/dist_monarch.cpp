@@ -9,6 +9,7 @@
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
 
+  boost::unique_lock<boost::shared_mutex> lock(*worker_files_mutex);
   if (worker_files_map.find(worker) == worker_files_map.end())
     worker_files_map.insert({worker, std::vector<std::string>()});
 
@@ -18,6 +19,7 @@ void DistMonarchPolicy::update(std::string worker, std::string file) {
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
+  boost::shared_lock<boost::shared_mutex> lock(*worker_files_mutex);
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
       if (!worker_files_map[worker].empty() &&
@@ -212,6 +214,7 @@ void DistMonarchPolicy::debug_write(const std::string &msg) {
 
 DistMonarchPolicy::DistMonarchPolicy(
     std::string self_ip_, std::vector<std::string> workers_ip_,
+    boost::shared_mutex *worker_files_mutex_,
     boost::shared_mutex *erase_mutex_,
     std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching_,
     Logger *debug_logger_,
@@ -219,6 +222,7 @@ DistMonarchPolicy::DistMonarchPolicy(
     int *matrix_index_, int use_mercury_) {
   self_ip = self_ip_;
   workers_ip = workers_ip_;
+  worker_files_mutex_ = worker_files_mutex_;
   erase_mutex = erase_mutex_;
   files_caching = files_caching_;
   worker_files_map = std::map<std::string, std::vector<std::string>>();
