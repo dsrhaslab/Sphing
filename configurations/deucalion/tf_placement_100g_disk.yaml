@@ -19,5 +19,5 @@ metadata_container:
   epochs: "3"
   shuffling: "true"
 home_dir: "/tmp/middleware_output"
-debug: "true"
+debug: "false"
 policy: "DistMonarch"
