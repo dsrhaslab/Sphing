@@ -23,10 +23,12 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
   boost::shared_lock<boost::shared_mutex> lock(*worker_files_mutex);
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
-      if (!worker_files_map[worker].empty()) {
-        if (std::find(worker_files_map[worker].begin(),
-                    worker_files_map[worker].end(),
-                    fi->get_name()) != worker_files_map[worker].end()) {
+      if (worker_files_map.find(worker) != worker_files_map.end() &&
+          !worker_files_map[worker].empty() && 
+          std::find(worker_files_map[worker].begin(),
+          worker_files_map[worker].end(),
+          fi->get_name()) != worker_files_map[worker].end()) {
+
         size_t requested_size =
             n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
 
@@ -62,7 +64,6 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
         if (r > 0)
           return r;
 
-        }
       }
     }
   }
