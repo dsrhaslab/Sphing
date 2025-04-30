@@ -477,7 +477,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " file " + fi->get_name() +
                                 " with offset: " + std::to_string(offset) +
                                 " and size: " + std::to_string(requested_size);
-    // debug_write(debug_message);
+    debug_write(debug_message);
 
     // std::cout << debug_message << std::endl;
 
