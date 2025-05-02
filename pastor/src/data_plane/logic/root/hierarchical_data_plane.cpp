@@ -14,8 +14,8 @@
 #include <boost/thread/shared_mutex.hpp>
 // #include <boost/version.hpp>
 
-#include "../handlers/control_handler.h"
-#include "../metadata/strict_file_info.h"
+#include "src/data_plane/logic/handlers/control_handler.h"
+#include "src/data_plane/logic/metadata/strict_file_info.h"
 #include "absl/strings/strip.h"
 #include "hierarchical_data_plane.h"
 #include "hierarchical_data_plane_builder.h"

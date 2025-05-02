@@ -1,8 +1,8 @@
 #include "dist_monarch.h"
-#include "../../../../communication/mercury/mercury_messaging.h"
-#include "../../../../communication/messaging.h"
-#include "../../../../communication/tcp/tcp_messaging.h"
-#include "../storage_drivers/data_storage_driver.h"
+#include "src/communication/mercury/mercury_messaging.h"
+#include "src/communication/messaging.h"
+#include "src/communication/tcp/tcp_messaging.h"
+#include "src/data_plane/logic/root/storage_drivers/data_storage_driver.h"
 #include <thread>
 
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
