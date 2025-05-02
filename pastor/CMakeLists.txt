@@ -304,18 +304,18 @@ if(BUILD_LOCAL_TEST)
 
 endif(BUILD_LOCAL_TEST)
 
+target_include_directories(monarch
+    PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
+
 if(MONARCH_INSTALL)
     #https://cmake.org/cmake/help/git-stage/guide/importing-exporting/index.html
     #https://stackoverflow.com/questions/11096471/how-can-i-install-a-hierarchy-of-files-using-cmake/23766303
     #https://cmake.org/cmake/help/latest/command/target_include_directories.html
 
     include(GNUInstallDirs)
-
-    target_include_directories(monarch
-            PUBLIC
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
-            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-            )
 
     install(TARGETS monarch
             EXPORT monarchTargets

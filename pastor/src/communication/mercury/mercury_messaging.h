@@ -1,7 +1,7 @@
 #ifndef MERCURY_MESSAGING_H
 #define MERCURY_MESSAGING_H
 
-#include "../messaging.h"
+#include "src/communication/messaging.h"
 #include <mercury.h>
 #include <mutex>
 
