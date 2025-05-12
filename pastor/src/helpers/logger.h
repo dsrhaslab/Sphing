@@ -78,7 +78,10 @@ public:
   inline void _write(const std::string &msg) {
     if (is_activated()) {
       log_mutex.lock();
-      log << msg << std::endl;
+      std::string debug_message = "(" +
+        std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::system_clock::now().time_since_epoch()).count()) + ") " + msg;
+      log << debug_message << std::endl;
       log_mutex.unlock();
     }
   }
