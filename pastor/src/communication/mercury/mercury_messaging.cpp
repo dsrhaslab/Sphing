@@ -11,7 +11,7 @@
 #define EXCHANGER_PORT 50052
 
 MercuryMessaging *MercuryMessaging::singleton = nullptr;
-std::mutex MercuryMessaging::singleton_mutex_;
+//std::mutex MercuryMessaging::singleton_mutex_;
 
 void MercuryMessaging::updater(Policy *policy) {
 
@@ -221,7 +221,7 @@ void MercuryMessaging::debug_write(const std::string &msg) {
 MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip, 
                                                 std::vector<std::string> workers_ip,
                                                 Policy *policy) {
-  std::lock_guard<std::mutex> lock(singleton_mutex_);
+  //std::lock_guard<std::mutex> lock(singleton_mutex_);
   if (singleton == nullptr) {
     printf("[Mercury]: MercuryMessaging::singleton Setup: %d\n",
       MercuryMessaging::singleton);
@@ -231,7 +231,7 @@ MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip,
 }
 
 MercuryMessaging *MercuryMessaging::Get_Instance() {
-  std::lock_guard<std::mutex> lock(singleton_mutex_);
+  //std::lock_guard<std::mutex> lock(singleton_mutex_);
   assert(singleton != nullptr);
   return singleton;
 }

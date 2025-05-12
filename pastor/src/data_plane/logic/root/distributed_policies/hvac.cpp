@@ -34,9 +34,6 @@ ssize_t HVACPolicy::get_data_from_other_workers(FileInfo *fi, uint64_t offset,
 
     ssize_t r = -3;
     int count = 0;
-    /**
-     * Lucena: This count variable does nothing of value, as the code does not break at any point
-     */
     while (!(r > 0) && count < 1) {
       Messaging *messaging;
       if (use_mercury) {

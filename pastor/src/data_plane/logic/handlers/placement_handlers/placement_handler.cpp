@@ -24,11 +24,11 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
   bool client_ended_read = false;
   if (data_plane_->distribution_policy->reshapes_to_full_request() &&
       !f->is_full_read()) {
-    if (data_plane_->debug_logger->is_activated()) {
-      data_plane_->debug_write(
-          f->get_info()->get_name() +
-          " is a partial request. Reshaping to full request for placement");
-    }
+    
+    data_plane_->debug_write(
+        f->get_info()->get_name() +
+        " is a partial request. Reshaping to full request for placement");
+    
     f->reshape_to_full_request();
     int source_level = fi->get_storage_level();
     if (fi->has_shareable_file_descriptors() &&
@@ -80,10 +80,10 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
       delete f;
 
     if (status.state == SUCCESS) {
-      if (data_plane_->debug_logger->is_activated()) {
-        data_plane_->debug_write(fi->get_name() + " placed on level: " +
-                                 std::to_string(target_level));
-      }
+      
+      data_plane_->debug_write(fi->get_name() + " placed on level: " +
+                                std::to_string(target_level));
+      
       // if(fi->get_storage_level() !=
       // data_plane_->storage_hierarchical_matrix[data_plane_->matrix_index].size()-1){
       /*if(data_plane_->dht){
@@ -102,11 +102,9 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
       }
       fi->loaded_to(target_level);
     } else {
-      if (data_plane_->debug_logger->is_activated()) {
-        data_plane_->debug_write(
-            fi->get_name() +
-            " failed placement on level: " + std::to_string(target_level));
-      }
+      data_plane_->debug_write(
+          fi->get_name() +
+          " failed placement on level: " + std::to_string(target_level));
     }
   } else {
     std::cout << data_plane_->self_ip << " should not store file "
@@ -176,24 +174,22 @@ Status<ssize_t> PlacementHandler::push_down_placement(File *f) {
   // search for a storage level with empty space except the last level
   int level = data_plane_->alloc_free_level(f->get_info(), 0);
   if (level >= 0) {
-    if (data_plane_->debug_logger->is_activated()) {
-      data_plane_->debug_write(
-          f->get_info()->get_name() +
-          " came from source. Found storage space on level: " +
-          std::to_string(level));
-    }
+    data_plane_->debug_write(
+        f->get_info()->get_name() +
+        " came from source. Found storage space on level: " +
+        std::to_string(level));
     // alloc is made with alloc_free_level
     return targeted_placement(f, level, false);
   } else {
     // race conditions are irrelevant with reached_stability
     data_plane_->reached_stability = true;
-    if (data_plane_->debug_logger->is_activated()) {
-      data_plane_->debug_write(
-          f->get_info()->get_name() +
-          " came from source. No storage space in any level for " +
-          f->get_info()->get_name());
-      data_plane_->debug_write("Reached stability with push down placement!");
-    }
+    
+    data_plane_->debug_write(
+        f->get_info()->get_name() +
+        " came from source. No storage space in any level for " +
+        f->get_info()->get_name());
+    data_plane_->debug_write("Reached stability with push down placement!");
+  
     delete f;
     return {SUCCESS};
   }

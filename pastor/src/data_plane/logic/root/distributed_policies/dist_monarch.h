@@ -23,7 +23,6 @@ public:
   std::string self_ip;
   std::vector<std::string> workers_ip;
   boost::shared_mutex *erase_mutex;
-  boost::shared_mutex *worker_files_mutex;
   std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching;
   std::map<std::string, std::vector<std::string>> worker_files_map;
   Logger *debug_logger;
@@ -54,7 +53,6 @@ public:
 
   DistMonarchPolicy(
       std::string self_ip, std::vector<std::string> workers_ip,
-      boost::shared_mutex *worker_files_mutex,
       boost::shared_mutex *erase_mutex,
       std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching,
       Logger *debug_logger,
