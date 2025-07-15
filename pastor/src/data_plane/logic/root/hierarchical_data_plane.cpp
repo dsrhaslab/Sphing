@@ -1342,7 +1342,7 @@ void HierarchicalDataPlane::metadata_init()
   distribution_policy->set_metadata_container(metadata_container);
   if (USE_MERCURY)
   {
-    messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, distribution_policy);
+    messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, distribution_policy, debug_logger);
   }
   else
   {
