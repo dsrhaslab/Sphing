@@ -5,7 +5,6 @@
 #include "UpdaterRPC.h"
 #include "ExchangerRPC.h"
 #include "mercury_engine.h"
-#include "mercury_rpc.h"
 #include <mercury.h>
 #include <mutex>
 
