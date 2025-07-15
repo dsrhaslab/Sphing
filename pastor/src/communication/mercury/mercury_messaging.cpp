@@ -10,7 +10,7 @@
 #endif
 
 MercuryMessaging *MercuryMessaging::singleton = nullptr;
-//std::mutex MercuryMessaging::singleton_mutex_;
+std::mutex MercuryMessaging::singleton_mutex_;
 
 void MercuryMessaging::updater(Policy *policy) {
 
