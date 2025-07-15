@@ -27,8 +27,8 @@ public:
   hg_id_t rpc_exchanger_id;
   Policy *policy;
   Mercury_Engine *mercury_engine;
-  UpdaterRPC updater_rpc;
-  ExchangerRPC exchanger_rpc;
+  UpdaterRPC *updater_rpc;
+  ExchangerRPC *exchanger_rpc;
   
   Logger *debug_logger;
   

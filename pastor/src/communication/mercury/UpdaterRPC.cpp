@@ -33,6 +33,7 @@ UpdaterRPC::UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
 UpdaterRPC::~UpdaterRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
+    _debug_write("RPC destroyed");
 }
 
 void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
