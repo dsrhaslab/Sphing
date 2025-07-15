@@ -99,7 +99,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
 
-    _debug_write(singleton->self_ip + "Triggered Exchanger Handler");
+    _debug_write(singleton->self_ip + ": Triggered Exchanger Handler");
 
     /* create bulk_state for callbacks (needed to free after transfer) */
     ExchangerState *state = new ExchangerState(handle);
