@@ -1,4 +1,5 @@
 #include "UpdaterRPC.h"
+#include "mercury_messaging.h"
 
 #include <cassert>
 #include <mercury_macros.h>
@@ -73,7 +74,7 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
   std::string file(input.filename);
   std::string worker(input.worker);
 
-  _debug_write(singleton->self_ip + "]: Triggered Updater Handler. filename: " + file + "; worker: " + worker);
+  singleton->_debug_write(singleton->self_ip + "]: Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
   singleton->policy->update(worker, file);
 

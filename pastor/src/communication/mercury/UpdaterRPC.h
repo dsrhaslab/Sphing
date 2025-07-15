@@ -2,7 +2,6 @@
 #define __UPDATER_RPC_H__
 
 #include "mercury_engine.h"
-#include "mercury_messaging.h"
 
 #include <mercury_core_types.h>
 #include <cstdint>

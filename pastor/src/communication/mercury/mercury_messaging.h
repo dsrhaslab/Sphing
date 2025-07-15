@@ -14,9 +14,6 @@
 #define TRANSFER_PROTOCOL "ofi+verbs"
 #define TRANSFER_DEVICE ""
 
-class UpdaterRPC;
-class ExchangerRPC;
-
 class MercuryMessaging : public Messaging {
 
 private:

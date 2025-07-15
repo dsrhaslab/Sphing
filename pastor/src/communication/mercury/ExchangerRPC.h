@@ -1,8 +1,6 @@
 #ifndef __EXCHANGER_RPC_H__
 #define __EXCHANGER_RPC_H__
 
-#include "mercury_engine.h"
-#include "mercury_messaging.h"
 #include "ExchangerState.h"
 
 #include <mercury_core_types.h>
