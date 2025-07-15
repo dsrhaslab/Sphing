@@ -144,12 +144,10 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     _debug_write("Bulk Transfer call survived");
 
-    // return HG_SUCCESS;
+    return HG_SUCCESS;
 
     /* Main progress will cleanup its structures through the cb's args */
     /* This is due to sharing the same context that was caught by HG_Trigger */
-
-    return hg_return(0);
 }
 
 /* callback triggered upon receipt of rpc response */
