@@ -36,7 +36,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
                         worker + ":" + std::to_string(EXCHANGER_PORT);
     mercury_engine->address_lookup(addr.c_str(), &worker_addr);
 
-    rpc_exchanger_in input;
+    exchanger_rpc_in_t input;
     input.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
     snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
     input.offset = offset;
