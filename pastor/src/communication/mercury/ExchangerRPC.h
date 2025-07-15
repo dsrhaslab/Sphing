@@ -2,6 +2,7 @@
 #define __EXCHANGER_RPC_H__
 
 #include "src/helpers/logger.h"
+#include "src/communication/messaging.h"
 
 #include <mercury_core_types.h>
 #include <cstdint>
@@ -22,7 +23,7 @@ MERCURY_GEN_PROC(exchanger_rpc_out_t, ((uint64_t)(ret)))
 class ExchangerRPC {
 public:
     Logger *debug_logger;
-    ExchangerRPC(Mercury_Engine* mercury_engine, Logger *debug_logger);
+    ExchangerRPC(Mercury_Engine *mercury_engine, Logger *debug_logger);
     ExchangerRPC();
     ~ExchangerRPC();
 
