@@ -35,7 +35,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     hg_addr_t worker_addr;
     std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
-                        worker + ":" + std::to_string(EXCHANGER_PORT);
+                    worker + ":" + std::to_string(PORT);
     mercury_engine->address_lookup(addr.c_str(), &worker_addr);
 
     exchanger_rpc_in_t input;

@@ -39,8 +39,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
     hg_addr_t worker_addr;
     for (std::string worker : workers_ip) {
         std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
-        TRANSFER_DEVICE + worker + ":" +
-        std::to_string(UPDATER_PORT);
+                        TRANSFER_DEVICE + worker + ":" + std::to_string(PORT);
         mercury_engine->address_lookup(addr.c_str(), &worker_addr);
 
         /* create handle to represent this rpc operation */
