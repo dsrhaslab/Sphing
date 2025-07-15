@@ -17,7 +17,7 @@ void MercuryMessaging::updater(Policy *policy) {
   /* drive progress */
   _debug_write("Create RPC for Updater Handler " + std::to_string((u_int64_t) MercuryMessaging::singleton));
   if (policy->receives_updates()) {
-    this->updater_rpc = UpdaterRPC(mercury_engine, debug_logger);
+    this->updater_rpc = UpdaterRPC(this->mercury_engine, this->debug_logger);
   }
 }
 
@@ -26,7 +26,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
 
   /* drive progress */
   _debug_write("Create RPC for Exchanger Handler " + std::to_string((u_int64_t) MercuryMessaging::singleton));
-  this->exchanger_rpc = ExchangerRPC(mercury_engine, debug_logger);
+  this->exchanger_rpc = ExchangerRPC(this->mercury_engine, this->debug_logger);
 }
 
 void MercuryMessaging::sender(hg_handle_t handle) {}

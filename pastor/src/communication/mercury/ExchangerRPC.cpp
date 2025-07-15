@@ -25,10 +25,13 @@ ExchangerRPC::ExchangerRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_
         exchanger_rpc_in_t,
         exchanger_rpc_out_t,
         ExchangerRPC::rpc_call);
+
+    _debug_write("RPC Registered");
 }
 
 ExchangerRPC::~ExchangerRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
+    _debug_write("RPC destroyed");
 }
 
 ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &worker, FileInfo *fi, uint32_t offset, uint64_t requested_size, char *result) {
