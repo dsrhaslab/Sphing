@@ -15,7 +15,7 @@
 class Mercury_Engine {
 
   public:
-    Mercury_Engine(const char* self_ip, hg_bool_t listen, Logger *debug_logger);
+    Mercury_Engine(const std::string &full_mercury_address, hg_bool_t listen, Logger *debug_logger);
     Mercury_Engine() = default;
 
     ~Mercury_Engine();

@@ -25,13 +25,13 @@ static bool hg_progress_shutdown_flag = false;
 #define _debug_write(msg) debug_logger->_write(std::string("[MercuryEngine]: ") + msg)
 #endif
 
-Mercury_Engine::Mercury_Engine(const char* self_ip, hg_bool_t listen, Logger *debug_logger) {
+Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_t listen, Logger *debug_logger) {
 
     this->debug_logger = debug_logger;
 
     _debug_write("(Mercury_Engine) constructor");
 
-    this->hg_class = HG_Init(self_ip, listen);
+    this->hg_class = HG_Init(full_mercury_address.c_str(), listen);
 
     assert(this->hg_class);
 

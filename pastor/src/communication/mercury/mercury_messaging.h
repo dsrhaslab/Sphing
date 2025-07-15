@@ -8,8 +8,7 @@
 #include <mercury.h>
 #include <mutex>
 
-#define UPDATER_PORT 50051
-#define EXCHANGER_PORT 50052
+#define PORT 50051
 #define TRANSFER_PROTOCOL "ofi+verbs"
 #define TRANSFER_DEVICE ""
 

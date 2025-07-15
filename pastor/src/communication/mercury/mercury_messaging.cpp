@@ -72,6 +72,8 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
   this->policy = policy_;
   this->debug_logger = debug_logger_;
 
-  this->mercury_engine = Mercury_Engine(self_ip.c_str(), HG_TRUE, debug_logger_);
+  this->mercury_engine = Mercury_Engine(
+    std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + 
+    ":" + std::to_string(PORT), HG_TRUE, debug_logger_);
 
 }
