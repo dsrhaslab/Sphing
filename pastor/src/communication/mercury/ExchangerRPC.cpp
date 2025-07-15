@@ -172,7 +172,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
     return HG_SUCCESS;
 }
 
-static hg_return_t rpc_bt_callback(const struct hg_cb_info* info) {
+hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     _debug_write("Finished Sending File");
