@@ -15,11 +15,10 @@
 
 class ExchangerState {
 public:
+    ExchangerState();
     ExchangerState(hg_handle_t handle);
-    ExchangerState::ExchangerState();
-    ExchangerState::ExchangerState(hg_handle_t handle);
-    ExchangerState::ExchangerState(hg_bulk_t bulk_handle);
-    ExchangerState::~ExchangerState();
+    ExchangerState(hg_bulk_t bulk_handle);
+    ~ExchangerState();
 
     void *buffer;
     hg_handle_t handle;
