@@ -11,6 +11,8 @@
 #define _debug_write(msg) ExchangerRPC::debug_logger->_write(std::string("[ExchangerRPC]: ") + msg)
 #endif
 
+Logger *ExchangerRPC::debug_logger;
+
 ExchangerRPC::ExchangerRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
     ExchangerRPC::debug_logger = debug_logger_;

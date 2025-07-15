@@ -11,6 +11,8 @@
 #define _debug_write(msg) UpdaterRPC::debug_logger->_write(std::string("[UpdaterRPC]: ") + msg)
 #endif
 
+Logger *UpdaterRPC::debug_logger;
+
 UpdaterRPC::UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
     UpdaterRPC::debug_logger = debug_logger_;
