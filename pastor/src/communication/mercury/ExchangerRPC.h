@@ -26,7 +26,7 @@ class ExchangerRPC {
 public:
     static Logger *debug_logger;
     ExchangerRPC(Mercury_Engine *mercury_engine, Logger *debug_logger);
-    ExchangerRPC();
+    ExchangerRPC() = default;
     ~ExchangerRPC();
 
     ssize_t run_RPC(

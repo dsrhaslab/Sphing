@@ -23,7 +23,7 @@ class UpdaterRPC {
 public:
     static Logger *debug_logger;
     UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger);
-    UpdaterRPC();
+    UpdaterRPC() = default;
     ~UpdaterRPC();
 
     void run_RPC(
