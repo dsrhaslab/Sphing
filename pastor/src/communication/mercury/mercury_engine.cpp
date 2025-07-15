@@ -20,6 +20,7 @@
 // Mercury_Engine* Mercury_Engine::mercury_engine_ = nullptr;
 
 static bool hg_progress_shutdown_flag = false;
+Logger *Mercury_Engine::debug_logger;
 
 #ifndef _debug_write
 #define _debug_write(msg) debug_logger->_write(std::string("[MercuryEngine]: ") + msg)
@@ -29,7 +30,7 @@ Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_
 
     this->debug_logger = debug_logger;
 
-    _debug_write("(Mercury_Engine) constructor");
+    _debug_write("Constructor");
 
     this->hg_class = HG_Init(full_mercury_address.c_str(), listen);
 
@@ -61,6 +62,8 @@ Mercury_Engine::~Mercury_Engine() {
 
     HG_Finalize(this->hg_class);
 
+    _debug_write("Terminate Engine");
+
     return;
 }
 
@@ -90,6 +93,9 @@ void* Mercury_Engine::hg_progress_fn(void* foo) {
             HG_Progress(hg_context, 10);
         }
     }
+
+    _debug_write("Terminated Progress Thread");
+
     return (NULL);
 }
 

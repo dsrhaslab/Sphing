@@ -26,7 +26,7 @@ class Mercury_Engine {
     void print_self_addr(void);
     void address_free(hg_addr_t address);
 
-    Logger *debug_logger;
+    static Logger *debug_logger;
 
     hg_return_t address_lookup(const char* server_address_string, hg_addr_t* hg_server_address);
     hg_return_t create_hg_handler(hg_addr_t hg_server_address, hg_id_t hg_id, hg_handle_t* handle);
