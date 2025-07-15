@@ -29,6 +29,7 @@ public:
     ~ExchangerRPC();
 
     ssize_t ExchangerRPC::run_RPC(
+        const std::string &self_ip,
         const std::string &worker, 
         FileInfo *fi, 
         uint32_t offset, 

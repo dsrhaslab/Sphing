@@ -28,7 +28,7 @@ ExchangerRPC::~ExchangerRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
 }
 
-ssize_t ExchangerRPC::run_RPC(const std::string &worker, FileInfo *fi, uint32_t offset, uint64_t requested_size, char *result) {
+ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &worker, FileInfo *fi, uint32_t offset, uint64_t requested_size, char *result) {
 
     hg_addr_t worker_addr;
     std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
@@ -81,11 +81,9 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
 
-    _debug_write(singletone->self_ip + "Triggered Exchanger Handler");
+    singleton->_debug_write(singleton->self_ip + "Triggered Exchanger Handler");
 
-    
     /* create bulk_state for callbacks (needed to free after transfer) */
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     ExchangerState *state = new ExchangerState(handle);
     assert(state);
 
@@ -96,13 +94,13 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     ret = HG_Get_input(handle, &state->in);
     assert(ret == HG_SUCCESS);
 
-    _debug_write(self_ip + ": Test of filename: " + state->in.filename);
+    singleton->_debug_write(singleton->self_ip + ": Test of filename: " + state->in.filename);
 
     std::string file(state->in.filename);
     offset = state->in.offset;
     size = state->in.requested_size;
 
-    _debug_write(singleton->self_ip + ": Sender — file " + file +
+    singleton->_debug_write(singleton->self_ip + ": Sender — file " + file +
                                 " at offset " + std::to_string(offset) + " of size " + std::to_string(size));
 
     state->buffer = calloc(1, size * sizeof(char));
@@ -131,7 +129,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
                             0, state->out.ret, HG_OP_ID_IGNORE);
     assert(ret == HG_SUCCESS);
 
-    _debug_write("Bulk Transfer call survived");
+    singleton->_debug_write("Bulk Transfer call survived");
 
     // return HG_SUCCESS;
 
@@ -144,6 +142,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 /* callback triggered upon receipt of rpc response */
 hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     // close_fd_on_target_rpc_out_t out;
     hg_return_t ret;
     assert(info->ret == HG_SUCCESS);
@@ -162,7 +161,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
     HG_Free_output(info->info.forward.handle, &out);
     HG_Destroy(info->info.forward.handle);
 
-    _debug_write("Got response");
+    singleton->_debug_write("Got response");
 
     pthread_cond_signal(&exchanger_state->done_cond);
 
@@ -173,7 +172,9 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 }
 
 static hg_return_t rpc_bt_callback(const struct hg_cb_info* info) {
-    _debug_write("Finished Sending File");
+
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+    singleton->_debug_write("Finished Sending File");
     assert(info->ret == HG_SUCCESS);
     hg_return_t ret;
 

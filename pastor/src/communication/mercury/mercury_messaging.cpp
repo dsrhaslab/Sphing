@@ -36,7 +36,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 uint64_t offset,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
-  this->exchanger_rpc.run_RPC(worker, fi, offset, requested_size, result);
+  this->exchanger_rpc.run_RPC(self_ip, worker, fi, offset, requested_size, result);
 }
 
 void MercuryMessaging::inform_placement_to_workers(
