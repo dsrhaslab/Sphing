@@ -14,6 +14,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifdef DEBUG
+#define _debug_write(msg)
+#endif
+
 class Logger {
 private:
   std::mutex log_mutex;
@@ -74,7 +78,7 @@ public:
   void configure_service(const std::string &path, int unique_id) {
     configure_service(path, "", unique_id);
   }
-
+  
   inline void _write(const std::string &msg) {
     if (is_activated()) {
       log_mutex.lock();

@@ -1,0 +1,47 @@
+#ifndef __UPDATER_RPC_H__
+#define __UPDATER_RPC_H__
+
+#include "mercury_engine.h"
+#include "mercury_messaging.h"
+
+#include <mercury_core_types.h>
+#include <cstdint>
+#include <cstdlib>
+#include <mercury.h>
+#include <mercury_config.h>
+#include <mercury_core_types.h>
+#include <mercury_macros.h>
+#include <mercury_proc_string.h>
+#include <mercury_types.h>
+#include <sys/types.h>
+
+MERCURY_GEN_PROC(updater_rpc_in_t, ((hg_string_t)(filename))((hg_const_string_t)(worker)))
+
+class UpdaterRPC {
+public:
+    Logger *debug_logger;
+    UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger);
+    UpdaterRPC();
+    ~UpdaterRPC();
+
+    ssize_t run_RPC(
+        std::vector<std::string> &workers_ip, 
+        const std::string &self_ip, 
+        FileInfo *fi
+    );
+    
+private:
+
+    hg_id_t hg_id;
+    Mercury_Engine* mercury_engine;
+
+    // function triggered on remote when calling rpc
+    static hg_return_t rpc_call(hg_handle_t handle);
+
+};
+
+#endif //__UPDATER_RPC_H__
+
+
+
+

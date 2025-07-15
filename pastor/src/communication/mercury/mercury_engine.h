@@ -1,17 +1,42 @@
-#include <mercury.h>
-#include <mercury_macros.h>
-#include <string>
+#ifndef __MERCURY_ENGINE_H
+#define __MERCURY_ENGINE_H
 
-typedef hg_id_t rpc_register(hg_class_t *hg_class);
-void rpc_listener_init(hg_id_t *id_pointer, hg_class_t **class_pointer,
-                       hg_context_t **context_pointer, hg_bool_t listen,
-                       std::string local_addr,
-                       rpc_register rpc_register_function,
-                       hg_bool_t disable_response);
-void *hg_progress_function(hg_context_t *hg_context);
-void hg_engine_create_handle(hg_context_t *hg_context, hg_addr_t addr,
-                             hg_id_t id, hg_handle_t *handle);
-void hg_engine_addr_lookup(hg_class_t *hg_class, const char *name,
-                           hg_addr_t *addr);
-void hg_engine_addr_free(hg_class_t *hg_class, hg_addr_t addr);
-void hg_engine_print_self_addr(hg_class_t *hg_class);
+#include "src/communication/messaging.h"
+#include <assert.h>
+#include <cstdlib>
+#include <mercury.h>
+#include <mercury_config.h>
+#include <mercury_core_types.h>
+#include <mercury_macros.h>
+#include <mercury_proc_string.h>
+#include <mercury_types.h>
+#include <sys/types.h>
+
+class Mercury_Engine {
+
+  public:
+    Mercury_Engine(const char* self_ip, hg_bool_t listen, Logger *debug_logger);
+    Mercury_Engine();
+    
+    ~Mercury_Engine();
+
+    /* dedicated thread function to drive Mercury progress */
+    static void* hg_progress_fn(void* foo);
+
+    void print_self_addr(void);
+    void address_free(hg_addr_t address);
+
+    Logger *debug_logger;
+
+    hg_return_t address_lookup(const char* server_address_string, hg_addr_t* hg_server_address);
+    hg_return_t create_hg_handler(hg_addr_t hg_server_address, hg_id_t hg_id, hg_handle_t* handle);
+    hg_return_t create_bulk_hg_handler(void* data, hg_size_t size, uint8_t flags, hg_bulk_t* bulk_handle);
+
+    hg_context_t* hg_context;
+    hg_class_t*   hg_class;
+
+  private:
+    pthread_t hg_progress_tid;
+};
+
+#endif // __MERCURY_ENGINE_H

@@ -9,6 +9,10 @@
 #define UPDATER_PORT 50051
 #define EXCHANGER_PORT 50052
 
+#ifndef _debug_write
+#define _debug_write(msg) debug_logger->_write(std::string("[TcpMessaging] ") + msg)
+#endif
+
 void TcpMessaging::updater(Policy *policy) {
   if (!policy->receives_updates())
     return;
@@ -66,9 +70,8 @@ void TcpMessaging::updater(Policy *policy) {
 
       // update known workers and files
       policy->update(worker, file);
-      std::string debug_message = "Receiver " + self_ip + " was informed of placement of file " + 
-                                  file + " from worker " + worker;
-      debug_write(debug_message);
+      _debug_write("Receiver " + self_ip + " was informed of placement of file " + 
+                                  file + " from worker " + worker);
     }
 
     close(client);
@@ -135,7 +138,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     std::string debug_message = self_ip + ": received request for file " + file + " with offset " + 
                                 std::to_string(offset) + " and size " + std::to_string(size) + " from worker " + inet_ntoa(client_address.sin_addr);
 
-    debug_write(debug_message);
+    _debug_write(debug_message);
 
     // auto *fi = metadata_container->get_metadata(file);
 
@@ -151,7 +154,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   auto r = policy->get_file(file, offset, size, buf);
   std::string debug_message = self_ip + ": Created File Sender: " + file + 
                               " offset " + std::to_string(offset) + " and size " + std::to_string(size);
-  debug_write(debug_message);
+  _debug_write(debug_message);
 
   ssize_t sent = -1;
   if (r > 0)
@@ -159,7 +162,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   else {
     debug_message = self_ip + ": Tried reading " + std::to_string(size) + " from " + file +
                     " on offset " + std::to_string(offset) + " and read " + std::to_string(r) + " characters.";
-    debug_write(debug_message);
+    _debug_write(debug_message);
   }
 
   shutdown(client, SHUT_WR);
@@ -218,7 +221,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
     close(client);
 
     if (total == requested_size) {
-      debug_write(self_ip + ": reading from " +
+      _debug_write(self_ip + ": reading from " +
                   worker + " file " + fi->get_name() +
                   " with offset:" + std::to_string(offset) +
                   " and size:" + std::to_string(requested_size));
@@ -227,7 +230,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
       std::string debug_message = "total not equal to requested_size - send_exchange_request, selfip " + self_ip + 
                                   "; worker " + worker + " ; file " + fi->get_name() + 
                                   "; offset " + std::to_string(offset) + "; size " + std::to_string(requested_size) + " - " + strerror(errno);
-      debug_write(debug_message);
+      _debug_write(debug_message);
       return -2;
     }
   }
@@ -265,14 +268,10 @@ void TcpMessaging::inform_placement_to_workers(
       send(client, self_ip.c_str(), size, 0);
       std::string debug_message = "Sender " + self_ip + " informs the placement of file " 
       + fi->get_name() + " to worker " + worker_ip;
-      debug_write(debug_message);
+      _debug_write(debug_message);
     }
     close(client);
   }
-}
-
-void TcpMessaging::debug_write(const std::string &msg) {
-  debug_logger->_write("[TcpMessaging] " + msg);
 }
 
 TcpMessaging::TcpMessaging(std::string self_ip_,

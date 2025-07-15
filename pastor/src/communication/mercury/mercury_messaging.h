@@ -2,9 +2,15 @@
 #define MERCURY_MESSAGING_H
 
 #include "src/communication/messaging.h"
+#include "UpdaterRPC.h"
+#include "ExchangerRPC.h"
+#include "mercury_engine.h"
+#include "mercury_rpc.h"
 #include <mercury.h>
 #include <mutex>
 
+#define UPDATER_PORT 50051
+#define EXCHANGER_PORT 50052
 #define TRANSFER_PROTOCOL "ofi+verbs"
 #define TRANSFER_DEVICE ""
 
@@ -15,17 +21,18 @@ private:
 
 protected:
   MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip,
-    Policy *policy);
+    Policy *policy, Logger *debug_logger);
   ~MercuryMessaging() {};
 
 public:
-  hg_class_t *rpc_updater_class = NULL;
-  hg_class_t *rpc_exchanger_class = NULL;
-  hg_context_t *rpc_updater_context = NULL;
-  hg_context_t *rpc_exchanger_context = NULL;
   hg_id_t rpc_updater_id;
   hg_id_t rpc_exchanger_id;
   Policy *policy;
+  Mercury_Engine mercury_engine;
+  UpdaterRPC updater_rpc;
+  ExchangerRPC exchanger_rpc;
+  
+  Logger *debug_logger;
   
   std::string self_ip;
   std::vector<std::string> workers_ip;
@@ -38,10 +45,10 @@ public:
   void operator=(const MercuryMessaging) = delete;
   static MercuryMessaging *Get_Instance(std::string self_ip, 
                                  std::vector<std::string> workers_ip,
-                                 Policy *policy);
+                                 Policy *policy, Logger *debug_logger);
   static MercuryMessaging *Get_Instance();
   void updater(Policy *policy);
-  void exchanger(std::vector<std::string> workers_ip, std::string self_ip,
+  void exchanger(std::vector<std::string> workers_ip, const std::string self_ip,
                  Policy *policy);
   void sender(hg_handle_t handle);
   ssize_t send_exchange_request(std::string worker, FileInfo *fi, char *result,
@@ -50,8 +57,6 @@ public:
 
   void inform_placement_to_workers(std::vector<std::string> workers_ip,
                                    std::string self_ip, FileInfo *fi);
-
-  virtual void debug_write(const std::string &msg);
 };
 
 #endif // MERCURY_MESSAGING_H
