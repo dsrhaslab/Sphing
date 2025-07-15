@@ -1,6 +1,8 @@
 #ifndef __UPDATER_RPC_H__
 #define __UPDATER_RPC_H__
 
+#include "mercury_engine.h"
+
 #include "src/helpers/logger.h"
 #include "src/communication/messaging.h"
 
