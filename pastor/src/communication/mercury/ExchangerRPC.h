@@ -1,6 +1,8 @@
 #ifndef __EXCHANGER_RPC_H__
 #define __EXCHANGER_RPC_H__
 
+#include "src/helpers/logger.h"
+
 #include <mercury_core_types.h>
 #include <cstdint>
 #include <cstdlib>
