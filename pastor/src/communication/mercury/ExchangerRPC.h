@@ -24,12 +24,12 @@ MERCURY_GEN_PROC(exchanger_rpc_out_t, ((uint64_t)(ret)))
 
 class ExchangerRPC {
 public:
-    Logger *debug_logger;
+    static Logger *debug_logger;
     ExchangerRPC(Mercury_Engine *mercury_engine, Logger *debug_logger);
     ExchangerRPC();
     ~ExchangerRPC();
 
-    ssize_t ExchangerRPC::run_RPC(
+    ssize_t run_RPC(
         const std::string &self_ip,
         const std::string &worker, 
         FileInfo *fi, 

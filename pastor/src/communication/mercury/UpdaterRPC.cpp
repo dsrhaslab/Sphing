@@ -8,12 +8,12 @@
 #include <pthread.h>
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[UpdaterRPC]: ") + msg)
+#define _debug_write(msg) UpdaterRPC::debug_logger->_write(std::string("[UpdaterRPC]: ") + msg)
 #endif
 
 UpdaterRPC::UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
-    this->debug_logger = debug_logger_;
+    UpdaterRPC::debug_logger = debug_logger_;
 
     this->mercury_engine = mercury_engine;
 
@@ -75,7 +75,7 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
   std::string file(input.filename);
   std::string worker(input.worker);
 
-  singleton->_debug_write(singleton->self_ip + "]: Triggered Updater Handler. filename: " + file + "; worker: " + worker);
+  _debug_write(singleton->self_ip + "]: Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
   singleton->policy->update(worker, file);
 

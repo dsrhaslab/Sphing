@@ -8,12 +8,12 @@
 #include <pthread.h>
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[ExchangerRPC]: ") + msg)
+#define _debug_write(msg) ExchangerRPC::debug_logger->_write(std::string("[ExchangerRPC]: ") + msg)
 #endif
 
 ExchangerRPC::ExchangerRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
-    this->debug_logger = debug_logger_;
+    ExchangerRPC::debug_logger = debug_logger_;
 
     this->mercury_engine = mercury_engine;
 
@@ -72,17 +72,29 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + input.filename + 
         " at offset " + std::to_string(input.offset) + " of size " + std::to_string(input.requested_size) + " to worker " + worker);
 
-    // Lucena: Possible Error point considering if the filename does not reach the server correctly
     free(input.filename);
 
-    return HG_SUCCESS;
+    /* decode response */
+    exchanger_rpc_out_t out;
+    ret = HG_Get_output(handle, &out);
+    assert(ret == 0);
+    ssize_t r = out.ret;
+
+    HG_Bulk_free(input.bulk_handle);
+    HG_Free_output(handle, &out);
+    HG_Destroy(handle);
+
+    // Lucena: This may delete the condition and the mutex before unlocking the thread
+    delete exchanger_state;
+
+    return r;
 }
 
 hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
 
-    singleton->_debug_write(singleton->self_ip + "Triggered Exchanger Handler");
+    _debug_write(singleton->self_ip + "Triggered Exchanger Handler");
 
     /* create bulk_state for callbacks (needed to free after transfer) */
     ExchangerState *state = new ExchangerState(handle);
@@ -95,13 +107,13 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     ret = HG_Get_input(handle, &state->in);
     assert(ret == HG_SUCCESS);
 
-    singleton->_debug_write(singleton->self_ip + ": Test of filename: " + state->in.filename);
+    _debug_write(singleton->self_ip + ": Test of filename: " + state->in.filename);
 
     std::string file(state->in.filename);
     offset = state->in.offset;
     size = state->in.requested_size;
 
-    singleton->_debug_write(singleton->self_ip + ": Sender — file " + file +
+    _debug_write(singleton->self_ip + ": Sender — file " + file +
                                 " at offset " + std::to_string(offset) + " of size " + std::to_string(size));
 
     state->buffer = calloc(1, size * sizeof(char));
@@ -130,7 +142,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
                             0, state->out.ret, HG_OP_ID_IGNORE);
     assert(ret == HG_SUCCESS);
 
-    singleton->_debug_write("Bulk Transfer call survived");
+    _debug_write("Bulk Transfer call survived");
 
     // return HG_SUCCESS;
 
@@ -150,24 +162,12 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     ExchangerState* exchanger_state = (ExchangerState*)info->arg;
 
-    /* decode response */
-    exchanger_rpc_out_t out;
-    ret = HG_Get_output(info->info.forward.handle, &out);
-    assert(ret == 0);
-    ssize_t r = out.ret;
-
     /* clean up resources consumed by this rpc */
     //free(input.filename);
-    HG_Bulk_free(exchanger_state->bulk_handle);
-    HG_Free_output(info->info.forward.handle, &out);
-    HG_Destroy(info->info.forward.handle);
 
-    singleton->_debug_write("Got response");
+    _debug_write("Got response");
 
     pthread_cond_signal(&exchanger_state->done_cond);
-
-    // Lucena: This may delete the condition and the mutex before unlocking the thread
-    delete exchanger_state;
 
     return HG_SUCCESS;
 }
@@ -175,7 +175,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 static hg_return_t rpc_bt_callback(const struct hg_cb_info* info) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
-    singleton->_debug_write("Finished Sending File");
+    _debug_write("Finished Sending File");
     assert(info->ret == HG_SUCCESS);
     hg_return_t ret;
 

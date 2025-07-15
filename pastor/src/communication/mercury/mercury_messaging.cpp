@@ -15,7 +15,7 @@ MercuryMessaging *MercuryMessaging::singleton = nullptr;
 void MercuryMessaging::updater(Policy *policy) {
 
   /* drive progress */
-  _debug_write("Create RPC for Updater Handler " + std::to_string((int) MercuryMessaging::singleton));
+  _debug_write("Create RPC for Updater Handler " + std::to_string((u_int64_t) MercuryMessaging::singleton));
   if (policy->receives_updates()) {
     this->updater_rpc = UpdaterRPC(&mercury_engine, debug_logger);
   }
@@ -25,7 +25,7 @@ void MercuryMessaging::exchanger(std::vector<std::string> workers_ip,
                                  const std::string self_ip, Policy *policy) {
 
   /* drive progress */
-  _debug_write("Create RPC for Exchanger Handler " + std::to_string((int) MercuryMessaging::singleton));
+  _debug_write("Create RPC for Exchanger Handler " + std::to_string((u_int64_t) MercuryMessaging::singleton));
   this->exchanger_rpc = ExchangerRPC(&mercury_engine, debug_logger);
 }
 
@@ -36,7 +36,7 @@ ssize_t MercuryMessaging::send_exchange_request(std::string worker,
                                                 uint64_t offset,
                                                 size_t requested_size,
                                                 Logger *debug_logger) {
-  this->exchanger_rpc.run_RPC(self_ip, worker, fi, offset, requested_size, result);
+  return this->exchanger_rpc.run_RPC(self_ip, worker, fi, offset, requested_size, result);
 }
 
 void MercuryMessaging::inform_placement_to_workers(
@@ -51,7 +51,7 @@ MercuryMessaging *MercuryMessaging::Get_Instance(std::string self_ip,
   std::lock_guard<std::mutex> lock(singleton_mutex_);
   if (singleton == nullptr) {
     singleton = new MercuryMessaging(self_ip, workers_ip, policy, debug_logger);
-    _debug_write("MercuryMessaging::singleton Setup " + std::to_string((int) MercuryMessaging::singleton));
+    _debug_write("MercuryMessaging::singleton Setup " + std::to_string((u_int64_t) MercuryMessaging::singleton));
   }
   return singleton;
 }

@@ -21,7 +21,7 @@ MERCURY_GEN_PROC(updater_rpc_in_t, ((hg_string_t)(filename))((hg_const_string_t)
 
 class UpdaterRPC {
 public:
-    Logger *debug_logger;
+    static Logger *debug_logger;
     UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger);
     UpdaterRPC();
     ~UpdaterRPC();
