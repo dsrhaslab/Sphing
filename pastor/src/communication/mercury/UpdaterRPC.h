@@ -26,7 +26,7 @@ public:
     UpdaterRPC();
     ~UpdaterRPC();
 
-    ssize_t run_RPC(
+    void run_RPC(
         std::vector<std::string> &workers_ip, 
         const std::string &self_ip, 
         FileInfo *fi

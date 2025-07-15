@@ -31,7 +31,7 @@ UpdaterRPC::~UpdaterRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
 }
 
-ssize_t UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
+void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
 
     _debug_write(self_ip + "]: Inform_Placement_To_Workers: Start, filename: " + fi->get_name());
     hg_addr_t worker_addr;
