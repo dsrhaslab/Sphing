@@ -45,7 +45,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
         hg_handle_t handle;
         mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
 
-        rpc_updater_in input;
+        updater_rpc_in_t input;
         input.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
         snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
         input.worker = self_ip.c_str();
