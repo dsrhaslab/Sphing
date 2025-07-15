@@ -1,5 +1,6 @@
 #include "ExchangerRPC.h"
 #include "mercury_messaging.h"
+#include "ExchangerState.h"
 
 #include <cassert>
 #include <mercury_macros.h>

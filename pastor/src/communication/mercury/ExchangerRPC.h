@@ -1,8 +1,6 @@
 #ifndef __EXCHANGER_RPC_H__
 #define __EXCHANGER_RPC_H__
 
-#include "ExchangerState.h"
-
 #include <mercury_core_types.h>
 #include <cstdint>
 #include <cstdlib>
