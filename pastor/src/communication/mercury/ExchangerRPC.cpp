@@ -178,10 +178,12 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
-    _debug_write("Finished Sending File");
-    assert(info->ret == HG_SUCCESS);
+    if (info->ret != HG_SUCCESS) {
+        _debug_write("Bulk Transfer returned with error: " + std::to_string(info->ret));
+    }
     hg_return_t ret;
 
+    _debug_write("Finished Sending File");
     ExchangerState *state = (ExchangerState *)info->arg;
 
     ret = HG_Respond(state->handle, NULL, NULL, &state->out);
