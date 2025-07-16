@@ -27,8 +27,8 @@ public:
     pthread_cond_t  done_cond  = PTHREAD_COND_INITIALIZER;
     pthread_mutex_t done_mutex = PTHREAD_MUTEX_INITIALIZER;
 
-    exchanger_rpc_in_t in;
-    exchanger_rpc_out_t out;
+    exchanger_rpc_in_t *in;
+    exchanger_rpc_out_t *out;
 };
 
 #endif // __EXCHANGER_STATE_H__
