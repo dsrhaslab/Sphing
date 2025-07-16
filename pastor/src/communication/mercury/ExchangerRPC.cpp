@@ -159,14 +159,11 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
-    // close_fd_on_target_rpc_out_t out;
+    
     hg_return_t ret;
     assert(info->ret == HG_SUCCESS);
 
     ExchangerState* exchanger_state = (ExchangerState*)info->arg;
-
-    /* clean up resources consumed by this rpc */
-    //free(input.filename);
 
     _debug_write("Got response");
 
@@ -191,10 +188,10 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
 
     /* clean up resources consumed by this rpc */
     HG_Free_input(state->handle, &state->in);
-    HG_Bulk_free(state->bulk_handle);
+    //HG_Bulk_free(state->bulk_handle);
     HG_Destroy(state->handle);
     free(state->buffer);
     delete state;
 
-    return HG_SUCCESS;
+    return ret;
 }
