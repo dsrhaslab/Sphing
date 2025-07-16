@@ -13,14 +13,15 @@
 #include <sys/types.h>
 #include <pthread.h>
 
-typedef enum state_type {STATE_INPUT, STATE_OUTPUT, STATE_END} state_type;
-
 class ExchangerState {
 public:
     ExchangerState();
-    ExchangerState(hg_handle_t handle, state_type state);
+    ExchangerState(hg_handle_t handle);
     ExchangerState(hg_bulk_t bulk_handle);
     ~ExchangerState();
+
+    void Get_Input();
+    void Get_Output();
 
     void *buffer = NULL;
     hg_handle_t handle = NULL;

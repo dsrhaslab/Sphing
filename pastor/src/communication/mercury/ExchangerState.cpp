@@ -2,21 +2,22 @@
 
 ExchangerState::ExchangerState() {}
 
-ExchangerState::ExchangerState(hg_handle_t handle, state_type state) {
+ExchangerState::ExchangerState(hg_handle_t handle) {
     this->handle = handle;
+    in = (exchanger_rpc_in_t *) malloc(sizeof(exchanger_rpc_in_t));
+    out = (exchanger_rpc_out_t *) malloc(sizeof(exchanger_rpc_out_t));
+}
+
+void ExchangerState::Get_Input() {
     hg_return_t ret;
-    switch (state) {
-        case STATE_INPUT:
-            in = (exchanger_rpc_in_t *) malloc(sizeof(exchanger_rpc_in_t));
-            break;
-        case STATE_OUTPUT:
-            ret = HG_Get_input(handle, in);
-            out = (exchanger_rpc_out_t *) malloc(sizeof(exchanger_rpc_out_t));
-            break;
-        case STATE_END:
-            ret = HG_Get_output(handle, out);
-            break;
-    }
+    ret = HG_Get_input(this->handle, this->in);
+    assert(ret);
+}
+
+void ExchangerState::Get_Output() {
+    hg_return_t ret;
+    ret = HG_Get_output(this->handle, this->out);
+    assert(ret);
 }
 
 ExchangerState::ExchangerState(hg_bulk_t bulk_handle) {

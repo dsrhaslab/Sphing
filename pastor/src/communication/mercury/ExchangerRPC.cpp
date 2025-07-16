@@ -47,7 +47,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     ret = mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
     assert(ret == HG_SUCCESS);
 
-    ExchangerState *state = new ExchangerState(handle, STATE_INPUT);
+    ExchangerState *state = new ExchangerState(handle);
 
     state->in->filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
     snprintf(state->in->filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
@@ -79,8 +79,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     free(state->in->filename);
 
     /* decode response */
-    ret = HG_Get_output(handle, state->out);
-    assert(ret == 0);
+    state->Get_Output();
     ssize_t r = state->out->ret;
 
     //HG_Bulk_free(input.bulk_handle);
@@ -99,13 +98,15 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     _debug_write(singleton->self_ip + ": Triggered Exchanger Handler");
 
     /* create bulk_state for callbacks (needed to free after transfer) */
-    ExchangerState *state = new ExchangerState(handle, STATE_OUTPUT);
+    ExchangerState *state = new ExchangerState(handle);
     assert(state);
 
     hg_return_t ret;
     int offset, size;
 
     _debug_write(singleton->self_ip + ": Test of filename: " + state->in->filename);
+
+    state->Get_Input();
 
     std::string file(state->in->filename);
     offset = state->in->offset;
