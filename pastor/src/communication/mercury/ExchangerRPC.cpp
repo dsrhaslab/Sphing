@@ -47,13 +47,12 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     ret = mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
     assert(ret == HG_SUCCESS);
 
-    ExchangerState *state = new ExchangerState(handle);
+    ExchangerState *state = new ExchangerState(handle, STATE_INPUT);
 
     state->in->filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
     snprintf(state->in->filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
     state->in->offset = offset;
     state->in->requested_size = requested_size;
-
 
     /* register buffer for rdma/bulk access by server */
     this->mercury_engine->create_bulk_hg_handler(
@@ -100,15 +99,11 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     _debug_write(singleton->self_ip + ": Triggered Exchanger Handler");
 
     /* create bulk_state for callbacks (needed to free after transfer) */
-    ExchangerState *state = new ExchangerState(handle);
+    ExchangerState *state = new ExchangerState(handle, STATE_OUTPUT);
     assert(state);
 
     hg_return_t ret;
     int offset, size;
-
-    /* decode input */
-    ret = HG_Get_input(handle, &state->in);
-    assert(ret == HG_SUCCESS);
 
     _debug_write(singleton->self_ip + ": Test of filename: " + state->in->filename);
 

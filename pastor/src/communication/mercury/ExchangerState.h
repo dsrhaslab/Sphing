@@ -13,22 +13,24 @@
 #include <sys/types.h>
 #include <pthread.h>
 
+typedef enum state_type {STATE_INPUT, STATE_OUTPUT, STATE_END} state_type;
+
 class ExchangerState {
 public:
     ExchangerState();
-    ExchangerState(hg_handle_t handle);
+    ExchangerState(hg_handle_t handle, state_type state);
     ExchangerState(hg_bulk_t bulk_handle);
     ~ExchangerState();
 
-    void *buffer;
-    hg_handle_t handle;
-    hg_bulk_t bulk_handle;
+    void *buffer = NULL;
+    hg_handle_t handle = NULL;
+    hg_bulk_t bulk_handle = NULL;
+    
+    exchanger_rpc_in_t *in = NULL;
+    exchanger_rpc_out_t *out = NULL;
 
     pthread_cond_t  done_cond  = PTHREAD_COND_INITIALIZER;
     pthread_mutex_t done_mutex = PTHREAD_MUTEX_INITIALIZER;
-
-    exchanger_rpc_in_t *in;
-    exchanger_rpc_out_t *out;
 };
 
 #endif // __EXCHANGER_STATE_H__
