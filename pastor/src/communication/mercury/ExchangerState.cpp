@@ -8,11 +8,14 @@ ExchangerState::ExchangerState(hg_handle_t handle, state_type state) {
     switch (state) {
         case STATE_INPUT:
             in = (exchanger_rpc_in_t *) malloc(sizeof(exchanger_rpc_in_t));
+            break;
         case STATE_OUTPUT:
             ret = HG_Get_input(handle, in);
             out = (exchanger_rpc_out_t *) malloc(sizeof(exchanger_rpc_out_t));
+            break;
         case STATE_END:
             ret = HG_Get_output(handle, out);
+            break;
     }
 }
 
