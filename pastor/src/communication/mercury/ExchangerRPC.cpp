@@ -31,7 +31,7 @@ ExchangerRPC::ExchangerRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_
 
 ExchangerRPC::~ExchangerRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
-    _debug_write("RPC destroyed");
+    _debug_write("RPC Deregistered");
 }
 
 ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &worker, FileInfo *fi, uint32_t offset, uint64_t requested_size, char *result) {
@@ -63,8 +63,6 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     );
     assert(ret == HG_SUCCESS);
 
-    state->bulk_handle = state->in->bulk_handle;
-
     _debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in->filename + 
         " at offset " + std::to_string(state->in->offset) + " of size " + std::to_string(state->in->requested_size) + " to worker " + worker);
 
@@ -78,15 +76,9 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in->filename + 
         " at offset " + std::to_string(state->in->offset) + " of size " + std::to_string(state->in->requested_size) + " to worker " + worker);
 
-    free(state->in->filename);
-
     /* decode response */
     state->Get_Output();
     ssize_t r = state->out->ret;
-
-    //HG_Bulk_free(input.bulk_handle);
-    //HG_Free_output(handle, &out);
-    //HG_Destroy(handle);
 
     delete state;
 
@@ -106,9 +98,9 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     hg_return_t ret;
     int offset, size;
 
-    _debug_write("Test of filename: " + state->in->filename);
-
     state->Get_Input();
+
+    _debug_write("Test of filename: " + state->in->filename);
 
     std::string file(state->in->filename);
     offset = state->in->offset;
@@ -120,7 +112,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     //state->out->ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
     if (size < state->out->ret) {
-        state->out->ret = 0;
+        state->out->ret = size;
     } else {
         state->out->ret = state->in->requested_size;
     }

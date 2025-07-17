@@ -11,13 +11,13 @@ ExchangerState::ExchangerState(hg_handle_t handle) {
 void ExchangerState::Get_Input() {
     hg_return_t ret;
     ret = HG_Get_input(this->handle, this->in);
-    assert(ret);
+    assert(ret == HG_SUCCESS);
 }
 
 void ExchangerState::Get_Output() {
     hg_return_t ret;
     ret = HG_Get_output(this->handle, this->out);
-    assert(ret);
+    assert(ret == HG_SUCCESS);
 }
 
 ExchangerState::ExchangerState(hg_bulk_t bulk_handle) {
