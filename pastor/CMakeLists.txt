@@ -36,6 +36,7 @@ option(INCLUDE_REMOTE "Include remote communication" ON)
 option(USE_TCP "Make remote communication use TCP" ON)
 option(USE_MERCURY "Make remote communication use MERCURY (VERBS)" OFF)
 option(USE_GRPC_SERVER "Build Monarch with GRPC server enabled" OFF)
+option(MERCURY_PROTOTYPE "Build Mercury Prototype Test" OFF)
 
 find_package(absl REQUIRED
         PATHS $ENV{INSTALL_DIR})
@@ -309,6 +310,27 @@ target_include_directories(monarch
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
+
+if(MERCURY_PROTOTYPE)
+    add_executable(prototype
+            src/communication/mercury/prototype.cpp)
+    add_dependencies(prototype monarch)
+    target_include_directories(prototype
+        PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    )
+    target_link_libraries(prototype
+            ${CMAKE_CURRENT_BINARY_DIR}/libmonarch.so
+            ${_GRPC_GRPCPP}
+            absl::synchronization
+            absl::strings
+            absl::container_memory
+            absl::hash_function_defaults
+            absl::raw_hash_map
+            absl::algorithm_container
+            absl::memory)
+endif(MERCURY_PROTOTYPE)
 
 if(MONARCH_INSTALL)
     #https://cmake.org/cmake/help/git-stage/guide/importing-exporting/index.html
