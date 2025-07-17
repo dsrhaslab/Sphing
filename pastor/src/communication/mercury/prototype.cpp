@@ -25,4 +25,10 @@ int main(int argc, char const *argv[]) {
 
     updater_rpc->run_RPC(workers, self_ip, fi);
     exchanger_rpc->run_RPC(self_ip, server_ip, fi, 0, 1, buffer);
+
+    delete logger;
+    delete fi;
+    delete updater_rpc;
+    delete exchanger_rpc;
+    delete engine;
 }
