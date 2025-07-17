@@ -95,7 +95,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
 hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+    //MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
 
     _debug_write("Triggered Exchanger Handler");
 
