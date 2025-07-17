@@ -8,16 +8,16 @@ ExchangerState::ExchangerState(hg_handle_t handle) {
 
 void ExchangerState::Get_Input() {
     hg_return_t ret;
-    ret = HG_Get_input(this->handle, this->in);
+    ret = HG_Get_input(this->handle, &this->in);
     assert(ret == HG_SUCCESS);
-    input_state = INPUT;
+    type = INPUT;
 }
 
 void ExchangerState::Get_Output() {
     hg_return_t ret;
-    ret = HG_Get_output(this->handle, this->out);
+    ret = HG_Get_output(this->handle, &this->out);
     assert(ret == HG_SUCCESS);
-    input_state = OUTPUT;
+    type = OUTPUT;
 }
 
 ExchangerState::ExchangerState(hg_bulk_t bulk_handle) {
@@ -28,9 +28,9 @@ ExchangerState::~ExchangerState() {
 
     if (this->buffer != NULL) free(this->buffer);
 
-    if (this->input_state == INPUT) {
+    if (this->type == INPUT) {
         HG_Free_input(handle, &this->in);
-    } else if (this->input_state == OUTPUT) {
+    } else if (this->type == OUTPUT) {
         HG_Free_output(handle, &this->out);
     }
 

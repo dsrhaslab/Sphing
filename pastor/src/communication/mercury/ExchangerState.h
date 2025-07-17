@@ -13,7 +13,7 @@
 #include <sys/types.h>
 #include <pthread.h>
 
-typedef enum input_state {INPUT, OUTPUT} input_state;
+typedef enum input_type {INPUT, OUTPUT} input_type;
 
 class ExchangerState {
 public:
@@ -25,7 +25,7 @@ public:
     void Get_Input();
     void Get_Output();
 
-    input_state input_state;
+    input_type type;
 
     void *buffer = NULL;
     hg_handle_t handle = NULL;
