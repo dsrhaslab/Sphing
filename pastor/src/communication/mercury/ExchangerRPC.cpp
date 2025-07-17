@@ -100,7 +100,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->Get_Input();
 
-    _debug_write("Test of filename: " + state->in->filename);
+    _debug_write("Test of filename: " + state->in.filename);
 
     std::string file(state->in.filename);
     offset = state->in.offset;
@@ -111,7 +111,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     state->buffer = calloc(1, size * sizeof(char));
     //state->out.ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
-    if (size < state->out->ret) {
+    if (size < state->out.ret) {
         state->out.ret = size;
     } else {
         state->out.ret = state->in.requested_size;
