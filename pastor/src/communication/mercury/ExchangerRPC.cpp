@@ -49,40 +49,40 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     ExchangerState *state = new ExchangerState(handle);
 
-    state->in->filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
-    snprintf(state->in->filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
-    state->in->offset = offset;
-    state->in->requested_size = requested_size;
+    state->in.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
+    snprintf(state->in.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
+    state->in.offset = offset;
+    state->in.requested_size = requested_size;
 
     /* register buffer for rdma/bulk access by server */
     ret = mercury_engine->create_bulk_hg_handler(
         (void **) &result,
-        state->in->requested_size,
+        state->in.requested_size,
         HG_BULK_WRITE_ONLY,
-        &state->in->bulk_handle
+        &state->in.bulk_handle
     );
     assert(ret == HG_SUCCESS);
 
-    state->bulk_handle = state->in->bulk_handle;
+    state->bulk_handle = state->in.bulk_handle;
 
-    _debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in->filename + 
-        " at offset " + std::to_string(state->in->offset) + " of size " + std::to_string(state->in->requested_size) + " to worker " + worker);
+    _debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in.filename + 
+        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);
 
-    ret = HG_Forward(handle, ExchangerRPC::rpc_callback, state, state->in);
+    ret = HG_Forward(handle, ExchangerRPC::rpc_callback, state, &state->in);
     assert(ret == HG_SUCCESS);
 
     mercury_engine->address_free(worker_addr);
 
     pthread_cond_wait(&state->done_cond, &state->done_mutex);
 
-    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in->filename + 
-        " at offset " + std::to_string(state->in->offset) + " of size " + std::to_string(state->in->requested_size) + " to worker " + worker);
+    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
+        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);
 
-    free(state->in->filename);
+    free(state->in.filename);
 
     /* decode response */
     state->Get_Output();
-    ssize_t r = state->out->ret;
+    ssize_t r = state->out.ret;
 
     //HG_Bulk_free(input.bulk_handle);
     //HG_Free_output(handle, &out);
@@ -106,23 +106,23 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     hg_return_t ret;
     int offset, size;
 
-    _debug_write("Test of filename: " + state->in->filename);
+    _debug_write("Test of filename: " + state->in.filename);
 
     state->Get_Input();
 
-    std::string file(state->in->filename);
-    offset = state->in->offset;
-    size = state->in->requested_size;
+    std::string file(state->in.filename);
+    offset = state->in.offset;
+    size = state->in.requested_size;
 
     _debug_write("Sender — file " + file + " at offset " + std::to_string(offset) + " of size " + std::to_string(size));
 
     state->buffer = calloc(1, size * sizeof(char));
-    //state->out->ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
+    //state->out.ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
-    if (size < state->out->ret) {
-        state->out->ret = 0;
+    if (size < state->out.ret) {
+        state->out.ret = 0;
     } else {
-        state->out->ret = state->in->requested_size;
+        state->out.ret = state->in.requested_size;
     }
 
     /* register local target buffer for bulk access */
@@ -132,13 +132,13 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     /* register buffer for rdma/bulk access by server */
     ret = HG_Bulk_create(hgi->hg_class,
-        1, &state->buffer, &state->out->ret, HG_BULK_READ_ONLY,
+        1, &state->buffer, &state->out.ret, HG_BULK_READ_ONLY,
         &state->bulk_handle);
     assert(ret == HG_SUCCESS);
 
     ret = HG_Bulk_transfer(hgi->context, ExchangerRPC::rpc_bt_callback, state, HG_BULK_PUSH,
-                            hgi->addr, state->in->bulk_handle, 0, state->bulk_handle,
-                            0, state->out->ret, HG_OP_ID_IGNORE);
+                            hgi->addr, state->in.bulk_handle, 0, state->bulk_handle,
+                            0, state->out.ret, HG_OP_ID_IGNORE);
     assert(ret == HG_SUCCESS);
 
     _debug_write("Bulk Transfer call survived");
