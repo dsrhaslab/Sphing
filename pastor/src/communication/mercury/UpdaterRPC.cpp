@@ -38,7 +38,7 @@ UpdaterRPC::~UpdaterRPC() {
 
 void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
 
-    _debug_write(self_ip + ": Inform_Placement_To_Workers: Start, filename: " + fi->get_name());
+    _debug_write("Inform_Placement_To_Workers: Start, filename: " + fi->get_name());
     hg_addr_t worker_addr;
     for (std::string worker : workers_ip) {
         std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
@@ -54,7 +54,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
         snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
         input.worker = self_ip.c_str();
 
-        _debug_write(self_ip + ": Informing " + worker + " of file " + input.filename);
+        _debug_write("Informing " + worker + " of file " + input.filename);
         hg_return_t ret;
         ret = HG_Forward(handle, NULL, NULL, &input);
         assert(ret == 0);
@@ -68,7 +68,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
 
 hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
 
-  MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+  //MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
   hg_return_t ret;
   updater_rpc_in_t input;
 
@@ -79,9 +79,9 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
   std::string file(input.filename);
   std::string worker(input.worker);
 
-  _debug_write(singleton->self_ip + ": Triggered Updater Handler. filename: " + file + "; worker: " + worker);
+  _debug_write("Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
-  singleton->policy->update(worker, file);
+  //singleton->policy->update(worker, file);
 
   return HG_SUCCESS;
 }

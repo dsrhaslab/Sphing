@@ -95,7 +95,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
 
-    _debug_write(singleton->self_ip + ": Triggered Exchanger Handler");
+    _debug_write("Triggered Exchanger Handler");
 
     /* create bulk_state for callbacks (needed to free after transfer) */
     ExchangerState *state = new ExchangerState(handle);
@@ -104,7 +104,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     hg_return_t ret;
     int offset, size;
 
-    _debug_write(singleton->self_ip + ": Test of filename: " + state->in->filename);
+    _debug_write("Test of filename: " + state->in->filename);
 
     state->Get_Input();
 
@@ -112,12 +112,10 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
     offset = state->in->offset;
     size = state->in->requested_size;
 
-    _debug_write(singleton->self_ip + ": Sender — file " + file +
-                                " at offset " + std::to_string(offset) + " of size " + std::to_string(size));
+    _debug_write("Sender — file " + file + " at offset " + std::to_string(offset) + " of size " + std::to_string(size));
 
     state->buffer = calloc(1, size * sizeof(char));
-    state->out->ret = singleton->policy->get_file(
-        file, offset, size, (char *)state->buffer);
+    //state->out->ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
 
     if (size < state->out->ret) {
         state->out->ret = 0;
@@ -151,8 +149,6 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
 /* callback triggered upon receipt of rpc response */
 hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
-
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     
     hg_return_t ret;
     assert(info->ret == HG_SUCCESS);
@@ -168,7 +164,6 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
 hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
 
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     if (info->ret != HG_SUCCESS) {
         _debug_write("Bulk Transfer returned with error: " + std::to_string(info->ret));
     }
@@ -181,10 +176,6 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
     assert(ret == HG_SUCCESS);
 
     /* clean up resources consumed by this rpc */
-    //HG_Free_input(state->handle, &state->in);
-    //HG_Bulk_free(state->bulk_handle);
-    //HG_Destroy(state->handle);
-    //free(state->buffer);
     delete state;
 
     return ret;
