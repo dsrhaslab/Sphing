@@ -30,7 +30,7 @@ Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_
 
     this->debug_logger = debug_logger;
 
-    _debug_write("Constructor");
+    _debug_write("Constructor of string: " + full_mercury_address);
 
     this->hg_class = HG_Init(full_mercury_address.c_str(), listen);
 
