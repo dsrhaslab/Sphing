@@ -99,8 +99,6 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->Get_Input();
 
-    _debug_write("Test of filename: " + state->in.filename);
-
     std::string file(state->in.filename);
     offset = state->in.offset;
     size = state->in.requested_size;
@@ -109,7 +107,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->buffer = calloc(1, size * sizeof(char));
     //state->out.ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
-    snprintf((char *) state->buffer, 64, "Test Test Testing");
+    snprintf((char *) state->buffer, size, "Test Test Testing");
     printf("Message to send: %s\n", state->buffer);
 
     //if (size < state->out.ret) {
