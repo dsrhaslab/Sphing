@@ -99,8 +99,6 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->Get_Input();
 
-    _debug_write("Test of filename: " + state->in.filename);
-
     std::string file(state->in.filename);
     offset = state->in.offset;
     requested_size = state->in.requested_size;
