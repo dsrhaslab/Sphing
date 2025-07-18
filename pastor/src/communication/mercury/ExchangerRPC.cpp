@@ -55,7 +55,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     /* register buffer for rdma/bulk access by server */
     ret = mercury_engine->create_bulk_hg_handler(
-        (void **) &result,
+        result,
         state->in.requested_size,
         HG_BULK_WRITE_ONLY,
         &state->in.bulk_handle
@@ -160,8 +160,8 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
     }
     hg_return_t ret;
 
-    _debug_write("Finished Sending File");
     ExchangerState *state = (ExchangerState *)info->arg;
+    _debug_write("Finished Sending File with info: " + (char *) state->buffer);
 
     ret = HG_Respond(state->handle, NULL, NULL, &state->out);
     assert(ret == HG_SUCCESS);
