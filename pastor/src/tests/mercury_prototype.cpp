@@ -1,4 +1,4 @@
-#include "mercury_messaging.h"
+#include "src/communication/mercury/mercury_messaging.h"
 
 int main(int argc, char const *argv[]) {
 

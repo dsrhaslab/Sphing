@@ -312,15 +312,15 @@ target_include_directories(monarch
 )
 
 if(MERCURY_PROTOTYPE)
-    add_executable(prototype
-            src/communication/mercury/prototype.cpp)
-    add_dependencies(prototype monarch)
-    target_include_directories(prototype
+    add_executable(mercury_prototype
+            src/tests/mercury_prototype.cpp)
+    add_dependencies(mercury_prototype monarch)
+    target_include_directories(mercury_prototype
         PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
     )
-    target_link_libraries(prototype
+    target_link_libraries(mercury_prototype
             ${CMAKE_CURRENT_BINARY_DIR}/libmonarch.so
             ${_GRPC_GRPCPP}
             absl::synchronization
