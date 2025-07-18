@@ -18,7 +18,7 @@
 #include <sys/types.h>
 
 MERCURY_GEN_PROC(exchanger_rpc_in_t,
-    ((hg_string_t)(filename))((uint32_t)(offset))((uint64_t)(requested_size))((hg_bulk_t)(bulk_handle)))
+    ((hg_const_string_t)(filename))((uint32_t)(offset))((uint64_t)(requested_size))((hg_bulk_t)(bulk_handle)))
         
 MERCURY_GEN_PROC(exchanger_rpc_out_t, ((uint64_t)(ret)))
 

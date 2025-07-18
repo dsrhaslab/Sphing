@@ -49,8 +49,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     ExchangerState *state = new ExchangerState(handle);
 
-    state->in.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
-    snprintf(state->in.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
+    state->in.filename = fi->get_name().c_str();
     state->in.offset = offset;
     state->in.requested_size = requested_size;
 
@@ -110,7 +109,7 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->buffer = calloc(1, size * sizeof(char));
     //state->out.ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
-    snprintf(state->buffer, 64, "Test Test Testing");
+    snprintf((char *) state->buffer, 64, "Test Test Testing");
     printf("Message to send: %s\n", state->buffer);
 
     //if (size < state->out.ret) {
