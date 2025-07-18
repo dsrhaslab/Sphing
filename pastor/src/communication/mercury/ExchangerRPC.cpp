@@ -6,6 +6,7 @@
 #include <mercury_macros.h>
 #include <mercury_types.h>
 #include <pthread.h>
+#include <thread>
 
 #ifndef _debug_write
 #define _debug_write(msg) ExchangerRPC::debug_logger->_write(std::string("[ExchangerRPC]: ") + msg)
@@ -84,12 +85,9 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     return r;
 }
 
-hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
+hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
 
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
-
-    _debug_write("Triggered Exchanger Handler");
-
     /* create bulk_state for callbacks (needed to free after transfer) */
     ExchangerState *state = new ExchangerState(handle);
     assert(state);
@@ -130,6 +128,17 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     /* Main progress will cleanup its structures through the cb's args */
     /* This is due to sharing the same context that was caught by HG_Trigger */
+}
+
+hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
+
+    _debug_write("Triggered Exchanger Handler");
+
+    auto sender = std::thread(&ExchangerRPC::sender, handle);
+
+    sender.detach();
+
+    return HG_SUCCESS;
 }
 
 /* callback triggered upon receipt of rpc response */
