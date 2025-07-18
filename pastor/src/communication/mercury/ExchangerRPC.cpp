@@ -110,12 +110,12 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     state->buffer = calloc(1, size * sizeof(char));
     //state->out.ret = singleton->policy->get_file(file, offset, size, (char *)state->buffer);
+    snprintf(state->buffer, 64, "Test Test Testing");
+    printf("Message to send: %s\n", state->buffer);
 
-    if (size < state->out.ret) {
+    //if (size < state->out.ret) {
         state->out.ret = size;
-    } else {
-        state->out.ret = state->in.requested_size;
-    }
+    //}
 
     /* register local target buffer for bulk access */
     const struct hg_info *hgi;

@@ -9,7 +9,7 @@
 #include <mutex>
 
 #define PORT 50051
-#define TRANSFER_PROTOCOL "ofi+tcp"
+#define TRANSFER_PROTOCOL "ofi+verbs"
 #define TRANSFER_DEVICE ""
 
 class MercuryMessaging : public Messaging {
