@@ -55,7 +55,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     /* register buffer for rdma/bulk access by server */
     ret = mercury_engine->create_bulk_hg_handler(
-        (void **) &result,
+        result,
         state->in.requested_size,
         HG_BULK_WRITE_ONLY,
         &state->in.bulk_handle
