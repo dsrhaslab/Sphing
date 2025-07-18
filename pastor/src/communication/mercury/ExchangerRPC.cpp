@@ -155,7 +155,7 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
     hg_return_t ret;
 
     ExchangerState *state = (ExchangerState *)info->arg;
-    _debug_write("Finished Sending File with info: " + (char *) state->buffer);
+    _debug_write("Finished Sending File with info");
 
     ret = HG_Respond(state->handle, NULL, NULL, &state->out);
     assert(ret == HG_SUCCESS);
