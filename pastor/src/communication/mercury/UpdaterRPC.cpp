@@ -68,7 +68,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
 
 hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
 
-  MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+  //MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
   hg_return_t ret;
   updater_rpc_in_t input;
 
@@ -81,7 +81,7 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
 
   _debug_write("Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
-  singleton->policy->update(worker, file);
+  //singleton->policy->update(worker, file);
 
   return HG_SUCCESS;
 }
