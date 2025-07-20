@@ -43,7 +43,7 @@ private:
     hg_id_t hg_id;
     Mercury_Engine* mercury_engine;
 
-    static hg_return_t ExchangerRPC::sender(hg_handle_t handle);
+    static hg_return_t sender(hg_handle_t handle);
     // function triggered on remote when calling rpc
     static hg_return_t rpc_call(hg_handle_t handle);
     /* callback triggered upon receipt of rpc response */
