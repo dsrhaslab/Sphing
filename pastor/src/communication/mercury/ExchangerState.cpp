@@ -34,8 +34,8 @@ ExchangerState::~ExchangerState() {
         HG_Free_output(handle, &this->out);
     }
 
-    if (this->handle != NULL) HG_Destroy(this->handle);
-
     if (this->bulk_handle != NULL) HG_Bulk_free(this->bulk_handle);
+    
+    if (this->handle != NULL) HG_Destroy(this->handle);
     
 }
