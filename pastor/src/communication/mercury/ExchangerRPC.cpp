@@ -108,6 +108,7 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     state->out.ret = 64;
     snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go"); 
     /* register local target buffer for bulk access */
+    assert(state->out.ret > 0);
     const struct hg_info *hgi;
     hgi = HG_Get_info(handle);
     assert(hgi);
