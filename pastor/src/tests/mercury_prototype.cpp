@@ -18,8 +18,8 @@ int main(int argc, char const *argv[]) {
     Logger *logger = new Logger();
     logger->configure_service(argv[3], 0);
 
-    int fd = open("/tmp/tmp", O_CREAT | O_RDWR | O_TRUNC);
-    write(fd, buffer, 64);
+    /*int fd = open("/tmp/tmp", O_CREAT | O_RDWR | O_TRUNC);
+    write(fd, buffer, 64);*/
 
     DistMonarchPolicy *policy = new DistMonarchPolicy(
         self_ip, 
