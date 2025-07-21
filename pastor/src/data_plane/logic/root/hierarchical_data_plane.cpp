@@ -407,7 +407,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);
-    // std::cerr << debug_message << std::endl;
+    //std::cerr << debug_message << std::endl;
     return 0;
   }
 
@@ -448,66 +448,63 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     {
       ssize_t r = distribution_policy->get_data_from_other_workers(
           fi, offset, n, result);
-      if (r > 0)
-        return r;
+      if (r > 0) return r;
     }
   }
-  else
+  // TODO: when using with cache, the
+  // condition must be:
+  // if(from_worker_responsibility)
+  /* Lucena: Disagree: if the file is cached in a higher tier, the node has already cached it */
+
+  std::string debug_message = self_ip + ": client reading from level " +
+                              std::to_string(storage_level) +
+                              " file " + fi->get_name() +
+                              " with offset: " + std::to_string(offset) +
+                              " and size: " + std::to_string(requested_size);
+  debug_write(debug_message);
+
+  // std::cout << debug_message << std::endl;
+
+  // Open check phase
+  if (!transparent_api && fi->has_shareable_file_descriptors() &&
+      is_file_system(storage_level))
   {
-    // TODO: when using with cache, the
-    // condition must be:
-    // if(from_worker_responsibility)
-    /* Lucena: Disagree: if the file is cached in a higher tier, the node has already cached it */
-
-    std::string debug_message = self_ip + ": client reading from level " +
-                                std::to_string(storage_level) +
-                                " file " + fi->get_name() +
-                                " with offset: " + std::to_string(offset) +
-                                " and size: " + std::to_string(requested_size);
-    debug_write(debug_message);
-
-    // std::cout << debug_message << std::endl;
-
-    // Open check phase
-    if (!transparent_api && fi->has_shareable_file_descriptors() &&
-        is_file_system(storage_level))
-    {
-      check_open_phase(fi, storage_level);
-    }
-    Status<ssize_t> read_status = read_from_storage(
-        true, fi, result, offset, requested_size, storage_level, _64_option);
-    // Started reading must be called after read so that the first read opens de
-    // file if fs driver.
-
-    if (read_status.state == SUCCESS)
-    {
-      // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
-      // free space
-      if (control_handler->check_placement_validity(
-              dynamic_cast<PlacedFileInfo *>(fi)))
-      {
-        // std::cout << "valid placement" << std::endl;
-        auto *f = new File(fi, offset, requested_size);
-        if (f->is_full_read())
-        {
-          memcpy(f->get_content(), result, requested_size);
-        }
-        get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
-
-        control_handler->place(f);
-      }
-    }
-    // TODO this mechanism needs to be added with prefetch + relaxed read
-    // Close check phase. Transparent uses the close method for this.
-    if (!transparent_api && fi->has_shareable_file_descriptors() &&
-        is_file_system(storage_level))
-    {
-      check_close_phase(fi, requested_size, offset, storage_level);
-    }
-    return read_status.return_value;
+    check_open_phase(fi, storage_level);
   }
-  return 0;
+  Status<ssize_t> read_status = read_from_storage(
+      true, fi, result, offset, requested_size, storage_level, _64_option);
+  // Started reading must be called after read so that the first read opens de
+  // file if fs driver.
+
+  if (read_status.state == SUCCESS)
+  {
+    // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
+    // free space
+    if (control_handler->check_placement_validity(
+            dynamic_cast<PlacedFileInfo *>(fi)))
+    {
+      // std::cout << "valid placement" << std::endl;
+      auto *f = new File(fi, offset, requested_size);
+      if (f->is_full_read())
+      {
+        memcpy(f->get_content(), result, requested_size);
+      }
+      get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
+
+      control_handler->place(f);
+    }
+  }
+  // TODO this mechanism needs to be added with prefetch + relaxed read
+  // Close check phase. Transparent uses the close method for this.
+  if (!transparent_api && fi->has_shareable_file_descriptors() &&
+      is_file_system(storage_level))
+  {
+    check_close_phase(fi, requested_size, offset, storage_level);
+  }
+  return read_status.return_value;
+  
 }
+
 
 /*ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
@@ -1583,7 +1580,7 @@ Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
 void HierarchicalDataPlane::set_policy(std::string policy)
 {
-  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy;
+  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy; 
   std::cout << debug_message << std::endl;
   if (policy == "DistMonarch")
   {
