@@ -17,7 +17,7 @@
 #include <mercury_types.h>
 #include <sys/types.h>
 
-MERCURY_GEN_PROC(updater_rpc_in_t, ((hg_string_t)(filename))((hg_const_string_t)(worker)))
+MERCURY_GEN_PROC(updater_rpc_in_t, ((hg_const_string_t)(filename))((hg_const_string_t)(worker)))
 
 class UpdaterRPC {
 public:

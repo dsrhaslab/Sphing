@@ -33,7 +33,7 @@ UpdaterRPC::UpdaterRPC(Mercury_Engine* mercury_engine, Logger *debug_logger_) {
 
 UpdaterRPC::~UpdaterRPC() {
     HG_Deregister(this->mercury_engine->hg_class, this->hg_id);
-    _debug_write("RPC destroyed");
+    _debug_write("RPC Deregistered");
 }
 
 void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
@@ -50,8 +50,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
         mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
 
         updater_rpc_in_t input;
-        input.filename = (char *) malloc(sizeof(char)*(fi->get_name().length()+1));
-        snprintf(input.filename, fi->get_name().length()+1, "%s", fi->get_name().c_str());
+        input.filename = fi->get_name().c_str();
         input.worker = self_ip.c_str();
 
         _debug_write("Informing " + worker + " of file " + input.filename);
@@ -76,12 +75,14 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
   ret = HG_Get_input(handle, &input);
   assert(ret == HG_SUCCESS);
 
-  std::string file(input.filename);
-  std::string worker(input.worker);
+  const std::string file(input.filename);
+  const std::string worker(input.worker);
 
   _debug_write("Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
   //singleton->policy->update(worker, file);
+
+  HG_Free_input(handle, &input);
 
   return HG_SUCCESS;
 }
