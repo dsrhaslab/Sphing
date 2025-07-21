@@ -73,12 +73,13 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     pthread_cond_wait(&state->done_cond, &state->done_mutex);
 
-    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
-        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);
-
     /* decode response */
     state->Get_Output();
     ssize_t r = state->out.ret;
+
+    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
+        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker + 
+        " with output " + std::to_string(state->out.ret));
 
     delete state;
 
