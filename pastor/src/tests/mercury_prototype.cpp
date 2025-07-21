@@ -28,9 +28,9 @@ int main(int argc, char const *argv[]) {
 
     printf("Message: %s\n", buffer);
 
+    delete engine;
     delete updater_rpc;
     delete exchanger_rpc;
-    delete engine;
     delete logger;
     delete fi;
 }
