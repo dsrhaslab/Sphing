@@ -128,7 +128,7 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
                             0, state->out.ret, HG_OP_ID_IGNORE);
     assert(ret == HG_SUCCESS);
 
-    _debug_write("Bulk Transfer call survived");
+    //_debug_write("Bulk Transfer call survived");
 
     return HG_SUCCESS;
 
@@ -138,7 +138,7 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
 
 hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
-    _debug_write("Triggered Exchanger Handler");
+    //_debug_write("Triggered Exchanger Handler");
 
     auto sender = std::thread(&ExchangerRPC::sender, handle);
 
@@ -155,7 +155,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     ExchangerState* exchanger_state = (ExchangerState*)info->arg;
 
-    _debug_write("Got response");
+    //_debug_write("Got response");
 
     pthread_cond_signal(&exchanger_state->done_cond);
 
@@ -170,7 +170,7 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
     hg_return_t ret;
 
     ExchangerState *state = (ExchangerState *)info->arg;
-    _debug_write("Finished Sending File with ret " + std::to_string(state->out.ret));
+    //_debug_write("Finished Sending File with ret " + std::to_string(state->out.ret));
 
     ret = HG_Respond(state->handle, NULL, NULL, &state->out);
     assert(ret == HG_SUCCESS);
