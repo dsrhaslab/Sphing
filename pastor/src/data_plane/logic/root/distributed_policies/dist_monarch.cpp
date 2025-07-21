@@ -96,9 +96,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
   int offset = requested_size;
   int i = 0;
-  requested_size = requested_size + offset > fi->_get_size()
-                       ? fi->_get_size() - offset
-                       : requested_size;
+  ssize_t total_file_size = fi->_get_size();
   Messaging *messaging;
   if (use_mercury) {
     messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this, debug_logger);
@@ -106,27 +104,21 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
   }
 
-  char buf[requested_size];
-  while (requested_size > 0) {
+  while (offset < total_file_size) {
     ssize_t r = -3;
 
-    while (r != requested_size) {
-      r = messaging->send_exchange_request(worker, fi, buf, offset,
-                                           requested_size, debug_logger);
-
-      if (r < 0) { // significa que houve algum problema no exchange request
-        return;
-      }
+    while (r < 0) {
+      r = messaging->send_exchange_request(worker, fi, (*files_caching)[fi->get_name()].second + offset, offset,
+                                           total_file_size - offset, debug_logger);
     }
     {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
+      /* Lucena: Do not understand this logic */
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
       if (!b) {
-        memcpy((*files_caching)[fi->get_name()].second + offset, buf,
-               requested_size);
         // files_caching[fi->get_name()].first += requested_size;
-        i = (*files_caching)[fi->get_name()].first.load() + requested_size;
+        i = (*files_caching)[fi->get_name()].first.load() + r;
         (*files_caching)[fi->get_name()].first.exchange(i);
       }
     }
@@ -134,10 +126,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     if (b)
       break;
 
-    offset += requested_size;
-    requested_size = requested_size + offset > fi->_get_size()
-                         ? fi->_get_size() - offset
-                         : requested_size;
+    offset += r;
   }
 }
 
