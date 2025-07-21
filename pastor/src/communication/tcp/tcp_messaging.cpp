@@ -131,7 +131,6 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
     char buff[msg_size];
     received_size = recv(client, buff, msg_size, 0);
 
-    char buf[size];
     std::string file = std::string(buff);
     file = file.substr(0, received_size);
 
@@ -150,7 +149,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
 void TcpMessaging::sender(int client, std::string self_ip, std::string file,
                           int offset, int size, Policy *policy) {
-  char buf[size];
+  char *buf = (char *) malloc(sizeof(char) * size);
   auto r = policy->get_file(file, offset, size, buf);
   std::string debug_message = self_ip + ": Created File Sender: " + file + 
                               " offset " + std::to_string(offset) + " and size " + std::to_string(size);
@@ -176,6 +175,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
       break;
   }
   close(client);
+  free(buf);
 }
 
 ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
