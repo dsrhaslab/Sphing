@@ -72,7 +72,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
 
 void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::string debug_message = "[DistMonarchPolicy] " + self_ip + ": mem_prefetcher for file " + 
+  std::string debug_message = self_ip + ": mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
   debug_write(debug_message);
 
@@ -94,7 +94,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
     }
   }
 
-  int offset = requested_size;
+  ssize_t offset = requested_size;
   int i = 0;
   ssize_t total_file_size = fi->_get_size();
   Messaging *messaging;
