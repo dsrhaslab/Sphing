@@ -87,7 +87,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
 hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
 
-    //MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     /* create bulk_state for callbacks (needed to free after transfer) */
     ExchangerState *state = new ExchangerState(handle);
     assert(state);
@@ -104,9 +104,9 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     _debug_write("Sender — file " + file + " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size));
 
     state->buffer = calloc(1, requested_size * sizeof(char));
-    //state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
-    state->out.ret = 64;
-    snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go"); 
+    state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
+    /*state->out.ret = 64;
+    snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go"); */
     /* register local target buffer for bulk access */
     assert(state->out.ret > 0);
     const struct hg_info *hgi;
