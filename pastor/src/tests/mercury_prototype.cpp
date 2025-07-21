@@ -33,6 +33,7 @@ int main(int argc, char const *argv[]) {
         0, 
         1);
 
+    policy->set_metadata_container(new MetadataContainerService<FileInfo>());
     MercuryMessaging *singleton = MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
 
     FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, false);
