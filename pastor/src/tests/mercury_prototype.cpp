@@ -33,7 +33,7 @@ int main(int argc, char const *argv[]) {
         0, 
         1);
 
-    FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, false);
+    FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, true);
     MetadataContainerService<FileInfo> *metadata = new MetadataContainerService<FileInfo>();
     metadata->add_entry(0, fi);
     policy->set_metadata_container(metadata); 
