@@ -81,7 +81,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
         " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker + 
         " with output " + std::to_string(state->out.ret));
 
-    printf("Message recv: %s\n", result);
+    /*printf("Message recv: %s\n", result);*/
 
     delete state;
 
@@ -107,10 +107,10 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     _debug_write("Sender — file " + file + " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size));
 
     state->buffer = calloc(1, requested_size * sizeof(char));
-    /*state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);*/
-    state->out.ret = 64;
+    state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
+    /*state->out.ret = 64;
     snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go");
-    printf("Message sent: %s\n", state->buffer);
+    printf("Message sent: %s\n", state->buffer);*/
     /* register local target buffer for bulk access */
     assert(state->out.ret > 0);
     const struct hg_info *hgi;
