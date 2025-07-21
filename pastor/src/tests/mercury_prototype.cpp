@@ -1,4 +1,5 @@
 #include "src/communication/mercury/mercury_messaging.h"
+#include <thread>
 
 int main(int argc, char const *argv[]) {
 
@@ -24,9 +25,13 @@ int main(int argc, char const *argv[]) {
     FileInfo *fi = new FileInfo("/tmp/tmp", 1, 0, false);
 
     updater_rpc->run_RPC(workers, self_ip, fi);
-    ssize_t ret = exchanger_rpc->run_RPC(self_ip, server_ip, fi, 0, 64, buffer);
-
-    printf("Message: %s\nOutput: %ld\n", buffer, ret);
+    std::thread tid[30];
+    for (int i = 0; i < 30; i++) {
+        tid[i] = std::thread(&ExchangerRPC::run_RPC, exchanger_rpc, self_ip, server_ip, fi, 0, 64, buffer);
+    }
+    for (int i = 0; i < 30; i++) {
+        tid[i].join();
+    }
 
     delete engine;
     delete updater_rpc;
