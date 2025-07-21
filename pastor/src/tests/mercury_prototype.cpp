@@ -18,12 +18,6 @@ int main(int argc, char const *argv[]) {
     Logger *logger = new Logger();
     logger->configure_service(argv[3], 0);
 
-    Mercury_Engine *engine = new Mercury_Engine(std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + argv[1] + 
-    ":" + std::to_string(PORT), HG_TRUE, logger);
-
-    UpdaterRPC *updater_rpc = new UpdaterRPC(engine, logger);
-    ExchangerRPC *exchanger_rpc = new ExchangerRPC(engine, logger);
-
     int fd = open("/tmp/tmp", O_CREAT | O_RDWR | O_TRUNC);
     write(fd, buffer, 64);
 
@@ -39,22 +33,21 @@ int main(int argc, char const *argv[]) {
         0, 
         1);
 
-    MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
 
     FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, false);
 
-    updater_rpc->run_RPC(workers, self_ip, fi);
+    singleton->updater(policy);
+    singleton->exchanger(workers, self_ip, policy);
     std::thread tid[30];
+    singleton->inform_placement_to_workers(workers, self_ip, fi);
     for (int i = 0; i < 30; i++) {
-        tid[i] = std::thread(&ExchangerRPC::run_RPC, exchanger_rpc, self_ip, server_ip, fi, 0, 64, buffer);
+        tid[i] = std::thread(&MercuryMessaging::send_exchange_request, singleton, server_ip, fi, buffer, 0, 64, logger);
     }
     for (int i = 0; i < 30; i++) {
         tid[i].join();
     }
 
-    delete engine;
-    delete updater_rpc;
-    delete exchanger_rpc;
     delete logger;
     delete fi;
 }
