@@ -1,5 +1,7 @@
 #include "src/communication/mercury/mercury_messaging.h"
 #include <thread>
+#include "src/data_plane/logic/root/distributed_policies/dist_monarch.h"
+#include <boost/thread/shared_mutex.hpp>
 
 int main(int argc, char const *argv[]) {
 
@@ -22,7 +24,24 @@ int main(int argc, char const *argv[]) {
     UpdaterRPC *updater_rpc = new UpdaterRPC(engine, logger);
     ExchangerRPC *exchanger_rpc = new ExchangerRPC(engine, logger);
 
-    FileInfo *fi = new FileInfo("/tmp/tmp", 1, 0, false);
+    int fd = open("/tmp/tmp", O_CREAT | O_RDWR | O_TRUNC);
+    write(fd, buffer, 64);
+
+    DistMonarchPolicy *policy = new DistMonarchPolicy(
+        self_ip, 
+        workers, 
+        new boost::shared_mutex, 
+        new boost::shared_mutex, 
+        new std::map<std::string, 
+        std::pair<std::atomic_int, char *>>(), 
+        logger, 
+        new std::vector<std::vector<DataStorageDriver *>>(), 
+        0, 
+        1);
+
+    MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
+
+    FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, false);
 
     updater_rpc->run_RPC(workers, self_ip, fi);
     std::thread tid[30];
