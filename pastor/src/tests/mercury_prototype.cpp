@@ -33,16 +33,16 @@ int main(int argc, char const *argv[]) {
         0, 
         1);
 
-    policy->set_metadata_container(new MetadataContainerService<FileInfo>()); 
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
-
     FileInfo *fi = new FileInfo("/tmp/tmp", 64, 0, false);
+    MetadataContainerService<FileInfo> *metadata = new MetadataContainerService<FileInfo>();
+    metadata->add_entry(0, fi);
+    policy->set_metadata_container(metadata); 
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance(self_ip, workers, policy, logger);
 
     singleton->updater(policy);
     singleton->exchanger(workers, self_ip, policy);
     std::thread tid[30];
     singleton->inform_placement_to_workers(workers, self_ip, fi);
-    sleep(5);
     for (int i = 0; i < 30; i++) {
         tid[i] = std::thread(&MercuryMessaging::send_exchange_request, singleton, server_ip, fi, buffer, 0, 64, logger);
     }

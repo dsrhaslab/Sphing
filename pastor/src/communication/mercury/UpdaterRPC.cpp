@@ -53,7 +53,7 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
         input.filename = fi->get_name().c_str();
         input.worker = self_ip.c_str();
 
-        _debug_write("Informing " + worker + " of file " + input.filename);
+        _debug_write(self_ip + ": Informing " + worker + " of file " + input.filename);
         hg_return_t ret;
         ret = HG_Forward(handle, NULL, NULL, &input);
         assert(ret == 0);
