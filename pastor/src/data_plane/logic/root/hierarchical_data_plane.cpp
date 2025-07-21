@@ -407,7 +407,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);
-    //std::cerr << debug_message << std::endl;
+    // std::cerr << debug_message << std::endl;
     return 0;
   }
 
@@ -446,31 +446,18 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
     if (!found)
     {
-      if (distribution_policy->performs_eviction())
-      {
-        if (!from_worker_responsibility)
-        {
-          ssize_t r = distribution_policy->get_data_from_other_workers(
-              fi, offset, n, result);
-          if (r > 0)
-            return r;
-        }
-      }
-      else
-      {
-        ssize_t r = distribution_policy->get_data_from_other_workers(
-            fi, offset, n, result);
-        if (r > 0)
-        {
-          return r;
-        }
-      }
+      ssize_t r = distribution_policy->get_data_from_other_workers(
+          fi, offset, n, result);
+      if (r > 0)
+        return r;
     }
   }
-  if (true)
-  { // TODO: when using with cache, the
+  else
+  {
+    // TODO: when using with cache, the
     // condition must be:
     // if(from_worker_responsibility)
+    /* Lucena: Disagree: if the file is cached in a higher tier, the node has already cached it */
 
     std::string debug_message = self_ip + ": client reading from level " +
                                 std::to_string(storage_level) +
@@ -521,7 +508,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
   }
   return 0;
 }
-
 
 /*ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
@@ -1597,7 +1583,7 @@ Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
 void HierarchicalDataPlane::set_policy(std::string policy)
 {
-  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy; 
+  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy;
   std::cout << debug_message << std::endl;
   if (policy == "DistMonarch")
   {
