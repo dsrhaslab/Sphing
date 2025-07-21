@@ -24,9 +24,9 @@ int main(int argc, char const *argv[]) {
     FileInfo *fi = new FileInfo("/tmp/tmp", 1, 0, false);
 
     updater_rpc->run_RPC(workers, self_ip, fi);
-    exchanger_rpc->run_RPC(self_ip, server_ip, fi, 0, 64, buffer);
+    ssize_t ret = exchanger_rpc->run_RPC(self_ip, server_ip, fi, 0, 64, buffer);
 
-    printf("Message: %s\n", buffer);
+    printf("Message: %s\nOutput: %ld\n", buffer, ret);
 
     delete updater_rpc;
     delete exchanger_rpc;
