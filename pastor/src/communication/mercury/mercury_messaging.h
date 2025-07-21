@@ -20,7 +20,7 @@ private:
 protected:
   MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip,
     Policy *policy, Logger *debug_logger);
-  ~MercuryMessaging() {};
+  ~MercuryMessaging();
 
 public:
   hg_id_t rpc_updater_id;

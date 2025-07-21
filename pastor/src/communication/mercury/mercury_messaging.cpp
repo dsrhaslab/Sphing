@@ -77,3 +77,9 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
     ":" + std::to_string(PORT), HG_TRUE, debug_logger_);
 
 }
+
+MercuryMessaging::~MercuryMessaging() {
+  delete this->updater_rpc;
+  delete this->exchanger_rpc;
+  delete this->mercury_engine;
+}
