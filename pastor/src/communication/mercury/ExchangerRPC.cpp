@@ -140,9 +140,11 @@ hg_return_t ExchangerRPC::rpc_call(hg_handle_t handle) {
 
     //_debug_write("Triggered Exchanger Handler");
 
-    auto sender = std::thread(&ExchangerRPC::sender, handle);
+    /*auto sender = std::thread(&ExchangerRPC::sender, handle);
 
-    sender.detach();
+    sender.detach();*/
+
+    sender(handle);
 
     return HG_SUCCESS;
 }
