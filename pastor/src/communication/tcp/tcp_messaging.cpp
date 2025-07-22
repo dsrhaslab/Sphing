@@ -10,7 +10,7 @@
 #define EXCHANGER_PORT 50052
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[TcpMessaging] ") + msg)
+#define _debug_write(msg) debug_logger->_write(std::string("[TcpMessaging, ") + self_ip + "] " + msg)
 #endif
 
 void TcpMessaging::updater(Policy *policy) {

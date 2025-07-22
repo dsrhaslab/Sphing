@@ -8,7 +8,7 @@
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[DistMonarchPolicy] ") + msg)
+#define _debug_write(msg) debug_write(std::string("[DistMonarchPolicy, ") + self_ip + "] " + msg)
 #endif
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
