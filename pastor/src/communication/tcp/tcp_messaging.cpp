@@ -169,7 +169,6 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
     ssize_t res = recv(client, buf, size, 0);
     if (res < 0) {
       perror("reading");
-      exit(1);
     }
     if (!res)
       break;
