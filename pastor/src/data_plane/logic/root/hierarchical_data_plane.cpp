@@ -485,7 +485,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     {
       // std::cout << "valid placement" << std::endl;
       auto *f = new File(fi, offset, requested_size);
-      if (f->is_full_read())
+      if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
       {
         memcpy(f->get_content(), result, requested_size);
       }
