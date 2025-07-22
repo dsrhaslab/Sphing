@@ -10,7 +10,7 @@
 #define EXCHANGER_PORT 50052
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[TcpMessaging] ") + msg)
+#define _debug_write(msg) debug_logger->_write(std::string("[TcpMessaging, ") + self_ip + "] " + msg)
 #endif
 
 void TcpMessaging::updater(Policy *policy) {
@@ -169,7 +169,6 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
     ssize_t res = recv(client, buf, size, 0);
     if (res < 0) {
       perror("reading");
-      exit(1);
     }
     if (!res)
       break;

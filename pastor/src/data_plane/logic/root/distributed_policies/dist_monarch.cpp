@@ -7,6 +7,10 @@
 
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
+#ifndef _debug_write
+#define _debug_write(msg) debug_logger->_write(std::string("[DistMonarchPolicy, ") + self_ip + "] " + msg)
+#endif
+
 void DistMonarchPolicy::update(std::string worker, std::string file) {
   {
   if (worker_files_map.find(worker) == worker_files_map.end())
@@ -103,11 +107,15 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
   while (offset < total_file_size) {
     ssize_t r = -3;
-
-    while (r < 0) {
-      r = messaging->send_exchange_request(worker, fi, (*files_caching)[fi->get_name()].second + offset, offset,
+    
+    r = messaging->send_exchange_request(worker, fi, (*files_caching)[fi->get_name()].second + offset, offset,
                                            total_file_size - offset, debug_logger);
+    
+    if (r < 0) {
+      _debug_write("Mem Prefetcher error in request: " + strerror(errno));
+      return;
     }
+
     {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       /* Lucena: Do not understand this logic */
