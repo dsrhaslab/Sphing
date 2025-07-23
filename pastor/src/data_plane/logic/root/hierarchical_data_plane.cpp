@@ -14,6 +14,7 @@
 #include <boost/thread/shared_mutex.hpp>
 // #include <boost/version.hpp>
 
+#include "src/data_plane/logic/root/replication_module/naive_replication.h"
 #include "src/data_plane/logic/handlers/control_handler.h"
 #include "src/data_plane/logic/metadata/strict_file_info.h"
 #include "absl/strings/strip.h"

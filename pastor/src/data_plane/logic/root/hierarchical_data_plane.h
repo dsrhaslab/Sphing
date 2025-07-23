@@ -5,7 +5,6 @@
 #ifndef BASIC_CONTROLLER_H
 #define BASIC_CONTROLLER_H
 
-#include "src/data_plane/logic/root/replication_module/naive_replication.h"
 #include "../../../communication/mercury/mercury_messaging.h"
 #include "../../../communication/messaging.h"
 #include "../../../communication/tcp/tcp_messaging.h"
