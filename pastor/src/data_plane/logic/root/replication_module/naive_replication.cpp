@@ -88,7 +88,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       while (!b)
         b = ((*files_caching)
                  .emplace(fi->get_name(),
-                          std::pair<int, char *>(requested_size, new char[0])))
+                          std::pair<int, char *>(0, new char[0])))
                 .second;
     }
   }
