@@ -114,18 +114,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       return;
     }
 
-    {
-      boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
-      b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
-
-      if (!b) {
-        //  memcpy((*files_caching)[fi->get_name()].second + offset, buf, requested_size);
-        // files_caching[fi->get_name()].first += requested_size;
-        i = (*files_caching)[fi->get_name()].first.load() + r;
-        (*files_caching)[fi->get_name()].first.exchange(i);
-      }
-    }
-
     offset += r;
   }
 
@@ -134,6 +122,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
     if (b) {
       _debug_write("Finished prefetching and added to map");
+      (*files_caching)[fi->get_name()].first.exchange(offset);
       (*files_caching)[fi->get_name()].second = file;
     }
   }

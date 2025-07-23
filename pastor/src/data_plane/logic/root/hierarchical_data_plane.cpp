@@ -1599,6 +1599,7 @@ void HierarchicalDataPlane::set_policy(std::string policy)
         &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
         control_handler, USE_MERCURY);
   } else if (policy == "naive_rep") {
+    debug_write("Naive Replication started");
     distribution_policy = new NaiveReplication(
       self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger, this,
       &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
