@@ -12,12 +12,10 @@
 #endif
 
 void DistMonarchPolicy::update(std::string worker, std::string file) {
-  {
   if (worker_files_map.find(worker) == worker_files_map.end())
     worker_files_map.insert({worker, std::vector<std::string>()});
 
   worker_files_map[worker].push_back(file);
-  }
 }
 
 ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
@@ -118,7 +116,6 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
     {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
-      /* Lucena: Do not understand this logic */
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
       if (!b) {

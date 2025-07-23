@@ -392,6 +392,17 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
   return bytes_size;
 }
 
+void HierarchicalDataPlane::place(File *f, char *result) {
+  // std::cout << "valid placement" << std::endl;
+  if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
+  {
+    memcpy(f->get_content(), result, f->get_requested_size());
+  }
+  get_fs_driver(f->get_info()->get_storage_level())->open_descriptor(f->get_info(), O_RDWR, false, false);
+
+  control_handler->place(f);
+}
+
 // TODO needs to call a new read from fs to deal with
 // !has_shared_file_descriptor that accepts the fd.
 // TODO break this function in two (transparent and non-transparent)
@@ -407,7 +418,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                 " which goes beyond file size: " +
                                 std::to_string(fi->_get_size()) + " name: " + fi->get_name();
     debug_write(debug_message);
-    //std::cerr << debug_message << std::endl;
+    // std::cerr << debug_message << std::endl;
     return 0;
   }
 
@@ -448,7 +459,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     {
       ssize_t r = distribution_policy->get_data_from_other_workers(
           fi, offset, n, result);
-      if (r > 0) return r;
+      if (r > 0)
+        return r;
     }
   }
   // TODO: when using with cache, the
@@ -483,15 +495,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     if (control_handler->check_placement_validity(
             dynamic_cast<PlacedFileInfo *>(fi)))
     {
-      // std::cout << "valid placement" << std::endl;
-      auto *f = new File(fi, offset, requested_size);
-      if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
-      {
-        memcpy(f->get_content(), result, requested_size);
-      }
-      get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
-
-      control_handler->place(f);
+      auto *f = new File(fi, offset, read_status.return_value);
+      place(f, result);
     }
   }
   // TODO this mechanism needs to be added with prefetch + relaxed read
@@ -502,9 +507,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     check_close_phase(fi, requested_size, offset, storage_level);
   }
   return read_status.return_value;
-  
 }
-
 
 /*ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n,
@@ -1580,7 +1583,7 @@ Messaging *HierarchicalDataPlane::get_messaging() { return messaging; }
 
 void HierarchicalDataPlane::set_policy(std::string policy)
 {
-  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy; 
+  std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy;
   std::cout << debug_message << std::endl;
   if (policy == "DistMonarch")
   {

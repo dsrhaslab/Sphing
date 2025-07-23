@@ -190,6 +190,8 @@ public:
 
   int alloc_free_level(FileInfo *fi, int offset);
 
+  void place(File *f, char *result);
+
   Status<ssize_t> read_from_storage(bool client_req, File *f, int level);
   Status<ssize_t> read_from_storage(bool client_req, FileInfo *fi, char *result,
                                     uint64_t offset, size_t n, int level,
