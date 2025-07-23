@@ -1588,7 +1588,7 @@ void HierarchicalDataPlane::set_policy(std::string policy)
   if (policy == "DistMonarch")
   {
     distribution_policy = new DistMonarchPolicy(
-        self_ip, workers_ip, &worker_files_mutex, &erase_mutex, &files_caching, debug_logger,
+        self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
   else if (policy == "HVAC")
@@ -1597,5 +1597,9 @@ void HierarchicalDataPlane::set_policy(std::string policy)
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
         control_handler, USE_MERCURY);
+  } else if (policy == "naive_rep") {
+    distribution_policy = new NaiveReplication(
+      self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger, this,
+      &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
 }

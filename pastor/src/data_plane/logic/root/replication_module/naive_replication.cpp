@@ -133,12 +133,13 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
     b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
     if (b) {
+      _debug_write("Finished prefetching and added to map");
       (*files_caching)[fi->get_name()].second = file;
     }
   }
 
-  auto *f = new File(fi);
-  data_plane->place(f, file);
+  data_plane->place(new File(fi), file);
+  _debug_write("Placed file in NLS requested from peer: " + fi->get_name());
 
   if (!b) {
     delete[] file;
