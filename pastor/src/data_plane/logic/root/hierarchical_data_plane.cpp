@@ -452,6 +452,12 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       {
         memcpy(result, files_caching[fi->get_name()].second + offset,
                requested_size);
+        
+        std::string debug_message = "Found file " + fi->get_name() + 
+          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
+          std::to_string(files_caching[fi->get_name()].first);
+        debug_write(debug_message);
+        
         return requested_size;
       }
     }

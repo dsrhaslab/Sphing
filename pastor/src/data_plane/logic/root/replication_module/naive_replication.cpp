@@ -8,7 +8,7 @@
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication]") + msg)
+#define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication] ") + msg)
 #endif
 
 void NaiveReplication::update(std::string worker, std::string file) {
@@ -128,7 +128,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   }
 
   data_plane->place(new File(fi), file);
-  _debug_write("Placed file in NLS requested from peer: " + fi->get_name());
+  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   if (!b) {
     delete[] file;
