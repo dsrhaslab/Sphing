@@ -8,7 +8,7 @@
 #define MAX_FILE_SIZE 262372333 // biggest file size in TFRecords
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication, ") + self_ip + "] " + msg)
+#define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication]") + msg)
 #endif
 
 void NaiveReplication::update(std::string worker, std::string file) {
@@ -41,7 +41,7 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
           } else {
             messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
           }
-          std::string debug_message_3 = self_ip + ": sending exchange request: " + 
+          std::string debug_message_3 = "sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
                                         " and size " + std::to_string(requested_size) + 
                                         " to worker " + worker;
@@ -71,7 +71,7 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
 
 void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::string debug_message = self_ip + ": mem_prefetcher for file " + 
+  std::string debug_message = "mem_prefetcher for file " + 
                               fi->get_name() + " located at worker " + worker;
   debug_write(debug_message);
 
