@@ -71,14 +71,17 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
 
 void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
-  std::string debug_message = "mem_prefetcher for file " + 
-                              fi->get_name() + " located at worker " + worker;
-  debug_write(debug_message);
+  _debug_write("mem_prefetcher for file " + 
+                fi->get_name() + " located at worker " + worker);
 
   char *file;
-  do {
-    file = new char[MAX_FILE_SIZE];
-  } while(file == NULL || file == nullptr);
+  
+  file = new char[MAX_FILE_SIZE];
+  if (file == NULL || file == nullptr) {
+    _debug_write("Prefetcher failed to allocate space - " + strerror(errno));
+    return;
+  }
+
   memcpy(file, result, requested_size);
   bool b = false;
 
@@ -120,8 +123,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
     b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
-    if (b) {
-      _debug_write("Finished prefetching and added to map");
+    if (!b) {
+      _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
       (*files_caching)[fi->get_name()].first.exchange(offset);
       (*files_caching)[fi->get_name()].second = file;
     }
@@ -130,7 +133,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   data_plane->place(new File(fi), file);
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
-  if (!b) {
+  if (b) {
     delete[] file;
   }
 }
