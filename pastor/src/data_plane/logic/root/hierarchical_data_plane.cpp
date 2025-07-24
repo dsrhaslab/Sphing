@@ -424,9 +424,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     return 0;
   }
 
-  bool from_worker_responsibility =
-      distribution_policy->should_store_file(self_ip, fi);
-
   // it's crucial that we always use this storage_level "snapshot" since it can
   // be changes in parallel
   int storage_level = fi->get_storage_level();
@@ -441,36 +438,36 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
    * It looks like the level of the file is not updated when added to another node.
    * Works by not changing the level when in another node, so checks prefetch.
    **/
+
+   bool found = false;
+   {
+     boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
+
+     found = files_caching.find(fi->get_name()) != files_caching.end();
+     if (found && files_caching[fi->get_name()].first > offset)
+     {
+       memcpy(result, files_caching[fi->get_name()].second + offset,
+              requested_size);
+       
+       std::string debug_message = "Found file " + fi->get_name() + 
+         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
+         std::to_string(files_caching[fi->get_name()].first);
+       debug_write(debug_message);
+
+       return requested_size;
+     } else if (found) {
+       std::string debug_message = "Found but not returned file " + fi->get_name() + 
+         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
+         std::to_string(files_caching[fi->get_name()].first);  
+     }
+   }
+
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
   {
-    bool found = false;
-    {
-      boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
-
-      found = files_caching.find(fi->get_name()) != files_caching.end();
-      if (found && files_caching[fi->get_name()].first > offset)
-      {
-        memcpy(result, files_caching[fi->get_name()].second + offset,
-               requested_size);
-        
-        std::string debug_message = "Found file " + fi->get_name() + 
-          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
-          std::to_string(files_caching[fi->get_name()].first);
-        debug_write(debug_message);
-
-        return requested_size;
-      } else if (found) {
-        std::string debug_message = "Found but not returned file " + fi->get_name() + 
-          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
-          std::to_string(files_caching[fi->get_name()].first);  
-      }
-    }
-
     ssize_t r = distribution_policy->get_data_from_other_workers(
         fi, offset, n, result);
     if (r > 0)
       return r;
-
   }
   // TODO: when using with cache, the
   // condition must be:
