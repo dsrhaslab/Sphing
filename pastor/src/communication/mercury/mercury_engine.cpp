@@ -99,6 +99,24 @@ void* Mercury_Engine::hg_progress_fn(void* foo) {
     return (NULL);
 }
 
+const char *Mercury_Engine::addr_to_string(hg_class_t *hg_class, hg_addr_t addr) {
+    hg_return_t ret;
+    hg_size_t buf_size = 64;
+    char *buf = (char *) malloc(sizeof(char)*buf_size);
+    ret = HG_Addr_to_string(hg_class, buf, &buf_size, addr);
+    assert(ret == HG_SUCCESS);
+    return buf;
+}
+
+const char *Mercury_Engine::addr_to_string(hg_addr_t addr) {
+    hg_return_t ret;
+    hg_size_t buf_size = 64;
+    char *buf = (char *) malloc(sizeof(char)*buf_size);
+    ret = HG_Addr_to_string(this->hg_class, buf, &buf_size, addr);
+    assert(ret == HG_SUCCESS);
+    return buf;
+}
+
 void Mercury_Engine::print_self_addr(void) {
     hg_return_t ret;
     hg_addr_t   addr;

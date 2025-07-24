@@ -104,8 +104,6 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     offset = state->in.offset;
     requested_size = state->in.requested_size;
 
-    _debug_write("Sender — file " + file + " at offset " + std::to_string(offset) + " of size " + std::to_string(requested_size));
-
     state->buffer = calloc(1, requested_size * sizeof(char));
     state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
     /*state->out.ret = 64;
@@ -116,6 +114,10 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     const struct hg_info *hgi;
     hgi = HG_Get_info(handle);
     assert(hgi);
+
+    _debug_write("Sender to worker " + Mercury_Engine::addr_to_string(hgi->hg_class, hgi->addr) + 
+        " — file " + file + " at offset " + std::to_string(offset) + " of size " + 
+        std::to_string(requested_size));
 
     /* register buffer for rdma/bulk access by server */
     ret = HG_Bulk_create(hgi->hg_class,

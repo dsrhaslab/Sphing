@@ -31,6 +31,8 @@ class Mercury_Engine {
     hg_return_t address_lookup(const char* server_address_string, hg_addr_t* hg_server_address);
     hg_return_t create_hg_handler(hg_addr_t hg_server_address, hg_id_t hg_id, hg_handle_t* handle);
     hg_return_t create_bulk_hg_handler(void* data, hg_size_t size, uint8_t flags, hg_bulk_t* bulk_handle);
+    const char *addr_to_string(hg_addr_t addr);
+    static const char *addr_to_string(hg_class_t *hg_class, hg_addr_t addr);
 
     hg_context_t* hg_context;
     hg_class_t*   hg_class;
