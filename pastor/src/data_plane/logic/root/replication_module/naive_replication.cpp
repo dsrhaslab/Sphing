@@ -74,9 +74,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   _debug_write("mem_prefetcher for file " + 
                 fi->get_name() + " located at worker " + worker);
 
-  char *file;
-  
-  file = new char[MAX_FILE_SIZE];
+  char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
     _debug_write("Prefetcher failed to allocate space - " + strerror(errno));
     return;

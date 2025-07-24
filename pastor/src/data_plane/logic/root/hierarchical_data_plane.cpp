@@ -299,6 +299,7 @@ int HierarchicalDataPlane::close(int fildes)
     boost::unique_lock<boost::shared_mutex> lock_map(erase_mutex);
     if ((files_caching.find(fi->get_name()) != files_caching.end()))
     {
+      debug_write("Remove file " + fi->get_name() + " from prefetch map.");
       delete[] files_caching[fi->get_name()].second;
       int x = files_caching.erase(fi->get_name());
     }
@@ -446,9 +447,8 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     {
       boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
 
-      found = files_caching.find(fi->get_name()) != files_caching.end() &&
-              files_caching[fi->get_name()].first > offset;
-      if (found)
+      found = files_caching.find(fi->get_name()) != files_caching.end();
+      if (found && files_caching[fi->get_name()].first > offset)
       {
         memcpy(result, files_caching[fi->get_name()].second + offset,
                requested_size);
@@ -457,8 +457,12 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
           " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
           std::to_string(files_caching[fi->get_name()].first);
         debug_write(debug_message);
-        
+
         return requested_size;
+      } else if (found) {
+        std::string debug_message = "Found but not returned file " + fi->get_name() + 
+          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
+          std::to_string(files_caching[fi->get_name()].first);  
       }
     }
 
@@ -497,6 +501,10 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
 
   if (read_status.state == SUCCESS)
   {
+    debug_message = "Finished reading from level " + std::to_string(storage_level) +
+                  " file " + fi->get_name() + " with offset: " + std::to_string(offset) +
+                  " and returned size " + std::to_string(read_status.return_value);
+    debug_write(debug_message);
     // MODULAR: for HVAC, if it cannot be placed, then an eviction is made to
     // free space
     if (control_handler->check_placement_validity(
