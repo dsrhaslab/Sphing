@@ -110,7 +110,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                                            total_file_size - offset, debug_logger);
     
     if (r < 0) {
-      _debug_write("Mem Prefetcher error in request: " + strerror(errno));
+      _debug_write("mem_prefetcher error in request: " + strerror(errno));
       return;
     }
 
