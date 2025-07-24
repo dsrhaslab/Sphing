@@ -466,20 +466,18 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       }
     }
 
-    if (!found)
-    {
-      ssize_t r = distribution_policy->get_data_from_other_workers(
-          fi, offset, n, result);
-      if (r > 0)
-        return r;
-    }
+    ssize_t r = distribution_policy->get_data_from_other_workers(
+        fi, offset, n, result);
+    if (r > 0)
+      return r;
+      
   }
   // TODO: when using with cache, the
   // condition must be:
   // if(from_worker_responsibility)
   /* Lucena: Disagree: if the file is cached in a higher tier, the node has already cached it */
 
-  std::string debug_message = self_ip + ": client reading from level " +
+  std::string debug_message = "Reading from level " +
                               std::to_string(storage_level) +
                               " file " + fi->get_name() +
                               " with offset: " + std::to_string(offset) +
