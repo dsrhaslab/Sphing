@@ -470,7 +470,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
         fi, offset, n, result);
     if (r > 0)
       return r;
-      
+
   }
   // TODO: when using with cache, the
   // condition must be:
@@ -511,6 +511,12 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       auto *f = new File(fi, offset, read_status.return_value);
       place(f, result);
     }
+  } else {
+    debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
+                  " returned size " + std::to_string(read_status.return_value) + " returned message " +
+                  std::to_string(read_status.state);
+    debug_write(debug_message);
+    
   }
   // TODO this mechanism needs to be added with prefetch + relaxed read
   // Close check phase. Transparent uses the close method for this.
