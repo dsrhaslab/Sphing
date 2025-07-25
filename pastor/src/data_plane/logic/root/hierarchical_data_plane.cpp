@@ -399,6 +399,8 @@ void HierarchicalDataPlane::place(File *f, char *result) {
   if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
   {
     memcpy(f->get_content(), result, f->get_requested_size());
+    debug_write("File " + f->get_filename() + " was full read with requested size " + 
+                std::to_string(f->get_requested_size()));
   }
   get_fs_driver(f->get_info()->get_storage_level())->open_descriptor(f->get_info(), O_RDWR, false, false);
 
@@ -439,7 +441,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
    * Works by not changing the level when in another node, so checks prefetch.
    **/
 
-   bool found = false;
+   bool found;
    {
      boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
 

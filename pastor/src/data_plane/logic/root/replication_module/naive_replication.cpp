@@ -119,6 +119,9 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
+  data_plane->place(new File(fi), file);
+  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
+
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
@@ -128,9 +131,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       (*files_caching)[fi->get_name()].second = file;
     }
   }
-
-  data_plane->place(new File(fi), file);
-  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   if (!is_file_in_prefetch_map) {
     delete[] file;
