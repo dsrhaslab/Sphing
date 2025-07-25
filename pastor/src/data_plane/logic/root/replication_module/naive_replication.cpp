@@ -1,7 +1,7 @@
 #include "naive_replication.h"
 #include "src/communication/mercury/mercury_messaging.h"
-#include "src/communication/messaging.h"
 #include "src/communication/tcp/tcp_messaging.h"
+#include "src/communication/messaging.h"
 #include "src/data_plane/logic/root/storage_drivers/data_storage_driver.h"
 #include <thread>
 
