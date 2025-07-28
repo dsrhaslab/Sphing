@@ -119,7 +119,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
       if (!b) {
-        // memcpy((*files_caching)[fi->get_name()].second + offset, file, requested_size);
+        memcpy((*files_caching)[fi->get_name()].second + offset, file, requested_size);
         // files_caching[fi->get_name()].first += requested_size;
         i = (*files_caching)[fi->get_name()].first.load() + r;
         (*files_caching)[fi->get_name()].first.exchange(i);
