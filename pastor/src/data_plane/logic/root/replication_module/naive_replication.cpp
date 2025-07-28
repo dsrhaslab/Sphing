@@ -84,7 +84,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   memcpy(file->get_content(), result, requested_size);
   bool is_file_in_prefetch_map = false;
 
-  {
+  /*{
     boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
     
@@ -94,7 +94,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                         std::pair<int, char *>(0, new char[MAX_FILE_SIZE])))
               .second;
     }
-  }
+  }*/
 
   ssize_t offset = requested_size;
   int i = 0;
@@ -120,7 +120,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
-  {
+  /*{
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
     if (is_file_in_prefetch_map) {
@@ -129,7 +129,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       memcpy((*files_caching)[fi->get_name()].second, file->get_content(), total_file_size);
       //(*files_caching)[fi->get_name()].second = file->get_content();
     }
-  }
+  }*/
   
   data_plane->place(file, file->get_content());
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");

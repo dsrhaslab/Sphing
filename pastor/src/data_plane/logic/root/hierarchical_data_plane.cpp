@@ -398,12 +398,12 @@ void HierarchicalDataPlane::place(File *f, char *result) {
 
   if (control_handler->check_placement_validity(
     dynamic_cast<PlacedFileInfo *>(f->get_info()))) {
-    if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
+    /*if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
     {
-      //memcpy(f->get_content(), result, f->get_requested_size());
+      memcpy(f->get_content(), result, f->get_requested_size());
       debug_write("File " + f->get_filename() + " was full read with requested size " + 
                   std::to_string(f->get_requested_size()));
-    }
+    }*/
     get_fs_driver(f->get_info()->get_storage_level())->open_descriptor(f->get_info(), O_RDWR, false, false);
 
     control_handler->place(f);
