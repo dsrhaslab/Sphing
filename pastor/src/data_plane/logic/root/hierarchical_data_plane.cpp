@@ -493,6 +493,7 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
       is_file_system(storage_level))
   {
     check_open_phase(fi, storage_level);
+    debug_write("DEBUG! SHAREABLE FILE DESCRIPTORS");
   }
   Status<ssize_t> read_status = read_from_storage(
       true, fi, result, offset, requested_size, storage_level, _64_option);
