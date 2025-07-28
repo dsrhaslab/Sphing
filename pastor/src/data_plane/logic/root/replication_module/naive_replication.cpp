@@ -109,7 +109,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
     
     r = messaging->send_exchange_request(worker, fi, file + offset, offset,
-                                           total_file_size - offset, debug_logger);
+                                           requested_size, debug_logger);
     
     if (r < 0) {
       _debug_write("mem_prefetcher error in request: " + strerror(errno));
@@ -119,8 +119,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
-  data_plane->place(new File(fi), file);
-  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
+  //data_plane->place(new File(fi), file);
+  //_debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
