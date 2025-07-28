@@ -119,8 +119,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
-  data_plane->place(new File(fi), file);
-  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
+  //data_plane->place(new File(fi), file);
+  //_debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
