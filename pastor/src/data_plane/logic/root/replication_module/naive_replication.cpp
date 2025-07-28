@@ -109,7 +109,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
     
     r = messaging->send_exchange_request(worker, fi, file + offset, offset,
-                                           requested_size, debug_logger);
+                                           total_file_size - offset, debug_logger);
     
     if (r < 0) {
       _debug_write("mem_prefetcher error in request: " + strerror(errno));
