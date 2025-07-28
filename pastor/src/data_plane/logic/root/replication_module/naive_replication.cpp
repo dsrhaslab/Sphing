@@ -74,13 +74,14 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   _debug_write("mem_prefetcher for file " + 
                 fi->get_name() + " located at worker " + worker);
 
-  char *file = new char[MAX_FILE_SIZE];
+  File *file = new File(fi);
+  /*char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
     _debug_write("Prefetcher failed to allocate space - " + strerror(errno));
     return;
-  }
+  }*/
 
-  memcpy(file, result, requested_size);
+  memcpy(file->get_content(), result, requested_size);
   bool is_file_in_prefetch_map = false;
 
   {
@@ -108,7 +109,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   while (offset < total_file_size) {
     ssize_t r = -3;
     
-    r = messaging->send_exchange_request(worker, fi, file + offset, offset,
+    r = messaging->send_exchange_request(worker, fi, file->get_content() + offset, offset,
                                            total_file_size - offset, debug_logger);
     
     if (r < 0) {
@@ -119,8 +120,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
-  //data_plane->place(new File(fi), file);
-  //_debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
+  data_plane->place(file, file->get_content());
+  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
@@ -128,13 +129,13 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     if (is_file_in_prefetch_map) {
       _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
       (*files_caching)[fi->get_name()].first.exchange(offset);
-      (*files_caching)[fi->get_name()].second = file;
+      (*files_caching)[fi->get_name()].second = file->get_content();
     }
   }
 
   if (!is_file_in_prefetch_map) {
     _debug_write("Destroyed file because not present in map");
-    delete[] file;
+    delete file;
   }
 }
 
