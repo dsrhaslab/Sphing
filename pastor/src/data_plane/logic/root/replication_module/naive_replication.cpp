@@ -91,7 +91,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     while (!is_file_in_prefetch_map) {
       is_file_in_prefetch_map = ((*files_caching)
                 .emplace(fi->get_name(),
-                        std::pair<int, char *>(0, new char[0])))
+                        std::pair<int, char *>(0, new char[MAX_FILE_SIZE])))
               .second;
     }
   }
