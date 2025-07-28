@@ -106,7 +106,7 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
   while (offset < total_file_size) {
     ssize_t r = -3;
     
-    r = messaging->send_exchange_request(worker, fi, (*files_caching)[fi->get_name()].second + offset, offset,
+    r = messaging->send_exchange_request(worker, fi, file, offset,
                                            total_file_size - offset, debug_logger);
     
     if (r < 0) {
@@ -116,11 +116,10 @@ void DistMonarchPolicy::mem_prefetcher(std::string worker, char *result,
 
     {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
-      /* Lucena: Do not understand this logic */
       b = (*files_caching).find(fi->get_name()) == (*files_caching).end();
 
       if (!b) {
-        //  memcpy((*files_caching)[fi->get_name()].second + offset, buf, requested_size);
+        //memcpy((*files_caching)[fi->get_name()].second + offset, file, requested_size);
         // files_caching[fi->get_name()].first += requested_size;
         i = (*files_caching)[fi->get_name()].first.load() + r;
         (*files_caching)[fi->get_name()].first.exchange(i);
