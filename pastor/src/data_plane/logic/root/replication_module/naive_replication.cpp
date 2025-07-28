@@ -120,23 +120,24 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     offset += r;
   }
 
-  data_plane->place(file, file->get_content());
-  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
-
   {
     boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
     if (is_file_in_prefetch_map) {
       _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
       (*files_caching)[fi->get_name()].first.exchange(offset);
-      (*files_caching)[fi->get_name()].second = file->get_content();
+      memcpy((*files_caching)[fi->get_name()].second, file->get_content(), total_file_size);
+      //(*files_caching)[fi->get_name()].second = file->get_content();
     }
   }
+  
+  data_plane->place(file, file->get_content());
+  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
-  if (!is_file_in_prefetch_map) {
+  /*if (!is_file_in_prefetch_map) {
     _debug_write("Destroyed file because not present in map");
     delete file;
-  }
+  }*/
 }
 
 FileSystemDriver *NaiveReplication::get_fs_driver(int level) {
