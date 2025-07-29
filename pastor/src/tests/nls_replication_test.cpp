@@ -18,7 +18,7 @@ int main(int argc, const char* argv[]) {
     char buf[message.length()];
 
     int fd = open(file.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0666);
-    write(fd, message.c_str(), message.length());
+    pwrite(fd, message.c_str(), message.length(), 0);
     
     fd = open(file.c_str(), O_RDONLY);
 
