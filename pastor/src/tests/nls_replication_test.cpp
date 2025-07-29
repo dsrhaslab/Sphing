@@ -1,6 +1,10 @@
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <string>
+#include <string.h>
+
+using namespace std;
 
 int main(int argc, const char* argv[]) {
 
@@ -10,17 +14,24 @@ int main(int argc, const char* argv[]) {
     }
 
     char buf[64];
+    string file = string("/projects/I20240002/andrelucena/test.txt");
+    string message = string("Teste carlos para de me dar fucking gaslight.");
 
-    if (argv[1] == "false") {
-        int fd = open("/projects/I20240002/andrelucena/test.txt", O_RDONLY);
+    int fd = open(file.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0666);
+    write(fd, message.c_str(), message.length());
+    
+    fd = open(file.c_str(), O_RDONLY);
+
+    if (argv[1] == std::string("false")) {
         read(fd, buf, 64);
         printf("Base read: %s", buf);
+        close(fd);
     } else {
         sleep(10);
-        int fd = open("/projects/I20240002/andrelucena/test.txt", O_RDONLY);
         read(fd, buf, 64);
         printf("Replicator read from peer: %s", buf);
         read(fd, buf, 64);
         printf("Replicator read from NLS: %s", buf);
+        close(fd);
     }
 }
