@@ -96,8 +96,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
   }*/
 
-  ssize_t offset = requested_size;
   int i = 0;
+  ssize_t offset = requested_size;
   ssize_t total_file_size = fi->_get_size();
   Messaging *messaging;
   if (use_mercury) {
@@ -109,6 +109,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   while (offset < total_file_size) {
     ssize_t r = -3;
     
+    requested_size = requested_size <= total_file_size - offset ? requested_size : total_file_size - offset;
     r = messaging->send_exchange_request(worker, fi, file->get_content() + offset, offset,
                                            requested_size, debug_logger);
     
