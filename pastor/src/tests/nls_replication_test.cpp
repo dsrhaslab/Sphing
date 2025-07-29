@@ -24,15 +24,15 @@ int main(int argc, const char* argv[]) {
 
     if (std::string(argv[1]) == std::string("false")) {
         read(fd, buf, 64);
-        printf("Base read: %s", buf);
+        printf("Base read: %s\n", buf);
         close(fd);
         while(1) {}
     } else {
         sleep(10);
         read(fd, buf, 64);
-        printf("Replicator read from peer: %s", buf);
+        printf("Replicator read from peer: %s\n", buf);
         read(fd, buf, 64);
-        printf("Replicator read from NLS: %s", buf);
+        printf("Replicator read from NLS: %s\n", buf);
         close(fd);
     }
 }
