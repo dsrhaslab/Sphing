@@ -13,9 +13,9 @@ int main(int argc, const char* argv[]) {
         return -1;
     }
 
-    char buf[64];
     string file = string("/projects/I20240002/andrelucena/tests/test.txt");
     string message = string("Teste carlos para de me dar fucking gaslight.");
+    char buf[message.length()];
 
     int fd = open(file.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0666);
     write(fd, message.c_str(), message.length());
@@ -23,15 +23,16 @@ int main(int argc, const char* argv[]) {
     fd = open(file.c_str(), O_RDONLY);
 
     if (std::string(argv[1]) == std::string("false")) {
-        read(fd, buf, 64);
+        pread(fd, buf, message.length(), 0);
         printf("Base read: %s\n", buf);
         close(fd);
         while(1) {}
     } else {
         sleep(10);
-        read(fd, buf, 64);
+        pread(fd, buf, message.length(), 0);
         printf("Replicator read from peer: %s\n", buf);
-        read(fd, buf, 64);
+        sleep(10);
+        pread(fd, buf, message.length(), 0);
         printf("Replicator read from NLS: %s\n", buf);
         close(fd);
     }
