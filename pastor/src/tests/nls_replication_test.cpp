@@ -22,10 +22,11 @@ int main(int argc, const char* argv[]) {
     
     fd = open(file.c_str(), O_RDONLY);
 
-    if (argv[1] == std::string("false")) {
+    if (std::string(argv[1]) == std::string("false")) {
         read(fd, buf, 64);
         printf("Base read: %s", buf);
         close(fd);
+        while(1) {}
     } else {
         sleep(10);
         read(fd, buf, 64);
