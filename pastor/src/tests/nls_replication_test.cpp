@@ -14,7 +14,7 @@ int main(int argc, const char* argv[]) {
     }
 
     char buf[64];
-    string file = string("/projects/I20240002/andrelucena/test.txt");
+    string file = string("/projects/I20240002/andrelucena/tests/test.txt");
     string message = string("Teste carlos para de me dar fucking gaslight.");
 
     int fd = open(file.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0666);
