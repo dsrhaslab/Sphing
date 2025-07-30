@@ -507,8 +507,6 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                   " and returned size " + std::to_string(read_status.return_value);
     debug_write(debug_message);
 
-    debug_write("Reading, result buf has the following content: " + std::string(result));
-
     auto *f = new File(fi, offset, requested_size);
     place(f, result, storage_level, fi, requested_size);
 
