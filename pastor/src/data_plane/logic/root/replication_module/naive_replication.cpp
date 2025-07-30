@@ -153,8 +153,8 @@ FileSystemDriver *NaiveReplication::get_fs_driver(int level) {
 ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
                                     char *buf) {
   auto *fi = metadata_container->get_metadata(file);
-  auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
+  /*auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   int fd;
 
   if (fcntl(fi->get_file_descriptor(fi->get_storage_level()), F_GETFD) == 0) {
@@ -176,7 +176,13 @@ ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
     debug_write(debug_message);
   }
 
-  return r;
+  return r;*/
+
+  Status<ssize_t> read_status = data_plane->read_from_storage(
+    true, fi, buf, offset, size, fi->get_storage_level(), false);
+
+  return read_status.return_value;
+  
 }
 
 std::vector<std::string>
