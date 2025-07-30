@@ -23,8 +23,8 @@ int main(int argc, const char* argv[]) {
     if (std::string(argv[1]) == std::string("false")) {
         pread(fd, buf, message.length(), 0);
         printf("Base read: %s\n", buf);
-        close(fd);
         while(1) {}
+        close(fd);
     } else {
         sleep(10);
         pread(fd, buf, message.length(), 0);
