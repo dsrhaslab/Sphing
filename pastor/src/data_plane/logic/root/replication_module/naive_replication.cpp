@@ -132,7 +132,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
   }*/
   
-  data_plane->place(file, file->get_content());
+  data_plane->place(file, file->get_content(), fi->get_storage_level(), fi, requested_size);
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   /*if (!is_file_in_prefetch_map) {
