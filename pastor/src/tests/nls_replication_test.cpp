@@ -17,7 +17,7 @@ int main(int argc, const char* argv[]) {
     string message = string("Teste carlos para de me dar fucking gaslight.");
     char buf[message.length()];
 
-    int fd = open(file.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
+    int fd = open(file.c_str(), O_CREAT | O_RDWR, 0666);
     sleep(5);
 
     if (std::string(argv[1]) == std::string("false")) {
