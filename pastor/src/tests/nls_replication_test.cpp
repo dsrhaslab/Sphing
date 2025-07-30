@@ -18,9 +18,10 @@ int main(int argc, const char* argv[]) {
     char buf[message.length()];
 
     int fd = open(file.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
-    pwrite(fd, message.c_str(), message.length(), 0);
+    sleep(5);
 
     if (std::string(argv[1]) == std::string("false")) {
+        pwrite(fd, message.c_str(), message.length(), 0);
         pread(fd, buf, message.length(), 0);
         printf("Base read: %s\n", buf);
         while(1) {}
