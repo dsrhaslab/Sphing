@@ -29,8 +29,8 @@ int main(int argc, const char* argv[]) {
         pwrite(fd, message.c_str(), message.length(), 0);
         pwrite(fd2, message2.c_str(), message2.length(), 0);
         pread(fd, buf, message.length(), 0);
-        printf("Base buf2_halfad 1: %s\n", buf);
-        pread(fd2, buf2, message2.length()/2, 0);
+        printf("Base read 1: %s\n", buf);
+        pread(fd2, buf2_half, message2.length()/2, 0);
         printf("Base half-read 2: %s\n", buf2_half);
         while(1) {}
         close(fd);
