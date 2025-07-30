@@ -18,6 +18,6 @@ data_plane:
 metadata_container:
   epochs: "3"
   shuffling: "true"
-home_dir: "/tmp/middleware_output"
+home_dir: "/projects/I20240002/andrelucena/middleware_output"
 debug: "true"
-policy: "HVAC"
+policy: "naive_rep"
