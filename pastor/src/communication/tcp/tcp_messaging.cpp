@@ -269,6 +269,8 @@ void TcpMessaging::inform_placement_to_workers(
       std::string debug_message = "Sender " + self_ip + " informs the placement of file " 
       + fi->get_name() + " to worker " + worker_ip;
       _debug_write(debug_message);
+    } else {
+      _debug_write("Error connecting to worker: " + strerror(errno));
     }
     close(client);
   }
