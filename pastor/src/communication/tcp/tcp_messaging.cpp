@@ -156,6 +156,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   _debug_write(debug_message);
 
   ssize_t sent = -1;
+  _debug_write("Sender, sending buf has the following content: " + buf);
   if (r > 0)
     sent = send(client, buf, r, 0);
   else {
