@@ -158,6 +158,7 @@ ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
   auto *fi = metadata_container->get_metadata(file);
   Status<ssize_t> read_status = data_plane->read_from_storage(
     true, fi, buf, offset, size, fi->get_storage_level(), false);
+    
   /*auto m_pread = (libc_pread_t)dlsym(RTLD_NEXT, "pread");
   ssize_t r;
   int fd;
