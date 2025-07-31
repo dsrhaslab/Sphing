@@ -248,7 +248,7 @@ void TcpMessaging::inform_placement_to_workers(
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
-      std::cout << "Error creating socket" << std::endl;
+      _debug_write("Error creating socket: " + strerror(errno));
       exit(1);
     }
     int port_server = UPDATER_PORT;
