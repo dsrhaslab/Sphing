@@ -30,7 +30,7 @@ int main(int argc, const char* argv[]) {
         pwrite(fd2, message2.c_str(), message2.length(), 0);
         pread(fd, buf, message.length(), 0);
         printf("Base read 1: %s\n", buf);
-        pread(fd2, buf2_half, message2.length()/2, 0);
+        pread(fd2, buf2_half, 1, 0);
         buf2_half[message2.length()/2] = '\0';
         printf("Base half-read 2: %s\n", buf2_half);
         while(1) {}
@@ -44,7 +44,7 @@ int main(int argc, const char* argv[]) {
         pread(fd, buf, message.length(), 0);
         printf("Replicator read 1 from NLS: %s\n", buf);
         sleep(10);
-        pread(fd2, buf2_half, message2.length()/2, 0);
+        pread(fd2, buf2_half, 1, 0);
         buf2_half[message2.length()/2] = '\0';
         printf("Replicator half-read 2 from peer: %s\n", buf2_half);
         sleep(10);
