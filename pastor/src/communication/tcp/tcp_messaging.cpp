@@ -111,7 +111,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
                         (socklen_t *)&c_size);
 
     if (client == -1) {
-      _debug_write("accept_exchanger " + strerror(errno));
+      _debug_write("Error: accept_exchanger " + strerror(errno));
       continue;
     }
 
@@ -169,7 +169,7 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   for (;;) {
     ssize_t res = recv(client, buf, size, 0);
     if (res < 0) {
-      perror("reading");
+      _debug_write("Error: reading " + strerror(errno));
     }
     if (!res)
       break;
