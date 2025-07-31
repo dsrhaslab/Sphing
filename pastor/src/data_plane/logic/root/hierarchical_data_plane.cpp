@@ -394,16 +394,11 @@ ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
   return bytes_size;
 }
 
-void HierarchicalDataPlane::place(File *f, char *result, int storage_level, FileInfo *fi, size_t requested_size) {
+void HierarchicalDataPlane::place(File *f, int storage_level, FileInfo *fi) {
 
   if (control_handler->check_placement_validity(
     dynamic_cast<PlacedFileInfo *>(fi))) {
-    if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
-    {
-      memcpy(f->get_content(), result, requested_size);
-      debug_write("File " + f->get_filename() + " was full read with requested size " + 
-                  std::to_string(requested_size));
-    }
+    
     get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
 
     control_handler->place(f);
@@ -508,7 +503,11 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
     debug_write(debug_message);
 
     auto *f = new File(fi, offset, requested_size);
-    place(f, result, storage_level, fi, requested_size);
+    if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
+    {
+      memcpy(f->get_content(), result, requested_size);
+    }
+    place(f, storage_level, fi);
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
