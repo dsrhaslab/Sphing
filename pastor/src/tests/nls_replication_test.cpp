@@ -24,10 +24,9 @@ int main(int argc, const char* argv[]) {
     if (std::string(argv[1]) == std::string("false")) {
         int fd = open(file.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
         int fd2 = open(file2.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
-        sleep(10);
-
         pwrite(fd, message.c_str(), message.length(), 0);
         pwrite(fd2, message2.c_str(), message2.length(), 0);
+        sleep(10);
         pread(fd, buf, message.length(), 0);
         printf("Base read 1: %s\n", buf);
         pread(fd2, buf2_half, message2.length()/2, 0);
