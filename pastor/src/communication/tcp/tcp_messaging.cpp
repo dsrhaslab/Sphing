@@ -111,8 +111,8 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
                         (socklen_t *)&c_size);
 
     if (client == -1) {
-      perror("accept - exchanger");
-      return;
+      _debug_write("accept_exchanger " + strerror(errno));
+      continue;
     }
 
     struct linger so_linger;
@@ -186,7 +186,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
-    perror("error creating socket - send_exchange_request");
+    _debug_write("error creating socket - send_exchange_request: " + strerror(errno));
     // std::cout << "Error creating socket - send_exchange_request" <<
     // std::endl;
     return -1;
