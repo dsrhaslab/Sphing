@@ -55,8 +55,10 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
             r == requested_size) { // lança numa thread o prefetcher para no
                                    // caso de TFRecords ir buscar o resto
                                    // dos ficheiros
+          char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
+          memcpy(prefetch_result, result, requested_size);
           std::thread mem_prefetcher(&NaiveReplication::mem_prefetcher, this,
-                                     worker, result, fi, requested_size);
+                                     worker, prefetch_result, fi, requested_size);
           mem_prefetcher.detach();
         }
 
@@ -125,7 +127,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   ssize_t size = this->get_file(fi->get_name(), 0, fi->_get_size(), file2);
   for (ssize_t i = 0; i < size; i++) {
     if (file[i] != file2[i]) {
-      _debug_write("WARNING: RECEIVED FILE AND READ FILE ARE DIFFERENT!");
+      _debug_write("WARNING: " + fi->get_name() + 
+        " RECEIVED FILE AND READ FILE ARE DIFFERENT AT POSITION: " + std::to_string(i));
       break;
     }
   }
@@ -148,6 +151,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     _debug_write("Destroyed file because not present in map");
     delete file;
   }*/
+  free(result);
 }
 
 FileSystemDriver *NaiveReplication::get_fs_driver(int level) {
