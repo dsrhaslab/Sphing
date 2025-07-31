@@ -112,6 +112,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
 
     if (client == -1) {
       perror("accept - exchanger");
+      return;
     }
 
     struct linger so_linger;
