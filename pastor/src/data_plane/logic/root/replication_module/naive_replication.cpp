@@ -74,14 +74,14 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   _debug_write("mem_prefetcher for file " + 
                 fi->get_name() + " located at worker " + worker);
 
-  File *file = new File(fi);
-  /*char *file = new char[MAX_FILE_SIZE];
+  //File *file = new File(fi);
+  char *file = new char[MAX_FILE_SIZE];
   if (file == NULL || file == nullptr) {
     _debug_write("Prefetcher failed to allocate space - " + strerror(errno));
     return;
-  }*/
+  }
 
-  memcpy(file->get_content(), result, requested_size);
+  memcpy(file, result, requested_size);
   bool is_file_in_prefetch_map = false;
 
   /*{
@@ -110,7 +110,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     ssize_t r = -3;
     
     requested_size = requested_size <= total_file_size - offset ? requested_size : total_file_size - offset;
-    r = messaging->send_exchange_request(worker, fi, file->get_content() + offset, offset,
+    r = messaging->send_exchange_request(worker, fi, file + offset, offset,
                                           total_file_size - offset, debug_logger);
     
     if (r < 0) {
@@ -132,7 +132,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
   }*/
   
-  data_plane->place(file, file->get_content(), fi->get_storage_level(), fi, requested_size);
+  data_plane->place(new File(fi), file, fi->get_storage_level(), fi, requested_size);
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   /*if (!is_file_in_prefetch_map) {
