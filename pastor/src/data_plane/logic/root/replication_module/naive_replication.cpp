@@ -109,9 +109,9 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   while (offset < total_file_size) {
     ssize_t r = -3;
     
-    requested_size = requested_size <= total_file_size - offset ? requested_size : total_file_size - offset;
+    //requested_size = requested_size <= total_file_size - offset ? requested_size : total_file_size - offset;
     r = messaging->send_exchange_request(worker, fi, file + offset, offset,
-                                          requested_size, debug_logger);
+                                          total_file_size - offset, debug_logger);
     
     if (r < 0) {
       _debug_write("mem_prefetcher error in request: " + strerror(errno));
@@ -119,6 +119,15 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
 
     offset += r;
+  }
+
+  char *file2 = new char[MAX_FILE_SIZE];
+  ssize_t size = this->get_file(fi->get_name(), 0, fi->_get_size(), file2);
+  for (ssize_t i = 0; i < size; i++) {
+    if (file[i] != file2[i]) {
+      _debug_write("WARNING: RECEIVED FILE AND READ FILE ARE DIFFERENT!");
+      break;
+    }
   }
 
   /*{
@@ -132,7 +141,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
   }*/
   
-  data_plane->place(new File(fi), file, fi->get_storage_level(), fi, offset);
+  data_plane->place(new File(fi), file, fi->get_storage_level(), fi, total_file_size);
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
 
   /*if (!is_file_in_prefetch_map) {
