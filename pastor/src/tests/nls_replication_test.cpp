@@ -21,23 +21,26 @@ int main(int argc, const char* argv[]) {
     char buf2_half[(message2.length()/2)+1];
     char buf2[message2.length()];
 
-    int fd = open(file.c_str(), O_CREAT | O_RDWR, 0666);
-    int fd2 = open(file2.c_str(), O_CREAT | O_RDWR, 0666);
-    sleep(5);
-
     if (std::string(argv[1]) == std::string("false")) {
+        int fd = open(file.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
+        int fd2 = open(file2.c_str(), O_CREAT | O_RDWR | O_TRUNC, 0666);
+        sleep(5);
+
         pwrite(fd, message.c_str(), message.length(), 0);
         pwrite(fd2, message2.c_str(), message2.length(), 0);
         pread(fd, buf, message.length(), 0);
         printf("Base read 1: %s\n", buf);
-        pread(fd2, buf2_half, 1, 0);
+        pread(fd2, buf2_half, message2.length()/2, 0);
         buf2_half[message2.length()/2] = '\0';
         printf("Base half-read 2: %s\n", buf2_half);
         while(1) {}
         close(fd);
         close(fd2);
     } else {
-        sleep(10);
+        sleep(5);
+        int fd = open(file.c_str(), O_RDONLY, 0666);
+        int fd2 = open(file2.c_str(), O_RDONLY, 0666);
+        sleep(15);
         pread(fd, buf, message.length(), 0);
         printf("Replicator read 1 from peer: %s\n", buf);
         sleep(10);
