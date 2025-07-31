@@ -45,7 +45,7 @@ int main(int argc, const char* argv[]) {
         printf("Replicator read 1 from NLS: %s\n", buf);
         sleep(10);
         pread(fd2, buf2_half, 1, 0);
-        buf2_half[message2.length()/2] = '\0';
+        buf2_half[1] = '\0';
         printf("Replicator half-read 2 from peer: %s\n", buf2_half);
         sleep(10);
         pread(fd2, buf2, message2.length(), 0);
