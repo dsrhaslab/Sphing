@@ -219,16 +219,19 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
     }
     close(client);
 
+    _debug_write(self_ip + ": reading from " +
+      worker + " file " + fi->get_name() +
+      " with offset:" + std::to_string(offset) +
+      " and size:" + std::to_string(requested_size));
+
     if (total == requested_size) {
-      _debug_write(self_ip + ": reading from " +
-                  worker + " file " + fi->get_name() +
-                  " with offset:" + std::to_string(offset) +
-                  " and size:" + std::to_string(requested_size));
       return requested_size;
     } else {
-      std::string debug_message = "total not equal to requested_size - send_exchange_request, selfip " + self_ip + 
+      std::string debug_message = "total " + std::to_string(total) + 
+                                  " not equal to requested_size - send_exchange_request, selfip " + self_ip + 
                                   "; worker " + worker + " ; file " + fi->get_name() + 
-                                  "; offset " + std::to_string(offset) + "; size " + std::to_string(requested_size) + " - " + strerror(errno);
+                                  "; offset " + std::to_string(offset) + "; size " + std::to_string(requested_size) + 
+                                  " - " + strerror(errno);
       _debug_write(debug_message);
       return -2;
     }
