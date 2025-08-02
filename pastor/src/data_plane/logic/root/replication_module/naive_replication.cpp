@@ -169,6 +169,7 @@ ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
     auto level = fi->get_storage_level();
     get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
     fd = fi->get_file_descriptor(level);
+    _debug_write("File descriptor opening when fetching file " + file + " for send: " + std::to_string(fd));
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
     get_fs_driver(level)->close_descriptor(fi, true);
   }
