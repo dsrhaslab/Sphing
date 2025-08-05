@@ -21,54 +21,63 @@ void NaiveReplication::update(std::string worker, std::string file) {
 ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
+  std::vector<std::string> found_workers;                                                        
   for (auto worker : workers_ip) {
-    if (worker != self_ip) {
-      if (worker_files_map.find(worker) != worker_files_map.end() &&
-          !worker_files_map[worker].empty() && 
-          std::find(worker_files_map[worker].begin(),
-          worker_files_map[worker].end(),
-          fi->get_name()) != worker_files_map[worker].end()) {
-
-        size_t requested_size =
-            n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
-
-        ssize_t r = -3;
-        int count = 0;
-        while (!(r > 0) && count < 1) {
-          Messaging *messaging;
-          if (use_mercury) {
-            messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this, debug_logger);
-          } else {
-            messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
-          }
-          std::string debug_message_3 = "sending exchange request: " + 
-                                        fi->get_name() + " of offset " + std::to_string(offset) + 
-                                        " and size " + std::to_string(requested_size) + 
-                                        " to worker " + worker;
-          debug_write(debug_message_3);
-          r = messaging->send_exchange_request(worker, fi, result, offset,
-            requested_size, debug_logger);
-          count++;
-        }
-
-        if (offset == 0 &&
-            r == requested_size) { // lança numa thread o prefetcher para no
-                                   // caso de TFRecords ir buscar o resto
-                                   // dos ficheiros
-          char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
-          memcpy(prefetch_result, result, requested_size);
-          std::thread mem_prefetcher(&NaiveReplication::mem_prefetcher, this,
-                                     worker, prefetch_result, fi, requested_size);
-          mem_prefetcher.detach();
-        }
-
-        if (r > 0)
-          return r;
-
-      }
+    if (worker != self_ip && worker_files_map.find(worker) != worker_files_map.end() &&
+    !worker_files_map[worker].empty() && 
+    std::find(worker_files_map[worker].begin(),
+    worker_files_map[worker].end(),
+    fi->get_name()) != worker_files_map[worker].end()) {
+      found_workers.push_back(worker);
     }
   }
-  return 0;
+
+  if (found_workers.size() == 0)
+    return 0;
+
+  std::string chosen_worker;
+  if (this->random_peer) {
+    chosen_worker = found_workers.at(std::rand() % found_workers.size());
+  } else {
+    chosen_worker = found_workers.at(0);
+  }
+
+  size_t requested_size =
+      n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
+
+  ssize_t r = -3;
+  int count = 0;
+  while (!(r > 0) && count < 1) {
+    Messaging *messaging;
+    if (use_mercury) {
+      messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this, debug_logger);
+    } else {
+      messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
+    }
+    std::string debug_message_3 = "sending exchange request: " + 
+                                  fi->get_name() + " of offset " + std::to_string(offset) + 
+                                  " and size " + std::to_string(requested_size) + 
+                                  " to worker " + chosen_worker;
+    debug_write(debug_message_3);
+    r = messaging->send_exchange_request(chosen_worker, fi, result, offset,
+      requested_size, debug_logger);
+    count++;
+  }
+
+  if (offset == 0 &&
+      r == requested_size) { // lança numa thread o prefetcher para no
+                              // caso de TFRecords ir buscar o resto
+                              // dos ficheiros
+    char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
+    memcpy(prefetch_result, result, requested_size);
+    std::thread mem_prefetcher(&NaiveReplication::mem_prefetcher, this,
+      chosen_worker, prefetch_result, fi, requested_size);
+    mem_prefetcher.detach();
+
+    if (r > 0)
+      return r;
+
+  }
 }
 
 void NaiveReplication::mem_prefetcher(std::string worker, char *result,

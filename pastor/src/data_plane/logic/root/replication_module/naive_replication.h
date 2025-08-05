@@ -33,6 +33,7 @@ public:
   int *matrix_index;
   MetadataContainerService<FileInfo> *metadata_container;
   bool use_mercury;
+  bool random_peer = true;
 
   bool performs_eviction();
   std::vector<std::string>
