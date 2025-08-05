@@ -93,9 +93,10 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     while (!is_file_in_prefetch_map) {
       is_file_in_prefetch_map = ((*files_caching)
                 .emplace(fi->get_name(),
-                        std::pair<int, char *>(0, new char[MAX_FILE_SIZE])))
+                        std::pair<int, char *>(requested_size, new char[MAX_FILE_SIZE])))
               .second;
     }
+    memcpy((*files_caching)[fi->get_name()].second, file->get_content(), requested_size);
   }
 
   int i = 0;
@@ -120,18 +121,19 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       return;
     }
 
-    offset += r;
-  }
-
-  {
-    boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
-    is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
-    if (is_file_in_prefetch_map) {
-      _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
-      (*files_caching)[fi->get_name()].first.exchange(offset);
-      memcpy((*files_caching)[fi->get_name()].second, file->get_content(), total_file_size);
-      //(*files_caching)[fi->get_name()].second = file->get_content();
+    {
+      boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
+      is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
+      if (is_file_in_prefetch_map) {
+        _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
+        i = (*files_caching)[fi->get_name()].first.load() + r;
+        (*files_caching)[fi->get_name()].first.exchange(i);
+        memcpy((*files_caching)[fi->get_name()].second, file->get_content() + offset, r);
+        //(*files_caching)[fi->get_name()].second = file->get_content();
+      }
     }
+
+    offset += r;
   }
 
   data_plane->place(file, fi->get_storage_level(), fi);
