@@ -96,7 +96,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                         std::pair<int, char *>(requested_size, new char[MAX_FILE_SIZE])))
               .second;
     }
-    memcpy((*files_caching)[fi->get_name()].second, file->get_content(), requested_size);
+    memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
   }
 
   int i = 0;
