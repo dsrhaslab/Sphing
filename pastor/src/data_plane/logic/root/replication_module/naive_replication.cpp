@@ -101,6 +101,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
   }
 
+  int i = 0;
   ssize_t offset = requested_size;
   Messaging *messaging;
   if (use_mercury) {
