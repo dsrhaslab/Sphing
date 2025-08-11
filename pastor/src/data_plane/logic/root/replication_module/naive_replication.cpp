@@ -122,7 +122,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       return;
     }
 
-    {
+    /*{
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
       if (is_file_in_prefetch_map) {
@@ -132,7 +132,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
         memcpy((*files_caching)[fi->get_name()].second + offset, file->get_content() + offset, r);
         //(*files_caching)[fi->get_name()].second = file->get_content();
       }
-    }
+    }*/
 
     offset += r;
   }
