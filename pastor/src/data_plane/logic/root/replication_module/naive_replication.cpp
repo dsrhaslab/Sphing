@@ -86,6 +86,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   memcpy(file->get_content(), result, requested_size);
   bool is_file_in_prefetch_map = false;
 
+  ssize_t total_file_size = fi->_get_size();
+
   {
     boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
@@ -93,15 +95,13 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     while (!is_file_in_prefetch_map) {
       is_file_in_prefetch_map = ((*files_caching)
                 .emplace(fi->get_name(),
-                        std::pair<int, char *>(requested_size, new char[MAX_FILE_SIZE])))
+                        std::pair<int, char *>(requested_size, new char[total_file_size])))
               .second;
     }
     memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
   }
 
-  int i = 0;
   ssize_t offset = requested_size;
-  ssize_t total_file_size = fi->_get_size();
   Messaging *messaging;
   if (use_mercury) {
     messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this, debug_logger);
