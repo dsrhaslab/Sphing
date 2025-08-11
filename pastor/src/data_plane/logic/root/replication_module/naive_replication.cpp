@@ -95,10 +95,9 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     while (!is_file_in_prefetch_map) {
       is_file_in_prefetch_map = ((*files_caching)
                 .emplace(fi->get_name(),
-                        std::pair<int, char *>(requested_size, new char[total_file_size])))
+                        std::pair<int, char *>(0, new char[total_file_size])))
               .second;
     }
-    memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
   }
 
   int i = 0;
@@ -139,11 +138,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
 
   //data_plane->place(file, fi->get_storage_level(), fi);
   //_debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
-
-  /*if (!is_file_in_prefetch_map) {
-    _debug_write("Destroyed file because not present in map");
-    delete file;
-  }*/
   free(result);
 }
 
