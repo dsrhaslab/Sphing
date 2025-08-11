@@ -131,8 +131,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     if (is_file_in_prefetch_map) {
       _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
       //i = (*files_caching)[fi->get_name()].first.load() + r;
-      (*files_caching)[fi->get_name()].first.exchange(total_file_size);
       memcpy((*files_caching)[fi->get_name()].second, file->get_content(), total_file_size);
+      (*files_caching)[fi->get_name()].first.exchange(total_file_size);
       //(*files_caching)[fi->get_name()].second = file->get_content();
     }
   }
