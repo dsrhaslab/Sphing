@@ -74,10 +74,9 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
       chosen_worker, prefetch_result, fi, requested_size);
     mem_prefetcher.detach();
 
-    if (r > 0)
-      return r;
-
   }
+
+  return r;
 }
 
 void NaiveReplication::mem_prefetcher(std::string worker, char *result,
