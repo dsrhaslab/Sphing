@@ -95,6 +95,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   memcpy(file->get_content(), result, requested_size);
   bool is_file_in_prefetch_map = false;
 
+  ssize_t total_file_size = fi->_get_size();
+
   {
     boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
@@ -102,15 +104,14 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     while (!is_file_in_prefetch_map) {
       is_file_in_prefetch_map = ((*files_caching)
                 .emplace(fi->get_name(),
-                        std::pair<int, char *>(requested_size, new char[MAX_FILE_SIZE])))
+                        std::pair<int, char *>(requested_size, new char[total_file_size])))
               .second;
-    }
-    memcpy((*files_caching)[fi->get_name()].second, file->get_content(), requested_size);
+            }
+    memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
   }
 
   int i = 0;
   ssize_t offset = requested_size;
-  ssize_t total_file_size = fi->_get_size();
   Messaging *messaging;
   if (use_mercury) {
     messaging = MercuryMessaging::Get_Instance(self_ip, workers_ip, this, debug_logger);
@@ -135,9 +136,9 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
       if (is_file_in_prefetch_map) {
         _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
+        memcpy((*files_caching)[fi->get_name()].second + offset, file->get_content() + offset, r);
         i = (*files_caching)[fi->get_name()].first.load() + r;
         (*files_caching)[fi->get_name()].first.exchange(i);
-        memcpy((*files_caching)[fi->get_name()].second, file->get_content() + offset, r);
         //(*files_caching)[fi->get_name()].second = file->get_content();
       }
     }
@@ -147,11 +148,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
 
   data_plane->place(file, fi->get_storage_level(), fi);
   _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
-
-  /*if (!is_file_in_prefetch_map) {
-    _debug_write("Destroyed file because not present in map");
-    delete file;
-  }*/
   free(result);
 }
 

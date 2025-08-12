@@ -5,6 +5,7 @@ else
 
     export SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}" )" &> /dev/null && pwd )
         rm -rf /projects/I20240002/andrelucena/middleware_output/debugger
+        rm -rf /tmp/oimages_tfrecords
 
         if [ ! -z $1 ] ; then
                 export TASK_ID=$1
