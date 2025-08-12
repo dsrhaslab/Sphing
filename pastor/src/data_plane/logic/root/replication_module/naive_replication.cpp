@@ -11,25 +11,19 @@
 #define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication] ") + msg)
 #endif
 
-void NaiveReplication::update(std::string worker, std::string file) {
-  if (worker_files_map.find(worker) == worker_files_map.end())
-    worker_files_map.insert({worker, std::vector<std::string>()});
+void NaiveReplication::update(std::string file, std::string worker) {
+  if (file_workers_map.find(file) == file_workers_map.end())
+    file_workers_map.insert({file, std::vector<std::string>()});
 
-  worker_files_map[worker].push_back(file);
+  file_workers_map[file].push_back(worker);
 }
 
 ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
                                                        uint64_t offset,
                                                        size_t n, char *result) {
-  std::vector<std::string> found_workers;                                                        
-  for (auto worker : workers_ip) {
-    if (worker != self_ip && worker_files_map.find(worker) != worker_files_map.end() &&
-    !worker_files_map[worker].empty() && 
-    std::find(worker_files_map[worker].begin(),
-    worker_files_map[worker].end(),
-    fi->get_name()) != worker_files_map[worker].end()) {
-      found_workers.push_back(worker);
-    }
+  std::vector<std::string> found_workers;
+  if (file_workers_map.find(fi->get_name()) != file_workers_map.end()) {
+    found_workers = file_workers_map[fi->get_name()];
   }
 
   if (found_workers.size() == 0)
@@ -193,11 +187,8 @@ ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
 std::vector<std::string>
 NaiveReplication::get_files_that_worker_is_responsible_for(
     std::string self_ip) {
-  std::vector<std::string> files;
-  for (auto &file : worker_files_map[self_ip]) {
-    files.push_back(file);
-  }
-  return files;
+  //TODO GET FILES IN HIERARCHICAL_DATA_PLANE
+  return {};
 }
 
 bool NaiveReplication::informs_workers_about_placements() {
@@ -238,7 +229,7 @@ NaiveReplication::NaiveReplication(
   workers_ip = workers_ip_;
   erase_mutex = erase_mutex_;
   files_caching = files_caching_;
-  worker_files_map = std::map<std::string, std::vector<std::string>>();
+  file_workers_map = std::map<std::string, std::vector<std::string>>();
   debug_logger = debug_logger_;
   data_plane = data_plane_;
   storage_hierarchical_matrix = storage_hierarchical_matrix_;
