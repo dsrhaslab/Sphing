@@ -200,9 +200,9 @@ bool NaiveReplication::reshapes_to_full_request() {
 }
 
 bool NaiveReplication::should_store_file(std::string self_ip, FileInfo *fi) {
-  //std::cout << "NaiveReplication::should_store_file - " << fi->get_name() << std::endl;
-  return true;
-} // TODO: check this
+  return  file_workers_map.find(fi->get_name()) == file_workers_map.end() ||
+          file_workers_map[fi->get_name()].size() < replication_factor;
+} 
 
 bool NaiveReplication::performs_eviction() { return performs_eviction_; }
 
@@ -235,4 +235,5 @@ NaiveReplication::NaiveReplication(
   storage_hierarchical_matrix = storage_hierarchical_matrix_;
   matrix_index = matrix_index_;
   use_mercury = use_mercury_ == 1;
+  replication_factor = atoi(std::getenv("REPLICATION_FACTOR"));
 }

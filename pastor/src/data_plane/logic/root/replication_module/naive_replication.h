@@ -20,6 +20,7 @@ private:
   bool reshapes_to_full_request_ = true;
   bool receives_updates_ = true;
   bool performs_eviction_ = false;
+  uint replication_factor = 2;
 
 public:
   std::string self_ip;
