@@ -11,7 +11,7 @@
 #define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication] ") + msg)
 #endif
 
-void NaiveReplication::update(std::string file, std::string worker) {
+void NaiveReplication::update(std::string worker, std::string file) {
   if (file_workers_map.find(file) == file_workers_map.end())
     file_workers_map.insert({file, std::vector<std::string>()});
 
