@@ -62,11 +62,11 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
       r == requested_size) { // lança numa thread o prefetcher para no
                               // caso de TFRecords ir buscar o resto
                               // dos ficheiros
-    /*char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
+    char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
     memcpy(prefetch_result, result, requested_size);
     std::thread mem_prefetcher(&NaiveReplication::mem_prefetcher, this,
       chosen_worker, prefetch_result, fi, requested_size);
-    mem_prefetcher.detach();*/
+    mem_prefetcher.detach();
 
   }
 
@@ -164,12 +164,10 @@ ssize_t NaiveReplication::get_file(std::string file, int offset, int size,
     fd = fi->get_file_descriptor(fi->get_storage_level());
     r = m_pread(fi->get_file_descriptor(fi->get_storage_level()), buf, size,
                 static_cast<off_t>(offset));
-    _debug_write("File descriptor already open when fetching file " + file + " for send: " + std::to_string(fd));
   } else {
     auto level = fi->get_storage_level();
     get_fs_driver(level)->open_descriptor(fi, O_RDONLY, false, true);
     fd = fi->get_file_descriptor(level);
-    _debug_write("File descriptor opening when fetching file " + file + " for send: " + std::to_string(fd));
     r = m_pread(fd, buf, size, static_cast<off_t>(offset));
     get_fs_driver(level)->close_descriptor(fi, true);
   }
