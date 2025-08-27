@@ -402,6 +402,8 @@ void HierarchicalDataPlane::place(File *f, int storage_level, FileInfo *fi) {
     get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
 
     control_handler->place(f);
+  } else {
+    std::cerr << "[HierarchicalDataPlane] place check failed" << std::endl;
   }
 }
 

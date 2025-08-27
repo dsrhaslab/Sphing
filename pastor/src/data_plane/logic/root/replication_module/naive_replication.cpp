@@ -234,4 +234,5 @@ NaiveReplication::NaiveReplication(
   matrix_index = matrix_index_;
   use_mercury = use_mercury_ == 1;
   replication_factor = atoi(std::getenv("REPLICATION_FACTOR"));
+  debug_logger->_write("Replication Factor: " + std::to_string(replication_factor));
 }
