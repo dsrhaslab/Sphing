@@ -200,10 +200,10 @@ bool NaiveReplication::reshapes_to_full_request() {
 bool NaiveReplication::should_store_file(std::string self_ip, FileInfo *fi) {
   bool result = file_workers_map.find(fi->get_name()) == file_workers_map.end() ||
   file_workers_map[fi->get_name()].size() < replication_factor;
-  if (result == 0) {
+  /*if (result == 0) {
     std::cerr << "File " + fi->get_name() + " already replicated " + 
     std::to_string(file_workers_map[fi->get_name()].size()) + " times (equal or more than " + std::to_string(replication_factor) + ")" << std::endl;
-  }
+  }*/
   return result;
 } 
 
