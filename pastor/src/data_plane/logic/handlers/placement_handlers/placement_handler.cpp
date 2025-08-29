@@ -182,10 +182,6 @@ Status<ssize_t> PlacementHandler::push_down_placement(File *f) {
 }
 
 bool PlacementHandler::check_placement_validity() {
-  if (data_plane_->reached_stability) {
-    std::string debug_message = "Dataplane reached stability";
-    std::cerr << debug_message << std::endl;
-  }
   return data_plane_->storage_hierarchy_size > 1 &&
          !data_plane_->reached_stability;
 }
