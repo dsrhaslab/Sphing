@@ -86,21 +86,24 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   }*/
 
   memcpy(file->get_content(), result, requested_size);
-  bool is_file_in_prefetch_map = false;
-
   ssize_t total_file_size = fi->_get_size();
-
-  {
-    boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
-    is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
-    
-    while (!is_file_in_prefetch_map) {
-      is_file_in_prefetch_map = ((*files_caching)
-                .emplace(fi->get_name(),
-                        std::pair<int, char *>(requested_size, new char[total_file_size])))
-              .second;
-            }
-    memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
+  
+  bool is_file_in_prefetch_map;
+  if (does_prefetch) {
+    is_file_in_prefetch_map = false;
+  
+    {
+      boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
+      is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
+      
+      while (!is_file_in_prefetch_map) {
+        is_file_in_prefetch_map = ((*files_caching)
+                  .emplace(fi->get_name(),
+                          std::pair<int, char *>(requested_size, new char[total_file_size])))
+                .second;
+              }
+      memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
+    }
   }
 
   int i = 0;
@@ -124,15 +127,17 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       return;
     }
 
-    {
-      boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
-      is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
-      if (is_file_in_prefetch_map) {
-        _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
-        memcpy((*files_caching)[fi->get_name()].second + offset, file->get_content() + offset, r);
-        i = (*files_caching)[fi->get_name()].first.load() + r;
-        (*files_caching)[fi->get_name()].first.exchange(i);
-        //(*files_caching)[fi->get_name()].second = file->get_content();
+    if (does_prefetch) {
+      {
+        boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
+        is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
+        if (is_file_in_prefetch_map) {
+          _debug_write("Finished prefetching and added " + fi->get_name() + " to map");
+          memcpy((*files_caching)[fi->get_name()].second + offset, file->get_content() + offset, r);
+          i = (*files_caching)[fi->get_name()].first.load() + r;
+          (*files_caching)[fi->get_name()].first.exchange(i);
+          //(*files_caching)[fi->get_name()].second = file->get_content();
+        }
       }
     }
 
