@@ -9,6 +9,8 @@
 #include <vector>
 #include <random>
 
+class WorkerChooser;
+
 class ChooseRandomWorker : public WorkerChooser {
 public:
     std::string choose_worker_for_file(
