@@ -90,7 +90,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
 
   ssize_t total_file_size = fi->_get_size();
 
-  {
+  if (does_prefetch) {
+    {
     boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
     is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
     
@@ -101,6 +102,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
               .second;
             }
     memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
+    }
   }
 
   int i = 0;
@@ -124,7 +126,8 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
       return;
     }
 
-    {
+    if (does_prefetch) {
+      {
       boost::shared_lock<boost::shared_mutex> lock(*erase_mutex);
       is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
       if (is_file_in_prefetch_map) {
@@ -133,6 +136,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
         i = (*files_caching)[fi->get_name()].first.load() + r;
         (*files_caching)[fi->get_name()].first.exchange(i);
         //(*files_caching)[fi->get_name()].second = file->get_content();
+      }
       }
     }
 

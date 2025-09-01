@@ -1620,4 +1620,9 @@ void HierarchicalDataPlane::set_policy(std::string policy)
       self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger, this,
       &storage_hierarchical_matrix, &matrix_index, USE_MERCURY);
   }
+
+  char *prefetch_env = std::getenv("PREFETCH");
+  if (prefetch_env != nullptr) {
+    distribution_policy->does_prefetch = strncmp(prefetch_env, "true", 4) == 0;
+  }
 }
