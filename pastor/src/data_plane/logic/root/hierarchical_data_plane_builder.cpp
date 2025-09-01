@@ -29,11 +29,6 @@ HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::with_policy(const st
     return *this;
 }
 
-HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::with_prefetch(const std::string& policy){
-    data_plane->distribution_policy->does_prefetch = policy == "true";
-    return *this;
-}
-
 HierarchicalDataPlaneBuilder& HierarchicalDataPlaneBuilder::with_storage_hierarchy(std::vector<std::vector<DataStorageDriver*>> matrix){
     data_plane->storage_hierarchical_matrix = std::move(matrix);
     return *this;

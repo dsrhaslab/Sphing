@@ -225,10 +225,6 @@ ConfigurationParser::parseHierarchicalDataPlaneBuilder(
     builder->with_policy(root_configs["policy"].as<std::string>());
   }
 
-  if (root_configs["prefetch"]) {
-    builder->with_policy(root_configs["prefetch"].as<std::string>());
-  }
-
   return builder;
 }
 

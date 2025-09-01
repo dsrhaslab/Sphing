@@ -52,8 +52,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
         }
 
         if (offset == 0 &&
-            r == requested_size &&
-            does_prefetch) { // lança numa thread o prefetcher para no
+            r == requested_size) { // lança numa thread o prefetcher para no
                                    // caso de TFRecords ir buscar o resto
                                    // dos ficheiros
           std::thread mem_prefetcher(&DistMonarchPolicy::mem_prefetcher, this,

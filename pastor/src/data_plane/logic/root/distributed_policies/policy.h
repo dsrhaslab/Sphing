@@ -8,7 +8,6 @@
 
 class Policy {
 public:
-  bool does_prefetch = true;
   virtual std::vector<std::string>
   get_files_that_worker_is_responsible_for(std::string self_ip) = 0;
   virtual bool performs_eviction() = 0;
