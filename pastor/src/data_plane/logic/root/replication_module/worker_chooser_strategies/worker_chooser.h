@@ -1,8 +1,6 @@
 #ifndef WORKER_CHOOSER_NAIVE_H
 #define WORKER_CHOOSER_NAIVE_H
 
-#include "choose_random_worker.h"
-#include "choose_first_worker.h"
 #include "src/helpers/logger.h"
 #include "src/data_plane/logic/metadata/file_info.h"
 #include <map>

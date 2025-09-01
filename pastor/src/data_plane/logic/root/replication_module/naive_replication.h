@@ -9,6 +9,8 @@
 #include "src/data_plane/logic/root/distributed_policies/policy.h"
 #include "src/data_plane/logic/root/hierarchical_data_plane.h"
 #include "worker_chooser_strategies/worker_chooser.h"
+#include "worker_chooser_strategies/choose_first_worker.h"
+#include "worker_chooser_strategies/choose_random_worker.h"
 #include <boost/thread/locks.hpp>
 #include <boost/thread/shared_mutex.hpp>
 #include <map>

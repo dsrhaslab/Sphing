@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 
-class WorkerChooser;
-
 class ChooseFirstWorker : public WorkerChooser {
 public:
     std::string choose_worker_for_file(
