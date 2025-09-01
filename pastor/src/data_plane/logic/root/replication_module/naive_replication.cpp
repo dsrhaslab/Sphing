@@ -29,12 +29,7 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
   if (found_workers.size() == 0)
     return 0;
 
-  std::string chosen_worker;
-  if (this->random_peer) {
-    chosen_worker = found_workers.at(std::rand() % found_workers.size());
-  } else {
-    chosen_worker = found_workers.at(0);
-  }
+  std::string chosen_worker = worker_chooser->choose_worker_for_file(found_workers);
 
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
@@ -240,4 +235,10 @@ NaiveReplication::NaiveReplication(
   use_mercury = use_mercury_ == 1;
   replication_factor = atoi(std::getenv("REPLICATION_FACTOR"));
   debug_logger->_write("Replication Factor: " + std::to_string(replication_factor));
+
+  if (random_peer) {
+    worker_chooser = new ChooseRandomWorker();
+  } else {
+    worker_chooser = new ChooseFirstWorker();
+  }
 }

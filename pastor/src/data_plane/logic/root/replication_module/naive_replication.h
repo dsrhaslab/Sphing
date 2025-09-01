@@ -8,6 +8,7 @@
 #include "src/data_plane/logic/root/storage_drivers/file_system_driver.h"
 #include "src/data_plane/logic/root/distributed_policies/policy.h"
 #include "src/data_plane/logic/root/hierarchical_data_plane.h"
+#include "worker_chooser_strategies/worker_chooser.h"
 #include <boost/thread/locks.hpp>
 #include <boost/thread/shared_mutex.hpp>
 #include <map>
@@ -35,6 +36,7 @@ public:
   MetadataContainerService<FileInfo> *metadata_container;
   bool use_mercury;
   bool random_peer = true;
+  WorkerChooser *worker_chooser;
 
   bool performs_eviction();
   std::vector<std::string>
@@ -43,6 +45,7 @@ public:
   bool reshapes_to_full_request();
   bool receives_updates();
   bool should_store_file(std::string self_ip, FileInfo *fi);
+  std::string choose_worker_for_file();
   void update(std::string worker, std::string file);
   ssize_t get_data_from_other_workers(FileInfo *fi, uint64_t offset, size_t n,
                                       char *result);
