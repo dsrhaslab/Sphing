@@ -9,6 +9,8 @@
 
 class WorkerChooser {
 public:
+    ~WorkerChooser();
+    Logger *debug_logger;
     virtual std::string choose_worker_for_file(
         std::vector<std::string> &worker_vector
     ) = 0;

@@ -10,6 +10,7 @@
 
 class ChooseFirstWorker : public WorkerChooser {
 public:
+    ChooseFirstWorker::ChooseFirstWorker(Logger *debug_logger_);
     std::string choose_worker_for_file(
         std::vector<std::string> &worker_vector
     );

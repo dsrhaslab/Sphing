@@ -237,8 +237,8 @@ NaiveReplication::NaiveReplication(
   debug_logger->_write("Replication Factor: " + std::to_string(replication_factor));
 
   if (random_peer) {
-    worker_chooser = new ChooseRandomWorker();
+    worker_chooser = new ChooseRandomWorker(debug_logger_);
   } else {
-    worker_chooser = new ChooseFirstWorker();
+    worker_chooser = new ChooseFirstWorker(debug_logger_);
   }
 }
