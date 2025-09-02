@@ -6,7 +6,7 @@
 #include <netdb.h>
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[MercuryMessaging, ") + self_ip + "] " + msg)
+#define _debug_write(msg) debug_logger->_write(std::string("[MercuryMessaging] ") + msg)
 #endif
 
 MercuryMessaging *MercuryMessaging::singleton = nullptr;
