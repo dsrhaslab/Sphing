@@ -11,7 +11,7 @@
 
 class ChooseRandomWorker : public WorkerChooser {
 public:
-    ChooseRandomWorker::ChooseRandomWorker(Logger *debug_logger_);
+    ChooseRandomWorker(Logger *debug_logger_);
     std::string choose_worker_for_file(
         std::vector<std::string> &worker_vector
     );
