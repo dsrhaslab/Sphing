@@ -39,8 +39,6 @@ Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_
     hg_init_info_.stats = true;
 
     this->hg_class = HG_Init_opt2(full_mercury_address.c_str(), listen, HG_VERSION(2,4), &hg_init_info_);
-    
-    (full_mercury_address.c_str(), listen);
 
     assert(this->hg_class);
 
