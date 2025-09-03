@@ -32,7 +32,15 @@ Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_
 
     _debug_write("Constructor of string: " + full_mercury_address);
 
-    this->hg_class = HG_Init(full_mercury_address.c_str(), listen);
+    struct hg_init_info hg_init_info_ = HG_INIT_INFO_INITIALIZER;
+
+    hg_init_info_.request_post_init = 256;
+    hg_init_info_.request_post_incr = 256;
+    hg_init_info_.stats = true;
+
+    this->hg_class = HG_Init_opt(full_mercury_address.c_str(), listen, &hg_init_info_);
+    
+    (full_mercury_address.c_str(), listen);
 
     assert(this->hg_class);
 
