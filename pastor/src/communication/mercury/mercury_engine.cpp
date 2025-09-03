@@ -34,8 +34,8 @@ Mercury_Engine::Mercury_Engine(const std::string &full_mercury_address, hg_bool_
 
     struct hg_init_info hg_init_info_ = HG_INIT_INFO_INITIALIZER;
 
-    hg_init_info_.request_post_init = 256;
-    hg_init_info_.request_post_incr = 256;
+    hg_init_info_.request_post_init = 1024;
+    hg_init_info_.request_post_incr = 1024;
     //hg_init_info_.stats = true;
 
     this->hg_class = HG_Init_opt2(full_mercury_address.c_str(), listen, HG_VERSION(2,4), &hg_init_info_);
