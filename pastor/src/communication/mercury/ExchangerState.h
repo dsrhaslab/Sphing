@@ -18,8 +18,8 @@ typedef enum input_type {INPUT, OUTPUT} input_type;
 class ExchangerState {
 public:
     ExchangerState();
-    ExchangerState(hg_handle_t handle);
-    ExchangerState(hg_bulk_t bulk_handle);
+    ExchangerState(hg_handle_t handle, Logger *debug_logger);
+    ExchangerState(hg_bulk_t bulk_handle, Logger *debug_logger);
     ~ExchangerState();
 
     void Get_Input();
@@ -36,6 +36,8 @@ public:
 
     pthread_cond_t  done_cond  = PTHREAD_COND_INITIALIZER;
     pthread_mutex_t done_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+    Logger *debug_logger;
 };
 
 #endif // __EXCHANGER_STATE_H__
