@@ -18,8 +18,8 @@ typedef enum input_type {INPUT, OUTPUT} input_type;
 class ExchangerState {
 public:
     ExchangerState();
-    ExchangerState(hg_handle_t handle, Logger *debug_logger);
-    ExchangerState(hg_bulk_t bulk_handle, Logger *debug_logger);
+    ExchangerState(hg_handle_t handle);
+    ExchangerState(hg_bulk_t bulk_handle);
     ~ExchangerState();
 
     void Get_Input();

@@ -1,7 +1,7 @@
 #include "ExchangerState.h"
 
 #ifndef _debug_write
-#define _debug_write(msg) debug_logger->_write(std::string("[ExchangerState] ") + msg)
+#define _debug_write(msg) ExchangerRPC::debug_logger->_write(std::string("[ExchangerState] ") + msg)
 #endif
 
 ExchangerState::ExchangerState() {}
@@ -20,14 +20,12 @@ void ExchangerState::Get_Output() {
     type = OUTPUT;
 }
 
-ExchangerState::ExchangerState(hg_handle_t handle, Logger *debug_logger) {
+ExchangerState::ExchangerState(hg_handle_t handle) {
     this->handle = handle;
-    this->debug_logger = debug_logger;
 }
 
-ExchangerState::ExchangerState(hg_bulk_t bulk_handle, Logger *debug_logger) {
+ExchangerState::ExchangerState(hg_bulk_t bulk_handle) {
     this->bulk_handle = bulk_handle;
-    this->debug_logger = debug_logger;
 }
 
 ExchangerState::~ExchangerState() {
