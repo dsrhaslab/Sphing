@@ -20,4 +20,4 @@ metadata_container:
   shuffling: "true"
 home_dir: "/tmp/middleware_output"
 debug: "false"
-policy: "naive_rep"
+policy: "DistMonarch"
