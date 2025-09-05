@@ -62,6 +62,7 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
         &state->in.bulk_handle
     );
     assert(ret == HG_SUCCESS);
+    state->bulk_handle = state->in.bulk_handle;
 
     _debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in.filename + 
         " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);

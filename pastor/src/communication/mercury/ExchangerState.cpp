@@ -32,17 +32,17 @@ ExchangerState::~ExchangerState() {
 
     if (this->buffer != NULL) free(this->buffer);
 
+    if (this->bulk_handle != NULL) {
+        _debug_write("Freeing Bulk_Handle");
+        HG_Bulk_free(this->bulk_handle);
+    }
+
     if (this->type == INPUT) {
         _debug_write("Freeing Input");
         HG_Free_input(handle, &this->in);
     } else if (this->type == OUTPUT) {
         _debug_write("Freeing Output");
         HG_Free_output(handle, &this->out);
-    }
-
-    if (this->bulk_handle != NULL) {
-        _debug_write("Freeing Bulk_Handle");
-        HG_Bulk_free(this->bulk_handle);
     }
     
     if (this->handle != NULL) {
