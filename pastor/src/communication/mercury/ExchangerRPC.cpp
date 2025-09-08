@@ -97,6 +97,7 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     assert(state);
 
     hg_return_t ret;
+    ssize_t file_size;
     int offset, requested_size;
 
     state->Get_Input();
@@ -106,12 +107,16 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     requested_size = state->in.requested_size;
 
     state->buffer = calloc(1, requested_size * sizeof(char));
-    state->out.ret = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
+    file_size = singleton->policy->get_file(file, offset, requested_size, (char *)state->buffer);
     /*state->out.ret = 64;
     snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go");
     printf("Message sent: %s\n", state->buffer);*/
     /* register local target buffer for bulk access */
-    assert(state->out.ret > 0);
+    if (file_size > 0) {
+        return HG_OTHER_ERROR;
+    }
+    
+    state->out.ret = file_size;
     const struct hg_info *hgi;
     hgi = HG_Get_info(handle);
     assert(hgi);
