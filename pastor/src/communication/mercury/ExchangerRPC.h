@@ -20,7 +20,7 @@
 MERCURY_GEN_PROC(exchanger_rpc_in_t,
     ((hg_const_string_t)(filename))((uint32_t)(offset))((uint64_t)(requested_size))((hg_bulk_t)(bulk_handle)))
         
-MERCURY_GEN_PROC(exchanger_rpc_out_t, ((uint64_t)(ret)))
+MERCURY_GEN_PROC(exchanger_rpc_out_t, ((int64_t)(ret)))
 
 class ExchangerRPC {
 public:

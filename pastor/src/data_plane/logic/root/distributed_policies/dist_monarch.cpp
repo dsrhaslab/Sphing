@@ -164,7 +164,7 @@ ssize_t DistMonarchPolicy::get_file(std::string file, int offset, int size,
 
   if (r <= 0) {
     std::string debug_message = self_ip + " tried reading " + std::to_string(size) + " from "
-    + fi->get_name() + " on offset " + std::to_string(offset) + "and read" + std::to_string(r)
+    + fi->get_name() + " on offset " + std::to_string(offset) + " and read " + std::to_string(r)
     + " characters.";
     debug_write(debug_message);
   }
