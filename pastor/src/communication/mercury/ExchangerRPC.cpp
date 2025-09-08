@@ -114,6 +114,11 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     /* register local target buffer for bulk access */
     if (file_size <= 0) {
         state->out.ret = 0;
+        ret = HG_Respond(state->handle, NULL, NULL, &state->out);
+        assert(ret == HG_SUCCESS);
+        /* clean up resources consumed by this rpc */
+        delete state;
+        return ret;
     } else {
         state->out.ret = file_size;
     }
