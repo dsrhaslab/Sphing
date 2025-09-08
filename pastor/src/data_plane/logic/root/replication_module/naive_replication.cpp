@@ -70,6 +70,11 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
 
 void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                                        FileInfo *fi, ssize_t requested_size) {
+
+  if (!does_prefetch && !should_store_file(self_ip, fi)) {
+    return;
+  }
+
   _debug_write("mem_prefetcher for file " + 
                 fi->get_name() + " located at worker " + worker);
 
