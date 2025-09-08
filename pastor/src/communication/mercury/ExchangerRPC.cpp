@@ -112,10 +112,10 @@ hg_return_t ExchangerRPC::sender(hg_handle_t handle) {
     snprintf((char *) state->buffer, state->out.ret, "Test Test Testing Let's Go");
     printf("Message sent: %s\n", state->buffer);*/
     /* register local target buffer for bulk access */
-    if (file_size > 0) {
+    if (file_size <= 0) {
         return HG_OTHER_ERROR;
     }
-    
+
     state->out.ret = file_size;
     const struct hg_info *hgi;
     hgi = HG_Get_info(handle);
