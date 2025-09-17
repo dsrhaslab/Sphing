@@ -838,7 +838,7 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
       address << addr;
       std::string addr_name = address.str();
       debug_write("Stray mmap(" + addr_name + ", " + std::to_string(length) +
-                  ", ..., " + std::to_string(prot) + ", " +
+                  ", " + std::to_string(prot) + ", " +
                   std::to_string(flags) + ", " + std::to_string(fd) + ", " +
                   std::to_string(offset) +
                   "). PID =  " + std::to_string(getpid()));
@@ -1340,6 +1340,7 @@ void HierarchicalDataPlane::init(bool transparent_api_)
 
 void HierarchicalDataPlane::metadata_init()
 {
+  std::cout << self_ip << ": Metadata container initializing!" << std::endl;
   metadata_container->init();
   std::cout << self_ip << ": Metadata container initialized!" << std::endl;
   distribution_policy->set_metadata_container(metadata_container);
