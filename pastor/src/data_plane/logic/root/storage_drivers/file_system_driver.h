@@ -19,7 +19,6 @@ private:
     libc_metadata m_metadata_operations {};
     libc_data m_data_operations {};
 
-
 private:
     ssize_t read(int fd, char* result, uint64_t offset, size_t n, bool _64_option);
     ssize_t read_block(int fd, char* result, size_t n, uint64_t off, bool _64_option);
@@ -47,6 +46,7 @@ public:
     int passthrough_lib_close(int fildes);
     int passthrough_lib_open(const char *pathname, int flags, mode_t mode, bool _64_option);
     int passthrough_lib_open(const char *pathname, int flags, bool _64_option);
+    ssize_t passthrough_lib_read(int fildes, char *result, size_t nbyte);
     ssize_t passthrough_lib_pread(int fildes, char *result, size_t nbyte, uint64_t offset, bool _64_option);
     void *passthrough_lib_mmap (void *addr, size_t length, int prot, int flags, int fd, off_t offset);
     std::basic_string<char> get_full_path(const std::string& filename);

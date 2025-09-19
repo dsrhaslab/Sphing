@@ -67,6 +67,16 @@ int FileSystemDriver::passthrough_lib_open(const char *pathname, int flags,
   }
 }
 
+ssize_t FileSystemDriver::passthrough_lib_read(int fildes, char *result, size_t nbyte) {
+
+  if (!m_lib_handle && !m_data_operations.m_read) {
+      m_data_operations.m_read = (libc_read_t)dlsym(RTLD_NEXT, "read");
+    } else if (!m_data_operations.m_read) {
+      m_data_operations.m_read = (libc_read_t)dlsym(m_lib_handle, "read");
+    }
+  return m_data_operations.m_read(fildes, result, nbyte);
+}
+
 ssize_t FileSystemDriver::passthrough_lib_pread(int fildes, char *result,
                                                 size_t nbyte, uint64_t offset,
                                                 bool _64_option) {

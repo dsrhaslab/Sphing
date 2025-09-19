@@ -49,6 +49,7 @@ struct libc_metadata {
 /**
 * Data calls.
 */
+typedef ssize_t (*libc_read_t) (int, void*, size_t);
 typedef ssize_t (*libc_pread_t) (int, void*, size_t, off_t);
 typedef void* (*libc_mmap_t) (void*, size_t, int, int, int, off_t);
 #if defined(__USE_LARGEFILE64)
@@ -59,6 +60,7 @@ typedef ssize_t (*libc_pread64_t) (int, void*, size_t, off64_t);
 * libc_data: provides an object with the function pointers to all libc data-like operations.
 */
 struct libc_data {
+    libc_read_t m_read { nullptr };
     libc_pread_t m_pread { nullptr };
     libc_mmap_t m_mmap { nullptr };
 #if defined(__USE_LARGEFILE64)

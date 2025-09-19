@@ -117,7 +117,7 @@ ssize_t PrefetchDataPlane::read(StrictFileInfo* sfi, char* result, uint64_t offs
     return s.return_value;
 }
 
-ssize_t PrefetchDataPlane::read(const std::string& filename, char* result, uint64_t offset, size_t n){
+ssize_t PrefetchDataPlane::inner_read(const std::string& filename, char* result, uint64_t offset, size_t n){
     auto* mfi = (StrictFileInfo*)(HierarchicalDataPlane::metadata_container->get_metadata(filename));
     return read(mfi, result, offset, n);
 }

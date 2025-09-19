@@ -308,24 +308,48 @@ int HierarchicalDataPlane::close(int fildes)
   return 0;
 }
 
-ssize_t HierarchicalDataPlane::read(const std::string &filename, char *result,
+ssize_t HierarchicalDataPlane::inner_read(const std::string &filename, char *result,
                                     uint64_t offset, size_t n)
 {
   auto *fi = metadata_container->get_metadata(filename);
-  return read(fi, result, offset, n, false);
+  return inner_read(fi, result, offset, n, false);
 }
 
 ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result,
                                             uint64_t offset, size_t n)
 {
   auto *fi = metadata_container->get_metadata(file_id);
-  return read(fi, result, offset, n, false);
+  return inner_read(fi, result, offset, n, false);
 }
 
 ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result)
 {
   auto *fi = metadata_container->get_metadata(file_id);
-  return read(fi, result, 0, fi->_get_size(), false);
+  return inner_read(fi, result, 0, fi->_get_size(), false);
+}
+
+ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
+{
+  auto *fi = metadata_container->get_metadata_from_fildes(fildes);
+  if (!fi)
+  {
+    debug_write("Stray read(" + std::to_string(fildes) + ", ..., " +
+                std::to_string(nbyte) + ")" + 
+                "From Lustre . PID = " + std::to_string(getpid()));
+    return get_fs_driver(storage_hierarchy_size - 1)
+        ->passthrough_lib_read(fildes, result, nbyte);
+  } else {
+    int storage_level = fi->get_storage_level();
+    debug_write("read(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
+                std::to_string(nbyte) + ")" +
+                " From: " + std::to_string(storage_level) +
+                " . PID = " + std::to_string(getpid()));
+    
+    //uint64_t offset = fi->get_offset();
+    return get_fs_driver(storage_hierarchy_size - 1)
+        ->passthrough_lib_read(fildes, result, nbyte);
+    //return inner_read(fi, result, offset, nbyte, false);
+  }
 }
 
 ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
@@ -368,10 +392,10 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
                   " . PID = " + std::to_string(getpid()));
     }
   }
-  return read(fi, result, offset, nbyte, _64_option);
+  return inner_read(fi, result, offset, nbyte, _64_option);
 }
 
-ssize_t HierarchicalDataPlane::read(FileInfo *fi, char *result, uint64_t offset,
+ssize_t HierarchicalDataPlane::inner_read(FileInfo *fi, char *result, uint64_t offset,
                                     size_t n, bool _64_option)
 {
   ssize_t bytes_size = 0;

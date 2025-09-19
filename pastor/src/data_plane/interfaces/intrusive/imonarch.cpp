@@ -80,7 +80,7 @@ absl::string_view IMonarch::decode_filename(absl::string_view full_path) {
 
 ssize_t IMonarch::read(const std::string &filename, char *result,
                        uint64_t offset, size_t n) {
-  return data_plane->read(filename, result, offset, n);
+  return data_plane->inner_read(filename, result, offset, n);
 }
 
 ssize_t IMonarch::read_from_id(int file_id, char *result, uint64_t offset,

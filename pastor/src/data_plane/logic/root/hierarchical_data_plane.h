@@ -131,7 +131,7 @@ protected:
   bool enforce_rate_limit();
   void await_termination();
   void set_total_jobs(int iter_size);
-  ssize_t read(FileInfo *fi, char *result, uint64_t offset, size_t n,
+  ssize_t inner_read(FileInfo *fi, char *result, uint64_t offset, size_t n,
                bool _64_option);
   int get_list_index(int rank, int worker_id, int index);
   void synchronize_storages(int offset);
@@ -149,10 +149,11 @@ public:
   int open(const char *pathname, int flags, bool _64_option) override;
   void *mmap(void *addr, size_t length, int prot, int flags, int fd,
              off_t offset) override;
+  ssize_t read(int fildes, char *result, size_t nbyte) override;
   ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset,
                 bool _64_option) override;
   int close(int fildes) override;
-  ssize_t read(const std::string &filename, char *result, uint64_t offset,
+  ssize_t inner_read(const std::string &filename, char *result, uint64_t offset,
                size_t n) override;
   size_t get_file_size(const std::string &filename) override;
   size_t get_file_size_from_id(int id) override;

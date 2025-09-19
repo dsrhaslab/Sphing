@@ -132,6 +132,23 @@ public:
     return data_plane->open(pathname, flags, true);
   }
 
+  inline ssize_t read(int fd, void *buf, size_t count) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_read_t)dlsym(this->m_lib_handle, "read"))(
+              fd, buf, count);
+        } else {
+          return ((libc_read_t)dlsym(RTLD_NEXT, "read"))(fd, buf, count);
+        }
+      } else {
+        return ((libc_read_t)dlsym(this->m_lib_handle, "pread"))(
+            fd, buf, count);
+      }
+    }
+    return data_plane->read(fd, static_cast<char *>(buf), count);
+  }
+
   inline ssize_t pread(int fildes, void *result, size_t nbyte,
                        uint64_t offset) {
     if (!init_done) {
