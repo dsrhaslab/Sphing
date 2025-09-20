@@ -334,21 +334,20 @@ ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
   if (!fi)
   {
     debug_write("Stray read(" + std::to_string(fildes) + ", ..., " +
-                std::to_string(nbyte) + ")" + 
-                "From Lustre . PID = " + std::to_string(getpid()));
+                std::to_string(nbyte) + ") " + 
+                " From Lustre . PID = " + std::to_string(getpid()));
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_read(fildes, result, nbyte);
   } else {
     int storage_level = fi->get_storage_level();
     debug_write("read(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
-                std::to_string(nbyte) + ")" +
+                std::to_string(nbyte) + ") " +
                 " From: " + std::to_string(storage_level) +
                 " . PID = " + std::to_string(getpid()));
     
-    //uint64_t offset = fi->get_offset();
-    return get_fs_driver(storage_hierarchy_size - 1)
-        ->passthrough_lib_read(fildes, result, nbyte);
-    //return inner_read(fi, result, offset, nbyte, false);
+    uint64_t offset = inner_read(fi, result, fi->get_offset(), nbyte, false);
+    fi->add_offset(offset);
+    return offset;
   }
 }
 
@@ -363,13 +362,13 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
       {
         debug_write("Stray pread64(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
-                    ")" + "From Lustre . PID = " + std::to_string(getpid()));
+                    ")" + " From Lustre . PID = " + std::to_string(getpid()));
       }
       else
       {
         debug_write("Stray pread(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
-                    ")" + "From Lustre . PID = " + std::to_string(getpid()));
+                    ")" + " From Lustre . PID = " + std::to_string(getpid()));
       }
     }
     return get_fs_driver(storage_hierarchy_size - 1)

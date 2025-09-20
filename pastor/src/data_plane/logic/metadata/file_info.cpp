@@ -76,6 +76,18 @@ int FileInfo::get_file_descriptor(int level){
     return std::get<0>(descriptors[level]);
 }
 
+uint64_t FileInfo::get_offset() {
+    return _offset;
+}
+
+void FileInfo::set_offset(uint64_t offset) {
+    _offset = offset;
+}
+
+void FileInfo::add_offset(uint64_t offset) {
+    _offset += offset;
+}
+
 std::tuple<int, int, int>& FileInfo::get_descriptor_info(int level){
     return descriptors[level];
 }

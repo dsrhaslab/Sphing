@@ -25,6 +25,8 @@ protected:
     std::string filename;
     int storage_level;
 
+    uint64_t _offset = 0;
+
     //TODO this should be in another class
     bool shareable_file_descriptors;
     int last_storage_level_read;
@@ -50,6 +52,9 @@ public:
     int get_last_storage_read() const;
     int get_file_descriptor(int level);
     int update_last_storage_read();
+    uint64_t get_offset();
+    void set_offset(uint64_t offset);
+    void add_offset(uint64_t offset);
     std::tuple<int, int, int>& get_descriptor_info(int level);
     std::tuple<int, int, int>& get_descriptor_info_lsr();
 };
