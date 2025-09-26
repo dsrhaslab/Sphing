@@ -31,6 +31,7 @@ private:
   std::atomic<bool> init_done = ATOMIC_VAR_INIT(false);
 
 public:
+
   TMonarch() {
     data_plane = ConfigurationParser::parse(std::getenv(CONFIGS_PATH));
     printf(
