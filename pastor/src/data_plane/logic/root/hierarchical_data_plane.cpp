@@ -219,6 +219,12 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
                    ->passthrough_lib_open(pathname, flags, _64_option);
     }
 
+    if (fildes == -1) { 
+      debug_write("Error in opening fildes for file " + std::string(pathname) + 
+        ": " + strerror(errno));
+      return fildes;
+    }
+
     metadata_container->store_fildes(fildes, fi);
     {
       if (_64_option)
@@ -239,7 +245,7 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
     {
       profiler->submit_client_metadata_request("open", storage_level);
     }
-
+    
     std::string debug_message = self_ip + ": opened file " + std::string(pathname);
     debug_write(debug_message);
 
