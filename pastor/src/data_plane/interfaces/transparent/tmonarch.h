@@ -47,7 +47,7 @@ public:
     printf("End TMonarch()\n");
   }
 
-  ~TMonarch() { delete data_plane; }
+  ~TMonarch() { init_done = false; delete data_plane; }
 
   // dlopen_library_handle call. (...)
   bool dlopen_library_handle() {
