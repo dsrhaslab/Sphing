@@ -18,6 +18,10 @@ ControlHandler::ControlHandler() {
   async_placement = true;
 }
 
+ControlHandler::~ControlHandler() {
+  delete placement_handler;
+}
+
 Status<ssize_t> ControlHandler::place_with_eviction(File *to_place,
                                                     File *to_evict) {
   // TODO: eviction

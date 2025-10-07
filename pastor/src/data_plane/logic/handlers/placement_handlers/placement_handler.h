@@ -27,6 +27,7 @@ protected:
     //virtual void placement_callback() = 0;
 
 public:
+    ~PlacementHandler();
     PlacementHandler(HierarchicalDataPlane* data_plane, PlacementPolicy placement_policy, bool async_placement);
     virtual Status<ssize_t> place(File* f);
     virtual Status<ssize_t> place(PrefetchedFile* pf);

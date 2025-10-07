@@ -44,6 +44,7 @@ private:
 public:
   friend class ControlHandlerBuilder;
   explicit ControlHandler();
+  ~ControlHandler();
   virtual Status<ssize_t> place(File *f);
   virtual Status<ssize_t> place_with_eviction(File *to_place, File *to_evict);
   virtual Status<ssize_t> place(PrefetchedFile *pf);

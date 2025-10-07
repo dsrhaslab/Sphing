@@ -18,6 +18,10 @@ PlacementHandler::PlacementHandler(HierarchicalDataPlane *data_plane,
     : data_plane_(data_plane), placement_policy_(placement_policy),
       async_placement_(async_placement) {}
 
+PlacementHandler::~PlacementHandler() {
+  data_plane_ = NULL;
+}
+
 Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
                                                          int target_level) {
   auto *fi = f->get_info();
@@ -116,7 +120,8 @@ Status<ssize_t> PlacementHandler::targeted_placement(File *f, int target_level,
   }
   if (async_placement_) {
     data_plane_->t_pool(target_level)->push([this, f, target_level](int id) {
-      target_placement_logic(f, target_level);
+      if (data_plane_)
+        target_placement_logic(f, target_level);
     });
   } else {
     return target_placement_logic(f, target_level);

@@ -90,7 +90,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 }
 
-HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; }
+HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; delete control_handler; }
 
 absl::string_view
 HierarchicalDataPlane::decode_filename(absl::string_view full_path)
