@@ -35,9 +35,9 @@ int open64(const char *path, int flags, ...) {
   }
 }
 
-/*ssize_t read(int fd, void *buf, size_t count) {
+ssize_t read(int fd, void *buf, size_t count) {
   return monarch.read(fd, buf, count);
-}*/
+}
 
 // pread call. (...)
 ssize_t pread(int fd, void *buf, size_t size, off_t offset) {

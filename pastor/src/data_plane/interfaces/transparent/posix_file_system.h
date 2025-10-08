@@ -76,7 +76,7 @@ extern "C" ssize_t pread(int fd, void *buf, size_t size, off_t offset);
  * @param count
  * @return
  */
-/*extern "C" ssize_t read(int fd, void *buf, size_t count);*/
+extern "C" ssize_t read(int fd, void *buf, size_t count);
 
 /**
  * pread64:
