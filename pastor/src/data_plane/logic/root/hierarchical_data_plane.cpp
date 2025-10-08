@@ -425,7 +425,7 @@ void HierarchicalDataPlane::place(File *f, int storage_level, FileInfo *fi) {
   if (control_handler->check_placement_validity(dynamic_cast<PlacedFileInfo *>(fi)) && 
       distribution_policy->should_store_file(self_ip, fi)) {
     
-    get_fs_driver(storage_level)->open_descriptor(fi, O_RDWR, false, false);
+    //data_plane_->get_fs_driver(source_level)->open_descriptor(fi, O_RDWR, false, false);
 
     control_handler->place(f);
   }
