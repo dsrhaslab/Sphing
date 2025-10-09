@@ -27,7 +27,7 @@ typedef int (*libc_open_variadic_t) (const char*, int, ...);
 typedef int (*libc_open_t) (const char*, int);
 typedef int (*libc_openat_variadic_t) (int, const char*, int, ...);
 typedef int (*libc_openat_t) (int, const char*, int);
-typedef FILE (*libc_fopen_t) (const char *, const char *);
+typedef FILE* (*libc_fopen_t) (const char *, const char *);
 typedef int (*libc_open64_variadic_t) (const char*, int, ...);
 typedef int (*libc_open64_t) (const char*, int);
 typedef int (*libc_close_t) (int);
