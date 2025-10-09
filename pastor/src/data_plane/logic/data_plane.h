@@ -18,6 +18,8 @@ public:
     virtual absl::string_view decode_filename(absl::string_view full_path) = 0;
     virtual int open(const char *pathname, int flags, mode_t mode, bool _64_option) = 0;
     virtual int open(const char *pathname, int flags, bool _64_option) = 0;
+    virtual int openat(int dirfd, const char *path, int flags, mode_t mode) = 0;
+    virtual int openat(int dirfd, const char *path, int flags) = 0;
     virtual ssize_t read(int fildes, char *result, size_t nbyte) = 0;
     virtual ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset, bool _64_option) = 0;
     virtual int close(int fildes) = 0;

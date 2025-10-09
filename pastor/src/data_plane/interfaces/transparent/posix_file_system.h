@@ -53,6 +53,25 @@ extern "C" int open(const char *path, int flags, ...);
 extern "C" int open64(const char *path, int flags, ...);
 
 /**
+ * open64:
+ * @param dirfd
+ * @param path
+ * @param flags
+ * @param ...
+ * @return
+ */
+extern "C" int openat(int dirfd, const char *path, int flags, ...);
+
+/**
+ * creat:
+ * @param path
+ * @param mode
+ * @param ...
+ * @return
+ */
+extern "C" int creat(const char *path, mode_t mode);
+
+/**
  * close:
  * @param fd
  * @return

@@ -147,6 +147,8 @@ public:
   int open(const char *pathname, int flags, mode_t mode,
            bool _64_option) override;
   int open(const char *pathname, int flags, bool _64_option) override;
+  int openat(int dirfd, const char *path, int flags, mode_t mode) override;
+  int openat(int dirfd, const char *path, int flags) override;
   void *mmap(void *addr, size_t length, int prot, int flags, int fd,
              off_t offset) override;
   ssize_t read(int fildes, char *result, size_t nbyte) override;

@@ -35,6 +35,24 @@ int open64(const char *path, int flags, ...) {
   }
 }
 
+int openat(int dirfd, const char *path, int flags, ...) {
+  if (flags & O_CREAT) {
+    va_list args;
+
+    va_start(args, flags);
+    mode_t mode = va_arg(args, int);
+    va_end(args);
+
+    return monarch.openat(dirfd, path, flags, mode);
+  } else {
+    return monarch.openat(dirfd, path, flags);
+  }
+}
+
+int creat(const char *path, mode_t mode) {
+  return monarch.open(path, O_CREAT|O_WRONLY|O_TRUNC, mode);
+}
+
 ssize_t read(int fd, void *buf, size_t count) {
   return monarch.read(fd, buf, count);
 }
