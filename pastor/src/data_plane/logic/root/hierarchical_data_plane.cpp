@@ -251,11 +251,11 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
 }
 
 int HierarchicalDataPlane::openat(int dirfd, const char *path, int flags, mode_t mode) {
-  debug_write("OPENAT CAPTURED! dirfd: " + std::to_string(dirfd) + " path: " + std::string(path) + " mode: " + std::to_string(mode));
+  debug_write("OPENAT VARIADIC CAPTURED! dirfd: " + std::to_string(dirfd) + " path: " + std::string(path) + " flags: " + std::to_string(flags) + " mode: " + std::to_string(mode));
 }
 
 int HierarchicalDataPlane::openat(int dirfd, const char *path, int flags) {
-  debug_write("OPENAT CAPTURED! dirfd: " + std::to_string(dirfd) + " path: " + std::string(path));
+  debug_write("OPENAT CAPTURED! dirfd: " + std::to_string(dirfd) + " path: " + std::string(path) + " flags: " + std::to_string(flags));
 }
 
 int HierarchicalDataPlane::close(int fildes)

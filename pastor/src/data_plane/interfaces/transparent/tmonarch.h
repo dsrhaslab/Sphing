@@ -116,18 +116,17 @@ public:
   }
 
   inline int openat(int dirfd, const char *path, int flags) {
-    if (!init_done) {
-      if (!this->m_lib_handle) {
-        if (dlopen_library_handle()) {
-          return ((libc_openat_t)dlsym(this->m_lib_handle, "openat"))(dirfd, path, flags);
-        } else {
-          return ((libc_openat_t)dlsym(RTLD_NEXT, "openat"))(dirfd, path, flags);
-        }
-      } else {
+    // TODO FIX THIS IMPLEMENATION IF OPENAT IS CALLED
+    data_plane->openat(dirfd, path, flags);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
         return ((libc_openat_t)dlsym(this->m_lib_handle, "openat"))(dirfd, path, flags);
+      } else {
+        return ((libc_openat_t)dlsym(RTLD_NEXT, "openat"))(dirfd, path, flags);
       }
+    } else {
+      return ((libc_openat_t)dlsym(this->m_lib_handle, "openat"))(dirfd, path, flags);
     }
-    return data_plane->openat(dirfd, path, flags);
   }
 
   inline int open64(const char *pathname, int flags, mode_t mode) {
