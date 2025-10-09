@@ -35,7 +35,7 @@ private:
 protected:
   ctpl::thread_pool *housekeeper_thread_pool;
   HierarchicalDataPlane *data_plane_;
-  PlacementHandler *placement_handler;
+  PlacementHandler *placement_handler = NULL;
   EvictionHandler *eviction_handler;
 
 private:

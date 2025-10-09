@@ -19,7 +19,8 @@ ControlHandler::ControlHandler() {
 }
 
 ControlHandler::~ControlHandler() {
-  delete placement_handler;
+  if (placement_handler)
+    delete placement_handler;
 }
 
 Status<ssize_t> ControlHandler::place_with_eviction(File *to_place,
