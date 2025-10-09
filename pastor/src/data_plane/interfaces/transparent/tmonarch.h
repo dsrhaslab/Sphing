@@ -181,6 +181,22 @@ public:
     return data_plane->read(fd, static_cast<char *>(buf), count);
   }
 
+  inline FILE *fopen(const char *path, const char *mode) {
+    data_plane->fopen(path, mode);
+    if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
+              path, mode);
+        } else {
+          return ((libc_fopen_t)dlsym(RTLD_NEXT, "fopen"))(path, mode);
+        }
+      } else {
+        return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
+            path, mode);
+      }
+    }
+  }
+
   inline ssize_t pread(int fildes, void *result, size_t nbyte,
                        uint64_t offset) {
     if (!init_done) {

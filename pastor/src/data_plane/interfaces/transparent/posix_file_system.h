@@ -35,6 +35,14 @@ static __attribute__((destructor)) void destroy_method() {
 }
 
 /**
+ * fopen:
+ * @param path
+ * @param mode
+ * @return
+ */
+extern "C" FILE *fopen(const char *path, const char *mode);
+
+/**
  * open:
  * @param path
  * @param flags
@@ -53,7 +61,7 @@ extern "C" int open(const char *path, int flags, ...);
 extern "C" int open64(const char *path, int flags, ...);
 
 /**
- * open64:
+ * openat:
  * @param dirfd
  * @param path
  * @param flags

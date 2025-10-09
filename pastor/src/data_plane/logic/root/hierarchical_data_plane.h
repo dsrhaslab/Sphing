@@ -152,6 +152,7 @@ public:
   void *mmap(void *addr, size_t length, int prot, int flags, int fd,
              off_t offset) override;
   ssize_t read(int fildes, char *result, size_t nbyte) override;
+  FILE *fopen(const char *path, const char *mode) override;
   ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset,
                 bool _64_option) override;
   int close(int fildes) override;

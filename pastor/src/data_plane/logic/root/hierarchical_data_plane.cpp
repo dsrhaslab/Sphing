@@ -362,6 +362,10 @@ ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
   }
 }
 
+FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
+  debug_write("FOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode));
+}
+
 ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
                                      uint64_t offset, bool _64_option)
 {

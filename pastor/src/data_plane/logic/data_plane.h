@@ -21,6 +21,7 @@ public:
     virtual int openat(int dirfd, const char *path, int flags, mode_t mode) = 0;
     virtual int openat(int dirfd, const char *path, int flags) = 0;
     virtual ssize_t read(int fildes, char *result, size_t nbyte) = 0;
+    virtual FILE *fopen(const char *path, const char *mode) = 0;
     virtual ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset, bool _64_option) = 0;
     virtual int close(int fildes) = 0;
     virtual void *mmap (void *addr, size_t length, int prot, int flags, int fd, off_t offset) = 0;

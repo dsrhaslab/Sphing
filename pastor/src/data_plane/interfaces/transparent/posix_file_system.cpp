@@ -53,6 +53,10 @@ int creat(const char *path, mode_t mode) {
   return monarch.open(path, O_CREAT|O_WRONLY|O_TRUNC, mode);
 }
 
+FILE *fopen(const char *path, const char *mode) {
+  return monarch.fopen(path, mode);
+}
+
 ssize_t read(int fd, void *buf, size_t count) {
   return monarch.read(fd, buf, count);
 }
