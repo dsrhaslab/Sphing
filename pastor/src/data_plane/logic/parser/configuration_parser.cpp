@@ -438,7 +438,7 @@ void ConfigurationParser::parse_home_dir(YAML::Node configs) {
       std::cout << "home directory created." << std::endl;
     }
   } else {
-    std::cerr << "Please define a home directory for your data_plane instance." << std::endl;
+     "Please define a home directory for your data_plane instance." << std::endl;
     exit(1);
   }
 }
