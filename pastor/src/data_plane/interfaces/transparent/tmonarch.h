@@ -100,7 +100,8 @@ public:
 
   inline int openat(int dirfd, const char *path, int flags, mode_t mode) {
     // TODO FIX THIS IMPLEMENATION IF OPENAT IS CALLED
-    data_plane->openat(dirfd, path, flags, mode);
+    if (init_done)
+      data_plane->openat(dirfd, path, flags, mode);
     if (!this->m_lib_handle) {
       if (dlopen_library_handle()) {
         return ((libc_openat_variadic_t)dlsym(this->m_lib_handle, "openat"))(dirfd, path, flags,
@@ -117,7 +118,8 @@ public:
 
   inline int openat(int dirfd, const char *path, int flags) {
     // TODO FIX THIS IMPLEMENATION IF OPENAT IS CALLED
-    data_plane->openat(dirfd, path, flags);
+    if (init_done)
+      data_plane->openat(dirfd, path, flags);
     if (!this->m_lib_handle) {
       if (dlopen_library_handle()) {
         return ((libc_openat_t)dlsym(this->m_lib_handle, "openat"))(dirfd, path, flags);
@@ -182,7 +184,8 @@ public:
   }
 
   inline FILE *fopen(const char *path, const char *mode) {
-    data_plane->fopen(path, mode);
+    if (init_done)
+      data_plane->fopen(path, mode);
     if (!this->m_lib_handle) {
       if (dlopen_library_handle()) {
         return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
