@@ -231,7 +231,7 @@ public:
     }
   }
 
-  inline size_t fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+  inline size_t fread(void *ptr, size_t size, size_t n, FILE *stream) {
     if (init_done)
       data_plane->fread(ptr, size, n, stream);
     if (!this->m_lib_handle) {
@@ -301,6 +301,22 @@ public:
     }
     return data_plane->pread(fildes, static_cast<char *>(result), nbyte, offset,
                              true);
+  }
+
+  inline int fclose(FILE *stream) {
+    if (init_done)
+      data_plane->fclose(stream);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
+        return ((libc_fclose_t)dlsym(this->m_lib_handle, "fclose"))(
+            stream);
+      } else {
+        return ((libc_fclose_t)dlsym(RTLD_NEXT, "fclose"))(stream);
+      }
+    } else {
+      return ((libc_fclose_t)dlsym(this->m_lib_handle, "fclose"))(
+          stream);
+    }
   }
 
   inline int close(int fildes) {

@@ -35,7 +35,7 @@ int open64(const char *path, int flags, ...) {
   }
 }
 
-int openat(int dirfd, const char *path, int flags, ...) {
+/*int openat(int dirfd, const char *path, int flags, ...) {
   if (flags & O_CREAT) {
     va_list args;
 
@@ -47,11 +47,15 @@ int openat(int dirfd, const char *path, int flags, ...) {
   } else {
     return monarch.openat(dirfd, path, flags);
   }
-}
+}*/
 
 /*int creat(const char *path, mode_t mode) {
   return monarch.open(path, O_CREAT|O_WRONLY|O_TRUNC, mode);
 }*/
+
+int fclose(FILE *stream) {
+  return monarch.fclose(stream);
+}
 
 FILE *fopen(const char *path, const char *mode) {
   return monarch.fopen(path, mode);
@@ -65,7 +69,7 @@ FILE *freopen(const char *path, const char * mode, FILE *stream) {
   return monarch.freopen(path, mode, stream);
 }
 
-size_t fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+size_t fread(void *ptr, size_t size, size_t n, FILE *stream) {
   return monarch.fread(ptr, size, n, stream);
 }
 

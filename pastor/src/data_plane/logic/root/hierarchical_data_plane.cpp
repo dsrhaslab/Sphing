@@ -258,6 +258,10 @@ int HierarchicalDataPlane::openat(int dirfd, const char *path, int flags) {
   debug_write("OPENAT CAPTURED! dirfd: " + std::to_string(dirfd) + " path: " + std::string(path) + " flags: " + std::to_string(flags));
 }
 
+int HierarchicalDataPlane::fclose(FILE *stream) {
+  debug_write("FCLOSE CAPTURED! stream: " + std::to_string((long) stream));
+};
+
 int HierarchicalDataPlane::close(int fildes)
 {
   // close to a file not in source dir
@@ -374,7 +378,7 @@ FILE *HierarchicalDataPlane::freopen(const char *path, const char * mode, FILE *
   debug_write("FREOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode) + " stream: " + std::to_string((long) stream));
 }
  
-size_t HierarchicalDataPlane::fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+size_t HierarchicalDataPlane::fread(void *ptr, size_t size, size_t n, FILE *stream) {
   debug_write("FREAD CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
 }
 

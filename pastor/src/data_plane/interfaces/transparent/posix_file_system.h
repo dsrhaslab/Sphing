@@ -35,6 +35,14 @@ static __attribute__((destructor)) void destroy_method() {
 }
 
 /**
+ * fclose:
+ * @param stream
+ * @return
+ */
+
+extern "C" int fclose(FILE *stream);
+
+/**
  * fopen:
  * @param path
  * @param mode
@@ -67,7 +75,7 @@ extern "C" FILE *freopen(const char *path, const char * mode, FILE *stream);
  * @param stream
  * @return
  */
-extern "C" size_t fread(const void *ptr,
+extern "C" size_t fread(void *ptr,
               size_t size, size_t n,
               FILE *stream);
 
@@ -109,7 +117,7 @@ extern "C" int open64(const char *path, int flags, ...);
  * @param ...
  * @return
  */
-extern "C" int openat(int dirfd, const char *path, int flags, ...);
+/*extern "C" int openat(int dirfd, const char *path, int flags, ...);*/
 
 /**
  * creat:
