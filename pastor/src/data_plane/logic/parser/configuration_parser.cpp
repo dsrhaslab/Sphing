@@ -421,7 +421,6 @@ DataPlane *ConfigurationParser::parse(RemoteStageBuilder *rbuilder) {
 
 DataPlane *ConfigurationParser::parse(const std::string &configs_path) {
   YAML::Node configs = YAML::LoadFile(configs_path);
-  std::cerr << configs_path << std::endl;
   parse_home_dir(configs);
   auto *hierarchical_data_plane_builder =
       parseHierarchicalDataPlaneBuilder(configs);
@@ -438,7 +437,7 @@ void ConfigurationParser::parse_home_dir(YAML::Node configs) {
       std::cout << "home directory created." << std::endl;
     }
   } else {
-     "Please define a home directory for your data_plane instance." << std::endl;
+    std::cerr << "Please define a home directory for your data_plane instance." << std::endl;
     exit(1);
   }
 }
