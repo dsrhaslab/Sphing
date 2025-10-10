@@ -28,6 +28,8 @@ typedef int (*libc_open_t) (const char*, int);
 typedef int (*libc_openat_variadic_t) (int, const char*, int, ...);
 typedef int (*libc_openat_t) (int, const char*, int);
 typedef FILE* (*libc_fopen_t) (const char *, const char *);
+typedef FILE* (*libc_fdopen_t) (int, const char *);
+typedef FILE* (*libc_freopen_t) (const char *, const char *, FILE *);
 typedef int (*libc_open64_variadic_t) (const char*, int, ...);
 typedef int (*libc_open64_t) (const char*, int);
 typedef int (*libc_close_t) (int);
@@ -51,7 +53,8 @@ struct libc_metadata {
 * Data calls.
 */
 typedef ssize_t (*libc_read_t) (int, void*, size_t);
-typedef ssize_t (*libc_fread_t) (void*, size_t, size_t, FILE*);
+typedef size_t (*libc_fread_t) (const void*, size_t, size_t, FILE*);
+typedef size_t (*libc_fwrite_t) (const void*, size_t, size_t, FILE*);
 typedef ssize_t (*libc_pread_t) (int, void*, size_t, off_t);
 typedef void* (*libc_mmap_t) (void*, size_t, int, int, int, off_t);
 #if defined(__USE_LARGEFILE64)

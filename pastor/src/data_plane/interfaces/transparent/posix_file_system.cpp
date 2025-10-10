@@ -49,12 +49,28 @@ int openat(int dirfd, const char *path, int flags, ...) {
   }
 }
 
-int creat(const char *path, mode_t mode) {
+/*int creat(const char *path, mode_t mode) {
   return monarch.open(path, O_CREAT|O_WRONLY|O_TRUNC, mode);
-}
+}*/
 
 FILE *fopen(const char *path, const char *mode) {
   return monarch.fopen(path, mode);
+}
+
+FILE *fdopen(int fd, const char *mode) {
+  return monarch.fdopen(fd, mode);
+}
+
+FILE *freopen(const char *path, const char * mode, FILE *stream) {
+  return monarch.freopen(path, mode, stream);
+}
+
+size_t fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+  return monarch.fread(ptr, size, n, stream);
+}
+
+size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
+  return monarch.fwrite(ptr, size, n, stream);
 }
 
 ssize_t read(int fd, void *buf, size_t count) {

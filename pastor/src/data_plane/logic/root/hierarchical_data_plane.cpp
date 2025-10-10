@@ -366,6 +366,22 @@ FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
   debug_write("FOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode));
 }
 
+FILE *HierarchicalDataPlane::fdopen(int fd, const char *mode) {
+  debug_write("FDOPEN CAPTURED! fd: " + std::to_string(fd) + " mode: " + std::string(mode));
+}
+
+FILE *HierarchicalDataPlane::freopen(const char *path, const char * mode, FILE *stream) {
+  debug_write("FREOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode) + " stream: " + std::to_string((long) stream));
+}
+ 
+size_t HierarchicalDataPlane::fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+  debug_write("FREAD CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
+}
+
+size_t HierarchicalDataPlane::fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
+  debug_write("FREAD CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
+}
+
 ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
                                      uint64_t offset, bool _64_option)
 {

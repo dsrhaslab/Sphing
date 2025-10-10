@@ -198,6 +198,70 @@ public:
           path, mode);
     }
   }
+
+  inline FILE *fdopen(int fd, const char *mode) {
+    if (init_done)
+      data_plane->fdopen(fd, mode);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
+        return ((libc_fdopen_t)dlsym(this->m_lib_handle, "fdopen"))(
+            fd, mode);
+      } else {
+        return ((libc_fdopen_t)dlsym(RTLD_NEXT, "fdopen"))(fd, mode);
+      }
+    } else {
+      return ((libc_fdopen_t)dlsym(this->m_lib_handle, "fdopen"))(
+          fd, mode);
+    }
+  }
+
+  inline FILE *freopen(const char *path, const char * mode, FILE *stream) {
+    if (init_done)
+      data_plane->freopen(path, mode, stream);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
+        return ((libc_freopen_t)dlsym(this->m_lib_handle, "freopen"))(
+            path, mode, stream);
+      } else {
+        return ((libc_freopen_t)dlsym(RTLD_NEXT, "freopen"))(path, mode, stream);
+      }
+    } else {
+      return ((libc_freopen_t)dlsym(this->m_lib_handle, "freopen"))(
+          path, mode, stream);
+    }
+  }
+
+  inline size_t fread(const void *ptr, size_t size, size_t n, FILE *stream) {
+    if (init_done)
+      data_plane->fread(ptr, size, n, stream);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
+        return ((libc_fread_t)dlsym(this->m_lib_handle, "fread"))(
+            ptr, size, n, stream);
+      } else {
+        return ((libc_fread_t)dlsym(RTLD_NEXT, "fread"))(ptr, size, n, stream);
+      }
+    } else {
+      return ((libc_fread_t)dlsym(this->m_lib_handle, "fread"))(
+          ptr, size, n, stream);
+    }
+  }
+
+  inline size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
+    if (init_done)
+      data_plane->fwrite(ptr, size, n, stream);
+    if (!this->m_lib_handle) {
+      if (dlopen_library_handle()) {
+        return ((libc_fwrite_t)dlsym(this->m_lib_handle, "fwrite"))(
+            ptr, size, n, stream);
+      } else {
+        return ((libc_fwrite_t)dlsym(RTLD_NEXT, "fwrite"))(ptr, size, n, stream);
+      }
+    } else {
+      return ((libc_fwrite_t)dlsym(this->m_lib_handle, "fwrite"))(
+          ptr, size, n, stream);
+    }
+  }
   
   inline ssize_t pread(int fildes, void *result, size_t nbyte,
                        uint64_t offset) {

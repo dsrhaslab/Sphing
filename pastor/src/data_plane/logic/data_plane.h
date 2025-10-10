@@ -22,6 +22,10 @@ public:
     virtual int openat(int dirfd, const char *path, int flags) = 0;
     virtual ssize_t read(int fildes, char *result, size_t nbyte) = 0;
     virtual FILE *fopen(const char *path, const char *mode) = 0;
+    virtual FILE *fdopen(int fd, const char *mode) = 0;
+    virtual FILE *freopen(const char *path, const char * mode, FILE *stream) = 0;
+    virtual size_t fread(const void *ptr, size_t size, size_t n, FILE *stream) = 0;
+    virtual size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) = 0;
     virtual ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset, bool _64_option) = 0;
     virtual int close(int fildes) = 0;
     virtual void *mmap (void *addr, size_t length, int prot, int flags, int fd, off_t offset) = 0;
