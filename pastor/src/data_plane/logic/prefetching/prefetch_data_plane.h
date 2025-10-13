@@ -34,7 +34,7 @@ private:
 public:
     friend class PrefetchDataPlaneBuilder;
     static PrefetchDataPlaneBuilder* create(HierarchicalDataPlane* root_data_plane);
-    ssize_t inner_read(const std::string &filename, char* result, uint64_t offset, size_t n) override;
+    ssize_t read(const std::string &filename, char* result, uint64_t offset, size_t n) override;
     ssize_t read_from_id(int file_id, char* result, uint64_t offset, size_t n) override;
     ssize_t read_from_id(int file_id, char* result) override;
     void init(bool transparent_api_) override;
