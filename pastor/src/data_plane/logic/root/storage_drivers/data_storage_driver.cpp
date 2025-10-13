@@ -91,6 +91,13 @@ Status<size_t> AllocableDataStorageDriver::fread(File* f){
     return base_storage_driver->fread(f);
 }
 
+Status<size_t> AllocableDataStorageDriver::fread(FileInfo *fi, char *result, uint64_t offset, size_t size, size_t n){
+    //std::cout << "AllocableDataStorageDriver::read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option)" << std::endl << std::flush;
+    auto ret = base_storage_driver->fread(fi, result, offset, size, n);
+    //std::cout << "acaba AllocableDataStorageDriver::read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option)" << std::endl << std::flush;
+    return ret;
+}
+
 Status<ssize_t> AllocableDataStorageDriver::read(File* f){
     return base_storage_driver->read(f);
 }

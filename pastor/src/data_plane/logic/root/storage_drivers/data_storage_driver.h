@@ -69,9 +69,9 @@ public:
     virtual size_t resize(size_t new_size);
     virtual size_t current_storage_size();
     [[nodiscard]] size_t get_max_storage_size() const;
-    Status<size_t> fread(File* f) override;
     Status<size_t> fread(FileInfo *fi, char *result, uint64_t offset, size_t size, size_t n) override;
-    Status<ssize_t> read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option) override;
+    Status<size_t> fread(File* f) override;
+    Status<ssize_t> read(FileInfo *fi, char* result, uint64_t offset, size_t n, bool _64_option) override;
     Status<ssize_t> read(File* f) override;
     Status<ssize_t> write(File* f) override;
     Status<ssize_t> remove(FileInfo* fi) override;
