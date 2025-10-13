@@ -176,7 +176,7 @@ public:
           return ((libc_read_t)dlsym(RTLD_NEXT, "read"))(fd, buf, count);
         }
       } else {
-        return ((libc_read_t)dlsym(this->m_lib_handle, "pread"))(
+        return ((libc_read_t)dlsym(this->m_lib_handle, "read"))(
             fd, buf, count);
       }
     }
@@ -184,72 +184,76 @@ public:
   }
 
   inline FILE *fopen(const char *path, const char *mode) {
-    if (init_done)
-      data_plane->fopen(path, mode);
-    if (!this->m_lib_handle) {
-      if (dlopen_library_handle()) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
+              path, mode);
+        } else {
+          return ((libc_fopen_t)dlsym(RTLD_NEXT, "fopen"))(path, mode);
+        }
+      } else {
         return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
             path, mode);
-      } else {
-        return ((libc_fopen_t)dlsym(RTLD_NEXT, "fopen"))(path, mode);
       }
-    } else {
-      return ((libc_fopen_t)dlsym(this->m_lib_handle, "fopen"))(
-          path, mode);
     }
+    data_plane->fopen(path, mode);
   }
 
   inline FILE *fdopen(int fd, const char *mode) {
-    if (init_done)
-      data_plane->fdopen(fd, mode);
-    if (!this->m_lib_handle) {
-      if (dlopen_library_handle()) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_fdopen_t)dlsym(this->m_lib_handle, "fdopen"))(
+              fd, mode);
+        } else {
+          return ((libc_fdopen_t)dlsym(RTLD_NEXT, "fdopen"))(fd, mode);
+        }
+      } else {
         return ((libc_fdopen_t)dlsym(this->m_lib_handle, "fdopen"))(
             fd, mode);
-      } else {
-        return ((libc_fdopen_t)dlsym(RTLD_NEXT, "fdopen"))(fd, mode);
       }
-    } else {
-      return ((libc_fdopen_t)dlsym(this->m_lib_handle, "fdopen"))(
-          fd, mode);
     }
+    data_plane->fdopen(fd, mode);
   }
 
   inline FILE *freopen(const char *path, const char * mode, FILE *stream) {
-    if (init_done)
-      data_plane->freopen(path, mode, stream);
-    if (!this->m_lib_handle) {
-      if (dlopen_library_handle()) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_freopen_t)dlsym(this->m_lib_handle, "freopen"))(
+              path, mode, stream);
+        } else {
+          return ((libc_freopen_t)dlsym(RTLD_NEXT, "freopen"))(path, mode, stream);
+        }
+      } else {
         return ((libc_freopen_t)dlsym(this->m_lib_handle, "freopen"))(
             path, mode, stream);
-      } else {
-        return ((libc_freopen_t)dlsym(RTLD_NEXT, "freopen"))(path, mode, stream);
       }
-    } else {
-      return ((libc_freopen_t)dlsym(this->m_lib_handle, "freopen"))(
-          path, mode, stream);
     }
+    data_plane->freopen(path, mode, stream);
   }
 
   inline size_t fread(void *ptr, size_t size, size_t n, FILE *stream) {
-    if (init_done)
-      data_plane->fread(ptr, size, n, stream);
-    if (!this->m_lib_handle) {
-      if (dlopen_library_handle()) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_fread_t)dlsym(this->m_lib_handle, "fread"))(
+              ptr, size, n, stream);
+        } else {
+          return ((libc_fread_t)dlsym(RTLD_NEXT, "fread"))(ptr, size, n, stream);
+        }
+      } else {
         return ((libc_fread_t)dlsym(this->m_lib_handle, "fread"))(
             ptr, size, n, stream);
-      } else {
-        return ((libc_fread_t)dlsym(RTLD_NEXT, "fread"))(ptr, size, n, stream);
       }
-    } else {
-      return ((libc_fread_t)dlsym(this->m_lib_handle, "fread"))(
-          ptr, size, n, stream);
     }
+    data_plane->fread(static_cast<char *>(ptr), size, n, stream);
   }
 
   inline size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
     if (init_done)
-      data_plane->fwrite(ptr, size, n, stream);
+      data_plane->fwrite(static_cast<const char *>(ptr), size, n, stream);
     if (!this->m_lib_handle) {
       if (dlopen_library_handle()) {
         return ((libc_fwrite_t)dlsym(this->m_lib_handle, "fwrite"))(
@@ -304,19 +308,20 @@ public:
   }
 
   inline int fclose(FILE *stream) {
-    if (init_done)
-      data_plane->fclose(stream);
-    if (!this->m_lib_handle) {
-      if (dlopen_library_handle()) {
+    if (!init_done) {
+      if (!this->m_lib_handle) {
+        if (dlopen_library_handle()) {
+          return ((libc_fclose_t)dlsym(this->m_lib_handle, "fclose"))(
+              stream);
+        } else {
+          return ((libc_fclose_t)dlsym(RTLD_NEXT, "fclose"))(stream);
+        }
+      } else {
         return ((libc_fclose_t)dlsym(this->m_lib_handle, "fclose"))(
             stream);
-      } else {
-        return ((libc_fclose_t)dlsym(RTLD_NEXT, "fclose"))(stream);
       }
-    } else {
-      return ((libc_fclose_t)dlsym(this->m_lib_handle, "fclose"))(
-          stream);
     }
+    data_plane->fclose(stream);
   }
 
   inline int close(int fildes) {

@@ -46,6 +46,24 @@ int FileSystemDriver::passthrough_lib_open(const char *pathname, int flags,
   }
 }
 
+FILE *FileSystemDriver::passthrough_lib_fopen(const char *pathname, const char *mode) {
+  if (m_lib_handle && !m_metadata_operations.m_fopen) {
+    m_metadata_operations.m_fopen = (libc_fopen_t)dlsym(m_lib_handle, "fopen");
+  } else if (!m_metadata_operations.m_open) {
+    m_metadata_operations.m_fopen = (libc_fopen_t)dlsym(RTLD_NEXT, "fopen");
+  }
+  return m_metadata_operations.m_fopen(pathname, mode);
+}
+
+FILE *FileSystemDriver::passthrough_lib_fdopen(int fd, const char *mode) {
+  if (m_lib_handle && !m_metadata_operations.m_fdopen) {
+    m_metadata_operations.m_fdopen = (libc_fdopen_t)dlsym(m_lib_handle, "fdopen");
+  } else if (!m_metadata_operations.m_open) {
+    m_metadata_operations.m_fdopen = (libc_fdopen_t)dlsym(RTLD_NEXT, "fdopen");
+  }
+  return m_metadata_operations.m_fdopen(fd, mode);
+}
+
 int FileSystemDriver::passthrough_lib_open(const char *pathname, int flags,
                                            bool _64_option) {
   if (_64_option) {
@@ -65,6 +83,15 @@ int FileSystemDriver::passthrough_lib_open(const char *pathname, int flags,
     }
     return m_metadata_operations.m_open(pathname, flags);
   }
+}
+
+size_t FileSystemDriver::passthrough_lib_fread(char *ptr, size_t size, size_t n, FILE *stream) {
+  if (!m_lib_handle && !m_data_operations.m_fread) {
+      m_data_operations.m_fread = (libc_fread_t)dlsym(RTLD_NEXT, "fread");
+    } else if (!m_data_operations.m_fread) {
+      m_data_operations.m_fread = (libc_fread_t)dlsym(m_lib_handle, "fread");
+    }
+  return m_data_operations.m_fread(ptr, size, n, stream);
 }
 
 ssize_t FileSystemDriver::passthrough_lib_read(int fildes, char *result, size_t nbyte) {
@@ -98,6 +125,15 @@ ssize_t FileSystemDriver::passthrough_lib_pread(int fildes, char *result,
     return m_data_operations.m_pread(fildes, result, nbyte,
                                      static_cast<off_t>(offset));
   }
+}
+
+int FileSystemDriver::passthrough_lib_fclose(FILE *stream) {
+  if (!m_lib_handle && !m_metadata_operations.m_fclose) {
+    m_metadata_operations.m_fclose = (libc_fclose_t)dlsym(RTLD_NEXT, "fclose");
+  } else if (!m_metadata_operations.m_fclose) {
+    m_metadata_operations.m_fclose = (libc_fclose_t)dlsym(m_lib_handle, "fclose");
+  }
+  return m_metadata_operations.m_fclose(stream);
 }
 
 int FileSystemDriver::passthrough_lib_close(int fildes) {
@@ -221,6 +257,45 @@ ssize_t FileSystemDriver::read(int fd, char *result, uint64_t offset, size_t n,
   return total_bytes_read;
 }
 
+Status<size_t> FileSystemDriver::fread(FileInfo *fi, char *result,
+                                uint64_t offset, size_t size, size_t n) {
+
+  FILE *stream = nullptr;
+
+  if (!fi->has_shareable_file_descriptors()) {
+    // if(_64_option) std::cout << "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP entra
+    // if(!fi->has_shareable_file_descriptors())" << std::endl << std::flush;
+    //  Open file
+    if (transparent_api) {
+      stream = passthrough_lib_fopen(get_full_path(fi->get_name()).c_str(), O_RDONLY);
+    } else {
+      std::cerr << "Not a transparent API, not implemented" << std::endl;
+      exit(1);
+    }
+  } else {
+    // if(_64_option) std::cout << "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP entra
+    // else) : " << fcntl(fi->get_file_descriptor(level), F_GETstream) << std::endl
+    // << std::flush; open_descriptor needs to be executed by the caller. No
+    // need for locking since open has been signaled already
+    stream = fi->get_file_stream(level);
+  }
+  if (stream == nullptr)
+    return {NOT_FOUND};
+  // std::cout << "FD= " << fd << std::endl << std::flush;
+  size_t bytes_read = passthrough_lib_fread(result, size, n, stream);
+  // std::cout << "bytes_read= " << bytes_read << std::endl << std::flush;
+  if (!fi->has_shareable_file_descriptors()) {
+    if (transparent_api) {
+      passthrough_lib_fclose(stream);
+    } else {
+      std::cerr << "Not a transparent API, not implemented" << std::endl;
+      exit(1);
+    }
+  }
+  // Validate result
+  return {bytes_read};
+}
+
 Status<ssize_t> FileSystemDriver::read(FileInfo *fi, char *result,
                                        uint64_t offset, size_t n,
                                        bool _64_option) {
@@ -291,6 +366,35 @@ int FileSystemDriver::open_descriptor(FileInfo *fi, int flags, mode_t mode,
     } else {
       std::get<0>(di) =
           open(get_full_path(fi->get_name()).c_str(), flags, mode);
+    }
+    // int c = std::get<1>(di);
+    // int p = std::get<2>(di);
+    // int fd = std::get<0>(di);
+    // std::cout << "--" << fi->get_name() << "--" << "->successful_open on
+    // level: " << BaseDataStorageDriver::level << " c_value: "  << c << ",
+    // p_value: " << p << " ,result: " << fd << std::endl;
+    return 1;
+  }
+  // int c = std::get<1>(di);
+  // int p = std::get<2>(di);
+  // std::cout << "--" << fi->get_name() << "--" << "->open on level: " <<
+  // BaseDataStorageDriver::level << " c_value: "  << c << ", p_value: " << p <<
+  // std::endl;
+  return 0;
+}
+
+int FileSystemDriver::fopen_stream(FileInfo *fi, const char *mode) {
+  std::unique_lock<std::mutex> ul(*fi->get_mutex());
+  auto &di = fi->get_stream_info(BaseDataStorageDriver::level);
+  // update fd
+  int n_readers = std::get<1>(di)++ + std::get<2>(di);
+  if (n_readers == 0) {
+    if (transparent_api) {
+      std::get<0>(di) =
+          passthrough_lib_fopen(get_full_path(fi->get_name()).c_str(), O_RDONLY); // flags, _64_option);
+    } else {
+      std::cerr << "Not a transparent API, not implemented" << std::endl;
+      exit(1);
     }
     // int c = std::get<1>(di);
     // int p = std::get<2>(di);

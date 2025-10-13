@@ -29,6 +29,7 @@ private:
     void dlopen_library_handle();
 
 public:
+    Status<size_t> fread(FileInfo *fi, char *result, uint64_t offset, size_t size, size_t n) override;
     Status<ssize_t> read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option) override;
     Status<ssize_t> read(File* f) override;
     Status<ssize_t> write(File* f) override;
@@ -40,12 +41,17 @@ public:
     File* remove_for_copy(FileInfo* fi) override;
     int close_descriptor(FileInfo* fi, bool client_close);
     int upper_level_conditional_close_descriptor(FileInfo* fi);
+    int fopen_stream(FileInfo *fi, const char *mode);
     int open_descriptor(FileInfo* fi, int flags, mode_t mode, bool _64_option, bool client_open);
     int open_descriptor(FileInfo* fi, int flags, bool _64_option, bool client_open);
     void enable_transparent_api();
+    int passthrough_lib_fclose(FILE *stream);
     int passthrough_lib_close(int fildes);
+    FILE *passthrough_lib_fopen(const char *pathname, const char *mode);
+    FILE *passthrough_lib_fdopen(int fd, const char *mode);
     int passthrough_lib_open(const char *pathname, int flags, mode_t mode, bool _64_option);
     int passthrough_lib_open(const char *pathname, int flags, bool _64_option);
+    size_t passthrough_lib_fread(char *ptr, size_t size, size_t n, FILE *stream);
     ssize_t passthrough_lib_read(int fildes, char *result, size_t nbyte);
     ssize_t passthrough_lib_pread(int fildes, char *result, size_t nbyte, uint64_t offset, bool _64_option);
     void *passthrough_lib_mmap (void *addr, size_t length, int prot, int flags, int fd, off_t offset);

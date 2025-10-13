@@ -33,6 +33,7 @@ protected:
     //tuple = [(fd, n_reading, client_is_reading)]
     //std::vector<std::tuple<int, int, bool>> descriptors;
     //tuple = [(fd, n_client_reading, n_background_reading)]
+    std::vector<std::tuple<FILE*, int, int>> streams;
     std::vector<std::tuple<int, int, int>> descriptors;
     std::unique_ptr<std::mutex> mutex;
 public:
@@ -50,11 +51,13 @@ public:
     std::unique_ptr<std::mutex>& get_mutex();
     bool storage_changed();
     int get_last_storage_read() const;
+    FILE *get_file_stream(int level);
     int get_file_descriptor(int level);
     int update_last_storage_read();
     uint64_t get_offset();
     void set_offset(uint64_t offset);
     void add_offset(uint64_t offset);
+    std::tuple<FILE*, int, int>& get_stream_info(int level);
     std::tuple<int, int, int>& get_descriptor_info(int level);
     std::tuple<int, int, int>& get_descriptor_info_lsr();
 };

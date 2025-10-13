@@ -72,6 +72,10 @@ int FileInfo::update_last_storage_read(){
     return storage_level;
 }
 
+FILE *FileInfo::get_file_stream(int level){
+    return std::get<0>(streams[level]);
+}
+
 int FileInfo::get_file_descriptor(int level){
     return std::get<0>(descriptors[level]);
 }
@@ -86,6 +90,10 @@ void FileInfo::set_offset(uint64_t offset) {
 
 void FileInfo::add_offset(uint64_t offset) {
     _offset += offset;
+}
+
+std::tuple<FILE*, int, int>& FileInfo::get_stream_info(int level){
+    return streams[level];
 }
 
 std::tuple<int, int, int>& FileInfo::get_descriptor_info(int level){

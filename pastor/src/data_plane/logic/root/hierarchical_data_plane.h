@@ -89,6 +89,9 @@ public:
   int matrix_index;
   ssize_t base_read(FileInfo *fi, char *result, uint64_t offset, size_t n,
                     bool _64_option);
+  size_t base_fread(FileInfo *fi, char *result,
+                                         uint64_t offset, size_t size,
+                                         size_t n);
   void check_epoch_finish(size_t n);
   Messaging *get_messaging();
   void set_policy(std::string policy);
@@ -98,6 +101,9 @@ private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,
                                  int number_of_workers, int hierarchy_size);
   int get_storage_hierarchical_matrix_index(int rank, int worker_id);
+  Status<size_t> base_fread_from_storage(FileInfo *fi, char *result,
+                                         uint64_t offset, size_t size, size_t n, int level);
+  
   Status<ssize_t> base_read_from_storage(FileInfo *fi, char *result,
                                          uint64_t offset, size_t n, int level,
                                          bool _64_option);
@@ -118,6 +124,10 @@ private:
   void check_open_phase(FileInfo *fi, int storage_level);
   void check_close_phase(FileInfo *fi, size_t requested_size, uint64_t offset,
                          int storage_level);
+  void check_fopen_phase(FileInfo *fi, int storage_level);
+  void check_fclose_phase(FileInfo *fi, size_t requested_size, size_t n, uint64_t offset,
+                         int storage_level);
+  
   std::optional<std::string> get_random_stored_file();
 
 protected:
@@ -156,15 +166,17 @@ public:
   FILE *fopen(const char *path, const char *mode) override;
   FILE *fdopen(int fd, const char *mode) override;
   FILE *freopen(const char *path, const char * mode, FILE *stream) override;
-  size_t fread(void *ptr, size_t size, size_t n, FILE *stream)  override;
-  size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) override;
+  size_t fread(char *ptr, size_t size, size_t n, FILE *stream)  override;
+  size_t fwrite(const char *ptr, size_t size, size_t n, FILE *stream) override;
 
   ssize_t pread(int fildes, char *result, size_t nbyte, uint64_t offset,
                 bool _64_option) override;
   int close(int fildes) override;
   int fclose(FILE *stream) override;
-  ssize_t inner_read(const std::string &filename, char *result, uint64_t offset,
+  ssize_t read(const std::string &filename, char *result, uint64_t offset,
                size_t n) override;
+  size_t inner_fread(FileInfo *fi, char *result, uint64_t offset,
+                                    size_t size, size_t n);
   size_t get_file_size(const std::string &filename) override;
   size_t get_file_size_from_id(int id) override;
   int get_target_class(const std::string &filename) override;
@@ -210,6 +222,14 @@ public:
   Status<ssize_t> read_from_storage_aux(bool client_req, FileInfo *fi,
                                         char *result, uint64_t offset, size_t n,
                                         int level, bool _64_option);
+  
+  Status<size_t> fread_from_storage(File *f, int level);
+  Status<size_t> fread_from_storage(FileInfo *fi, char *result,
+                                    uint64_t offset, size_t size, 
+                                    size_t n, int level);
+  Status<size_t> fread_from_storage_aux(FileInfo *fi, char *result, 
+                                        uint64_t offset, size_t size, 
+                                        size_t n, int level);
 
   Status<ssize_t> remove(FileInfo *fi, int level);
 

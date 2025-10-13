@@ -72,6 +72,18 @@ T *MetadataContainerService<T>::get_metadata_from_fildes(int fildes) {
 }
 
 template <class T>
+T *MetadataContainerService<T>::get_metadata_from_stream(FILE *stream) {
+  const std::lock_guard<std::mutex> lock(test_mutex);
+  auto it = file_streams_to_info.find(stream);
+  if (it == file_streams_to_info.end()) {
+    //std::cout << "could not get metadata from fildes" << std::endl;
+    return nullptr;
+  } else {
+    return it->second;
+  }
+}
+
+template <class T>
 T *MetadataContainerService<T>::get_metadata_from_ordered_id(int rank, int id) {
   return id_to_info[partitioned_samples_ordered_ids[rank][id]];
 }
@@ -84,12 +96,32 @@ void MetadataContainerService<T>::store_fildes(int fildes, T *info) {
   }
 }
 
+template <class T>
+void MetadataContainerService<T>::store_stream(FILE *stream, T *info) {
+  const std::lock_guard<std::mutex> lock(test_mutex);
+  if (file_streams_to_info.find(stream) == file_streams_to_info.end()) {
+    file_streams_to_info.insert(std::make_pair(stream, info));
+  }
+}
+
 template <class T> T *MetadataContainerService<T>::remove_fildes(int fildes) {
   const std::lock_guard<std::mutex> lock(test_mutex);
   auto it = file_descriptors_to_info.find(fildes);
   if (it != file_descriptors_to_info.end()) {
     T *res = it->second;
     file_descriptors_to_info.erase(it);
+    return res;
+  } else {
+    return nullptr;
+  }
+}
+
+template <class T> T *MetadataContainerService<T>::remove_stream(FILE *stream) {
+  const std::lock_guard<std::mutex> lock(test_mutex);
+  auto it = file_streams_to_info.find(stream);
+  if (it != file_streams_to_info.end()) {
+    T *res = it->second;
+    file_streams_to_info.erase(it);
     return res;
   } else {
     return nullptr;

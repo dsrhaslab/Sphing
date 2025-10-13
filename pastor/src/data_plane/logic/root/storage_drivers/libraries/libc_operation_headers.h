@@ -41,12 +41,15 @@ typedef int (*libc_close_t) (int);
 * operations.
 */
 struct libc_metadata {
+    libc_fopen_t m_fopen { nullptr };
+    libc_fdopen_t m_fdopen { nullptr };
     libc_open_variadic_t m_open_var { nullptr };
     libc_open_t m_open { nullptr };
     libc_openat_variadic_t m_openat_var { nullptr };
     libc_openat_t m_openat { nullptr };
     libc_open64_variadic_t m_open64_var { nullptr };
     libc_open64_t m_open64 { nullptr };
+    libc_fclose_t m_fclose { nullptr };
     libc_close_t m_close { nullptr };
 };
 

@@ -102,6 +102,105 @@ HierarchicalDataPlane::decode_filename(absl::string_view full_path)
 // Init is only called on open. This assumes that the pread and close always
 // precede the open syscall and are executed by the same calling thread.
 
+FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
+  std::string s_path(path);
+  auto filename = decode_filename(s_path);
+
+  // open is not directed to a file in source dir
+
+  if (filename.length() == s_path.length())
+  {
+    FILE *stream = get_fs_driver(storage_hierarchy_size - 1)
+                 ->passthrough_lib_fopen(path, mode);
+    
+    debug_write("Stray fopen(" + std::string(path) + ", " + std::string(mode) + ") = " +
+                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));
+    
+    // always assumes that the last level is file system
+    return stream;
+  }
+  else
+  {
+    absl::call_once(once_, [this]()
+                    { metadata_init(); });
+    auto *fi = metadata_container->get_metadata(filename.data());
+    int storage_level = fi->get_storage_level();
+    FILE *stream;
+    bool has_opened = true;
+    if (fi->has_shareable_file_descriptors())
+    {
+      has_opened =
+          get_fs_driver(storage_level)
+              ->fopen_stream(fi, mode) == 1;
+      stream = fi->get_file_stream(storage_level);
+    }
+    else
+    {
+      stream = get_fs_driver(storage_level)
+                   ->passthrough_lib_fopen(path, mode);
+    }
+    metadata_container->store_stream(stream, fi);
+    
+    debug_write("fopen(" + std::string(path) +
+                ") = " + std::to_string((long) stream) +
+                ". PID =  " + std::to_string(getpid()));
+
+    return stream;
+  }
+}
+
+FILE *HierarchicalDataPlane::fdopen(int fd, const char *mode) {
+  auto *fi = metadata_container->get_metadata_from_fildes(fd);
+
+  // open is not directed to a file in source dir
+
+  if (fi == nullptr)
+  {
+    FILE *stream = get_fs_driver(storage_hierarchy_size - 1)
+                 ->passthrough_lib_fdopen(fd, mode);
+    
+    debug_write("Stray fdopen(" + std::to_string(fd) + ", " + std::string(mode) + ") = " +
+                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));
+    
+    // always assumes that the last level is file system
+    return stream;
+  }
+  else
+  {
+    absl::call_once(once_, [this]()
+                    { metadata_init(); });
+    std::string s_path(fi->get_name());
+    auto filename = decode_filename(s_path);
+    int storage_level = fi->get_storage_level();
+    FILE *stream;
+    bool has_opened = true;
+    if (fi->has_shareable_file_descriptors())
+    {
+      has_opened =
+          get_fs_driver(storage_level)
+              ->fopen_stream(fi, mode) == 1;
+      stream = fi->get_file_stream(storage_level);
+    }
+    else
+    {
+      stream = get_fs_driver(storage_level)
+                   ->passthrough_lib_fdopen(fd, mode);
+    }
+    metadata_container->store_stream(stream, fi);
+    
+    debug_write("fdopen(" + std::to_string(fd) +
+                ") = " + std::to_string((long) stream) +
+                ". PID =  " + std::to_string(getpid()));
+
+    return stream;
+  }
+}
+
+FILE *HierarchicalDataPlane::freopen(const char *path, const char * mode, FILE *stream) {
+  debug_write("FREOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode) + " stream: " + std::to_string((long) stream));
+}
+
+
 int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
                                 bool _64_option)
 {
@@ -259,7 +358,63 @@ int HierarchicalDataPlane::openat(int dirfd, const char *path, int flags) {
 }
 
 int HierarchicalDataPlane::fclose(FILE *stream) {
-  debug_write("FCLOSE CAPTURED! stream: " + std::to_string((long) stream));
+  // close to a file not in source dir
+  FileInfo *fi = nullptr;
+  if (is_training)
+  {
+    fi = metadata_container->remove_stream(stream);
+  }
+  if (!fi)
+  {
+    int res = get_fs_driver(storage_hierarchy_size - 1)
+                  ->passthrough_lib_fclose(stream);
+
+    debug_write("Stray close(" + std::to_string((long) stream) + ") = " +
+                std::to_string(res) + ". PID =  " + std::to_string(getpid()));
+    return res;
+  }
+
+  debug_write("close(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
+              ". PID =  " + std::to_string(getpid()));
+
+  // Close all open fd for this file.
+  if (fi->has_shareable_file_descriptors())
+  {
+    for (int i = 0; i < storage_hierarchy_size; i++)
+    {
+      if (is_file_system(i))
+      {
+        int has_closed = get_fs_driver(i)->close_descriptor(fi, true) == 1;
+        if (profiler && has_closed)
+        {
+          profiler->submit_client_metadata_request("fclose", i);
+        }
+      }
+    }
+  }
+  else
+  {
+    // current storage level has to be the same as the one in the open (small
+    // files).
+    get_fs_driver(fi->get_storage_level())->passthrough_lib_fclose(stream);
+    if (profiler)
+    {
+      profiler->submit_client_metadata_request("fclose",
+                                               fi->get_storage_level());
+    }
+  }
+
+  {
+    boost::unique_lock<boost::shared_mutex> lock_map(erase_mutex);
+    if ((files_caching.find(fi->get_name()) != files_caching.end()))
+    {
+      debug_write("Remove file " + fi->get_name() + " from prefetch map.");
+      delete[] files_caching[fi->get_name()].second;
+      int x = files_caching.erase(fi->get_name());
+    }
+  }
+
+  return 0;
 };
 
 int HierarchicalDataPlane::close(int fildes)
@@ -323,7 +478,7 @@ int HierarchicalDataPlane::close(int fildes)
   return 0;
 }
 
-ssize_t HierarchicalDataPlane::inner_read(const std::string &filename, char *result,
+ssize_t HierarchicalDataPlane::read(const std::string &filename, char *result,
                                     uint64_t offset, size_t n)
 {
   auto *fi = metadata_container->get_metadata(filename);
@@ -345,6 +500,8 @@ ssize_t HierarchicalDataPlane::read_from_id(int file_id, char *result)
 
 ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
 {
+
+  //Lucena: this was made to be used by Pytorch and fread derives from this! Careful
   auto *fi = metadata_container->get_metadata_from_fildes(fildes);
   if (!fi)
   {
@@ -365,25 +522,31 @@ ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
     return offset;
   }
 }
-
-FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
-  debug_write("FOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode));
-}
-
-FILE *HierarchicalDataPlane::fdopen(int fd, const char *mode) {
-  debug_write("FDOPEN CAPTURED! fd: " + std::to_string(fd) + " mode: " + std::string(mode));
-}
-
-FILE *HierarchicalDataPlane::freopen(const char *path, const char * mode, FILE *stream) {
-  debug_write("FREOPEN CAPTURED! path: " + std::string(path) + " mode: " + std::string(mode) + " stream: " + std::to_string((long) stream));
-}
  
-size_t HierarchicalDataPlane::fread(void *ptr, size_t size, size_t n, FILE *stream) {
-  debug_write("FREAD CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
+size_t HierarchicalDataPlane::fread(char *ptr, size_t size, size_t n, FILE *stream) {
+  auto *fi = metadata_container->get_metadata_from_stream(stream);
+  if (!fi)
+  {
+    debug_write("Stray fread(" + std::to_string((long) stream) + ", ..., " +
+                std::to_string(size) + ", " + std::to_string(n) + ") " + 
+                " From Lustre . PID = " + std::to_string(getpid()));
+    return get_fs_driver(storage_hierarchy_size - 1)
+        ->passthrough_lib_fread(ptr, size, n, stream);
+  } else {
+    int storage_level = fi->get_storage_level();
+    debug_write("fread(" + std::to_string((long) stream) + " = " + fi->get_name() + ", ..., " +
+                std::to_string(size) + ", " + std::to_string(n) + ") " + 
+                " From: " + std::to_string(storage_level) +
+                " . PID = " + std::to_string(getpid()));
+    
+    size_t offset = inner_fread(fi, ptr, fi->get_offset(), size, n);
+    fi->add_offset(offset);
+    return offset;
+  }
 }
 
-size_t HierarchicalDataPlane::fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
-  debug_write("FREAD CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
+size_t HierarchicalDataPlane::fwrite(const char *ptr, size_t size, size_t n, FILE *stream) {
+  debug_write("FWRITE CAPTURED! ptr: " + std::to_string((long) ptr) + " size: " + std::to_string(size) + " n: " + std::to_string(n) + " stream: " + std::to_string((long) stream));  
 }
 
 ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
@@ -429,6 +592,29 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
   return inner_read(fi, result, offset, nbyte, _64_option);
 }
 
+size_t HierarchicalDataPlane::inner_fread(FileInfo *fi, char *result, uint64_t offset,
+                                    size_t size, size_t n)
+{
+  size_t bytes_size = 0;
+  if (profiler)
+  {
+    TimeSubmission ts;
+    ts.set_start();
+    bytes_size = base_read(fi, result, offset, size, n);
+    ts.set_end();
+    profiler->submit_client_read_time(ts);
+    if (metadata_container->is_train_file(fi->get_name()))
+    {
+      check_epoch_finish(bytes_size);
+    }
+  }
+  else
+  {
+    bytes_size = base_fread(fi, result, offset, size, n);
+  }
+  return bytes_size;
+}
+
 ssize_t HierarchicalDataPlane::inner_read(FileInfo *fi, char *result, uint64_t offset,
                                     size_t n, bool _64_option)
 {
@@ -461,6 +647,124 @@ void HierarchicalDataPlane::place(File *f, int storage_level, FileInfo *fi) {
 
     control_handler->place(f);
   }
+}
+
+size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
+                                         uint64_t offset, size_t size,
+                                         size_t n)
+{
+
+  if (offset >= fi->_get_size())
+  {
+    std::string debug_message = self_ip + ": Tried to read from offset: " + std::to_string(offset) +
+                                " which goes beyond file size: " +
+                                std::to_string(fi->_get_size()) + " name: " + fi->get_name();
+    debug_write(debug_message);
+    // std::cerr << debug_message << std::endl;
+    return 0;
+  }
+
+  // it's crucial that we always use this storage_level "snapshot" since it can
+  // be changes in parallel
+  int storage_level = fi->get_storage_level();
+  size_t requested_size =
+      n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
+
+  /**
+   * Lucena: Don't Understand what this block of code is supposed to do and when
+   * The files are always being read from the local storage because it doesn't enter here?
+   * It looks like it is testing if the storage_level of the file is the last one...?
+   * Only checks if the file is in the PFS and not cached by this node
+   * It looks like the level of the file is not updated when added to another node.
+   * Works by not changing the level when in another node, so checks prefetch.
+   **/
+
+   bool found;
+   {
+     boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
+
+     found = files_caching.find(fi->get_name()) != files_caching.end();
+     if (found && files_caching[fi->get_name()].first > offset)
+     {
+       memcpy(result, files_caching[fi->get_name()].second + offset,
+              requested_size);
+       
+       std::string debug_message = "Found file " + fi->get_name() + 
+         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
+         std::to_string(files_caching[fi->get_name()].first);
+       debug_write(debug_message);
+
+       return requested_size;
+     } else if (found) {
+       std::string debug_message = "Found but not returned file " + fi->get_name() + 
+         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
+         std::to_string(files_caching[fi->get_name()].first);  
+     }
+   }
+
+  if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
+  {
+    ssize_t r = distribution_policy->get_data_from_other_workers(
+        fi, offset, n, result);
+    if (r > 0)
+      return r;
+  }
+  // TODO: when using with cache, the
+  // condition must be:
+  // if(from_worker_responsibility)
+  /* Lucena: Disagree: if the file is cached in a higher tier, the node has already cached it */
+
+  std::string debug_message = "Reading from level " +
+                              std::to_string(storage_level) +
+                              " file " + fi->get_name() +
+                              " with offset: " + std::to_string(offset) +
+                              " with size: " + std::to_string(requested_size) +
+                              " and number: " + std::to_string(n);
+  debug_write(debug_message);
+
+  // std::cout << debug_message << std::endl;
+
+  // Open check phase
+  if (!transparent_api && fi->has_shareable_file_descriptors() &&
+      is_file_system(storage_level))
+  {
+    check_fopen_phase(fi, storage_level);
+    debug_write("DEBUG! SHAREABLE FILE DESCRIPTORS");
+  }
+  Status<size_t> read_status = fread_from_storage(
+      fi, result, offset, requested_size, n, storage_level);
+  // Started reading must be called after read so that the first read opens de
+  // file if fs driver.
+
+  if (read_status.state == SUCCESS)
+  {
+    debug_message = "Finished reading from level " + std::to_string(storage_level) +
+                  " file " + fi->get_name() + " with offset: " + std::to_string(offset) +
+                  " and returned size " + std::to_string(read_status.return_value);
+    debug_write(debug_message);
+
+    auto *f = new File(fi, offset, read_status.return_value);
+    if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
+    {
+      memcpy(f->get_content(), result, read_status.return_value);
+    }
+    place(f, storage_level, fi);
+
+  } else {
+    debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
+                  " returned size " + std::to_string(read_status.return_value) + " returned message " +
+                  std::to_string(read_status.state);
+    debug_write(debug_message);
+    
+  }
+  // TODO this mechanism needs to be added with prefetch + relaxed read
+  // Close check phase. Transparent uses the close method for this.
+  if (!transparent_api && fi->has_shareable_file_descriptors() &&
+      is_file_system(storage_level))
+  {
+    check_fclose_phase(fi, requested_size, n, offset, storage_level);
+  }
+  return read_status.return_value;
 }
 
 // TODO needs to call a new read from fs to deal with
@@ -560,10 +864,10 @@ ssize_t HierarchicalDataPlane::base_read(FileInfo *fi, char *result,
                   " and returned size " + std::to_string(read_status.return_value);
     debug_write(debug_message);
 
-    auto *f = new File(fi, offset, requested_size);
+    auto *f = new File(fi, offset, read_status.return_value);
     if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
     {
-      memcpy(f->get_content(), result, requested_size);
+      memcpy(f->get_content(), result, read_status.return_value);
     }
     place(f, storage_level, fi);
 
@@ -742,7 +1046,7 @@ std::optional<std::string> HierarchicalDataPlane::get_random_stored_file()
   return file_name;
 }
 
-void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
+void HierarchicalDataPlane::check_fopen_phase(FileInfo *fi, int storage_level)
 {
   // when using large sequential reads on intrusive open is called once.
   bool has_opened = true;
@@ -751,10 +1055,10 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
     if (fi->get_file_descriptor(storage_level) == -1)
     {
       has_opened = get_fs_driver(storage_level)
-                       ->open_descriptor(fi, O_RDONLY, false, true) == 1;
+                       ->fopen_stream(fi, O_RDONLY) == 1;
       if (profiler && has_opened)
       {
-        profiler->submit_client_metadata_request("open", storage_level);
+        profiler->submit_client_metadata_request("fopen", storage_level);
       }
     }
   }
@@ -765,11 +1069,77 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
   else
   {
     has_opened = get_fs_driver(storage_level)
-                     ->open_descriptor(fi, O_RDONLY, false, true) == 1;
+                     ->fopen_stream(fi, O_RDONLY) == 1;
     if (profiler && has_opened)
     {
-      profiler->submit_client_metadata_request("open", storage_level);
+      profiler->submit_client_metadata_request("fopen", storage_level);
     }
+  }
+}
+
+void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
+{
+  // when using large sequential reads on intrusive open is called once.
+  bool has_opened = true;
+  if (uses_large_seq_reads)
+  {
+    if (fi->get_file_descriptor(storage_level) == -1)
+    {
+      has_opened = get_fs_driver(storage_level)
+                       ->fopen_stream(fi, O_RDONLY) == 1;
+      if (profiler && has_opened)
+      {
+        profiler->submit_client_metadata_request("fopen", storage_level);
+      }
+    }
+  }
+  // When large sequential is not present each client needs to signal the open
+  // to avoid close.
+  // TODO if this mode is true then eviction cannot be made only when we reach
+  // EOF
+  else
+  {
+    has_opened = get_fs_driver(storage_level)
+                     ->fopen_stream(fi, O_RDONLY) == 1;
+    if (profiler && has_opened)
+    {
+      profiler->submit_client_metadata_request("fopen", storage_level);
+    }
+  }
+}
+
+void HierarchicalDataPlane::check_fclose_phase(FileInfo *fi,
+                                              size_t requested_size,
+                                              size_t n,
+                                              uint64_t offset,
+                                              int storage_level)
+{
+  bool has_closed = true;
+  if (offset + requested_size >= fi->_get_size() &&
+      is_file_system(storage_level))
+  {
+    has_closed = get_fs_driver(storage_level)->close_descriptor(fi, true) == 1;
+
+    if (profiler && has_closed)
+    {
+      profiler->submit_client_metadata_request("close", storage_level);
+    }
+  }
+  if (fi->storage_changed())
+  {
+    // To prevent close without open
+    if (fi->get_file_descriptor(fi->get_last_storage_read()) != -1)
+    {
+      has_closed = get_fs_driver(fi->get_last_storage_read())
+                       ->close_descriptor(fi, true) == 1;
+
+      if (profiler && has_closed)
+      {
+        profiler->submit_client_metadata_request("close",
+                                                 fi->get_last_storage_read());
+      }
+    }
+    fi->update_last_storage_read();
   }
 }
 
@@ -808,6 +1178,32 @@ void HierarchicalDataPlane::check_close_phase(FileInfo *fi,
   }
 }
 
+Status<size_t> HierarchicalDataPlane::fread_from_storage(File *f, int level)
+{
+  return fread_from_storage(f->get_info(), f->get_content(),
+                           f->get_offset(), f->get_requested_size(), 1, level);
+}
+
+Status<size_t>
+HierarchicalDataPlane::fread_from_storage(FileInfo *fi, char *result, uint64_t offset,
+                                         size_t size, size_t n, int level)
+{
+  Status<size_t> s = NOT_FOUND;
+  if (profiler)
+  {
+    StatSubmission ss;
+    ss.set_start();
+    s = base_fread_from_storage(fi, result, offset, size, n, level);
+    ss.set_end();
+    ss.set_n_bytes(n);
+  }
+  else
+  {
+    s = base_fread_from_storage(fi, result, offset, size, n, level);
+  }
+  return s;
+}
+
 Status<ssize_t> HierarchicalDataPlane::read_from_storage(bool client_req,
                                                          File *f, int level)
 {
@@ -841,6 +1237,45 @@ HierarchicalDataPlane::read_from_storage(bool client_req, FileInfo *fi,
   else
   {
     s = base_read_from_storage(fi, result, offset, n, level, _64_option);
+  }
+  return s;
+}
+
+Status<size_t>
+HierarchicalDataPlane::base_fread_from_storage(FileInfo *fi, char *result,
+                                         uint64_t offset, size_t size, size_t n, int level)
+{
+  Status<size_t> s = NOT_FOUND;
+  int found_level = level;
+  while (s.state == NOT_FOUND && found_level < storage_hierarchy_size)
+  {
+    s = storage_hierarchical_matrix[matrix_index][found_level]->fread(
+        fi, result, offset, size, n);
+    if (s.state == NOT_FOUND)
+      found_level += 1;
+  }
+  if (s.state == NOT_FOUND)
+  {
+    std::cout << "File : " << fi->get_name()
+              << " could not be found anywhere. Requested level: " +
+                     std::to_string(level) + " max level permitted: " +
+                     std::to_string(found_level - 1) +
+                     ". Level 0 descriptor: " +
+                     std::to_string(fi->get_file_descriptor(0)) +
+                     ". Level 1 descriptor: " +
+                     std::to_string(fi->get_file_descriptor(1)) +
+                     ". Exiting...\n";
+    exit(1);
+  }
+
+  if (found_level != level)
+  {
+    s = MISS;
+    // f->get_info()->set_storage_level(found_level);
+
+    debug_write("File : " + fi->get_name() +
+                " cache miss. Target level: " + std::to_string(level) +
+                " Actual level: " + std::to_string(found_level));
   }
   return s;
 }
@@ -1570,8 +2005,10 @@ void HierarchicalDataPlane::make_blocking_drivers()
   {
     if (is_allocable(i))
     {
-      storage_hierarchical_matrix[matrix_index][i] =
-          new BlockingAllocableDataStorageDriver(get_alloc_driver(i));
+      std::cerr << "[BlockingAllocableDataStorageDriver] Lucena: I have no idea how this works and I'm not implementing it rn" << std::endl;
+      exit(1);
+      /*storage_hierarchical_matrix[matrix_index][i] =
+          new BlockingAllocableDataStorageDriver(get_alloc_driver(i));*/
     }
   }
 }
@@ -1582,8 +2019,10 @@ void HierarchicalDataPlane::make_eventual_drivers()
   {
     if (is_allocable(i))
     {
-      storage_hierarchical_matrix[matrix_index][i] =
-          new EventualAllocableDataStorageDriver(get_alloc_driver(i));
+      std::cerr << "[EventualAllocableDataStorageDriver] Lucena: I have no idea how this works and I'm not implementing it rn" << std::endl;
+      exit(1);
+      /*storage_hierarchical_matrix[matrix_index][i] =
+          new EventualAllocableDataStorageDriver(get_alloc_driver(i));*/
     }
   }
 }

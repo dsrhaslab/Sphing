@@ -23,6 +23,7 @@ class DataStorageDriver {
 public:
     virtual Status<ssize_t> read(File* f) = 0;
     virtual Status<ssize_t> read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option) = 0;
+    virtual Status<size_t> fread(FileInfo *fi, char *result, uint64_t offset, size_t size, size_t n) = 0;
     virtual Status<ssize_t> write(File* f) = 0;
     virtual Status<ssize_t> remove(FileInfo* fi) = 0;
     virtual File* remove_for_copy(FileInfo* fi) = 0;

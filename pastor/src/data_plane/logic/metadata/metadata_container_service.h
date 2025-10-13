@@ -28,6 +28,7 @@ class MetadataContainerService {
     //TODO possibly not the best concurrent map
     std::mutex test_mutex;
     absl::flat_hash_map<int, T*> file_descriptors_to_info;
+    absl::flat_hash_map<FILE*, T*> file_streams_to_info;
 
     std::vector<std::tuple<std::string, int>> dirs_file_count;
     int world_size;
@@ -75,9 +76,12 @@ public:
     T* get_metadata(const std::string& name);
     T* get_metadata(int id);
     T* get_metadata_from_fildes(int fildes);
+    T* get_metadata_from_stream(FILE *stream);
     T* get_metadata_from_ordered_id(int rank, int id);
     void store_fildes(int fildes, T*);
+    void store_stream(FILE *stream, T*);
     T* remove_fildes(int fildes);
+    T* remove_stream(FILE *steram);
     int get_id(int rank, int index);
     T* get_file(int index);
     int get_current_epoch();
