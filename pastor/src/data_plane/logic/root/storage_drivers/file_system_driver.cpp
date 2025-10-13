@@ -540,6 +540,11 @@ Status<ssize_t> FileSystemDriver::read(File *f) {
               f->get_requested_size(), false);
 }
 
+Status<size_t> FileSystemDriver::fread(File *f) {
+  return fread(f->get_info(), f->get_content(), f->get_offset(),
+              f->get_requested_size(), 1);
+}
+
 ssize_t FileSystemDriver::write_block(int fd, char *buf, size_t n,
                                       uint64_t off) {
   int error = 0;

@@ -9,8 +9,10 @@
 DataStorageDriver* DataStorageDriverBuilder::build(){
     if (max_storage_size > 0){
         AllocableDataStorageDriver* alloc_driver;
-        if(blocking_)
-            alloc_driver = new BlockingAllocableDataStorageDriver(data_storage_driver);
+        if(blocking_) {
+            //alloc_driver = new BlockingAllocableDataStorageDriver(data_storage_driver);
+            std::cerr << "[DataStorageDriver] did not implement BlockAllocableDataStorageDriver" << std::endl;
+        }
         else
             alloc_driver = new AllocableDataStorageDriver(data_storage_driver);
         alloc_driver->max_storage_size = max_storage_size;

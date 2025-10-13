@@ -87,6 +87,10 @@ size_t AllocableDataStorageDriver::get_max_storage_size() const{
     return max_storage_size;
 }
 
+Status<size_t> AllocableDataStorageDriver::fread(File* f){
+    return base_storage_driver->fread(f);
+}
+
 Status<ssize_t> AllocableDataStorageDriver::read(File* f){
     return base_storage_driver->read(f);
 }
