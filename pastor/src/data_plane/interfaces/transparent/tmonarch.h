@@ -197,7 +197,7 @@ public:
             path, mode);
       }
     }
-    data_plane->fopen(path, mode);
+    return data_plane->fopen(path, mode);
   }
 
   inline FILE *fdopen(int fd, const char *mode) {
@@ -214,7 +214,7 @@ public:
             fd, mode);
       }
     }
-    data_plane->fdopen(fd, mode);
+    return data_plane->fdopen(fd, mode);
   }
 
   inline FILE *freopen(const char *path, const char * mode, FILE *stream) {
@@ -231,7 +231,7 @@ public:
             path, mode, stream);
       }
     }
-    data_plane->freopen(path, mode, stream);
+    return data_plane->freopen(path, mode, stream);
   }
 
   inline size_t fread(void *ptr, size_t size, size_t n, FILE *stream) {
@@ -248,7 +248,7 @@ public:
             ptr, size, n, stream);
       }
     }
-    data_plane->fread(static_cast<char *>(ptr), size, n, stream);
+    return data_plane->fread(static_cast<char *>(ptr), size, n, stream);
   }
 
   inline size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream) {
@@ -321,7 +321,7 @@ public:
             stream);
       }
     }
-    data_plane->fclose(stream);
+    return data_plane->fclose(stream);
   }
 
   inline int close(int fildes) {
