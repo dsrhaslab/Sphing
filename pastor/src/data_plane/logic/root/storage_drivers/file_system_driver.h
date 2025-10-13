@@ -29,7 +29,7 @@ private:
     void dlopen_library_handle();
 
 public:
-    Status<size_t> FileSystemDriver::fread(File *f) override;
+    Status<size_t> fread(File *f) override;
     Status<size_t> fread(FileInfo *fi, char *result, uint64_t offset, size_t size, size_t n) override;
     Status<ssize_t> read(FileInfo* fi, char* result, uint64_t offset, size_t n, bool _64_option) override;
     Status<ssize_t> read(File* f) override;
