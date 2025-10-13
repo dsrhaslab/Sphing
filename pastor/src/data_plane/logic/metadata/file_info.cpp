@@ -18,7 +18,7 @@ FileInfo::FileInfo(std::string f, size_t file_size, int origin_level, bool has_s
     if(shareable_file_descriptors){
         for(int i = 0; i <= origin_level; i++){
             descriptors.emplace_back(-1, 0, 0);
-            streams.emplace_back(-1, 0, 0);
+            streams.emplace_back(nullptr, 0, 0);
         }
     }
     last_storage_level_read = origin_level;
