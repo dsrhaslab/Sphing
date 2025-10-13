@@ -391,7 +391,7 @@ int FileSystemDriver::fopen_stream(FileInfo *fi, const char *mode) {
   if (n_readers == 0) {
     if (transparent_api) {
       std::get<0>(di) =
-          passthrough_lib_fopen(get_full_path(fi->get_name()).c_str(), O_RDONLY); // flags, _64_option);
+          passthrough_lib_fopen(get_full_path(fi->get_name()).c_str(), mode); // flags, _64_option);
     } else {
       std::cerr << "Not a transparent API, not implemented" << std::endl;
       exit(1);
