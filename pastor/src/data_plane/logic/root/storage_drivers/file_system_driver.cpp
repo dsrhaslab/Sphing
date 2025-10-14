@@ -388,7 +388,6 @@ int FileSystemDriver::fopen_stream(FileInfo *fi, const char *mode) {
   auto &di = fi->get_stream_info(BaseDataStorageDriver::level);
   // update fd
   int n_readers = std::get<1>(di)++ + std::get<2>(di);
-  std::cerr << "Testing if there are readers for a stream " << std::to_string(n_readers) << std::endl;
   if (n_readers == 0) {
     if (transparent_api) {
       std::get<0>(di) =
