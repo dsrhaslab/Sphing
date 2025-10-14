@@ -38,6 +38,9 @@ Status<ssize_t> PlacementHandler::target_placement_logic(File *f,
     if (fi->has_shareable_file_descriptors() &&
         data_plane_->is_file_system(source_level)) {
 
+      client_ended_read = data_plane_->get_fs_driver(source_level)
+                              ->open_descriptor(fi, O_RDONLY, false, false) == 1;
+
       data_plane_->read_from_storage(false, f, source_level);
       // If close call returns 1 then client has already read the file and
       // called close (without success)

@@ -132,7 +132,6 @@ FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
       has_opened =
           get_fs_driver(storage_level)
               ->fopen_stream(fi, mode) == 1;
-      debug_write("fopen has opened descriptor for file " + std::string(path) + ": " + std::to_string(has_opened));
       stream = fi->get_file_stream(storage_level);
     }
     else
@@ -370,12 +369,12 @@ int HierarchicalDataPlane::fclose(FILE *stream) {
     int res = get_fs_driver(storage_hierarchy_size - 1)
                   ->passthrough_lib_fclose(stream);
 
-    debug_write("Stray close(" + std::to_string((long) stream) + ") = " +
+    debug_write("Stray fclose(" + std::to_string((long) stream) + ") = " +
                 std::to_string(res) + ". PID =  " + std::to_string(getpid()));
     return res;
   }
 
-  debug_write("close(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
+  debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
               ". PID =  " + std::to_string(getpid()));
 
   // Close all open fd for this file.
@@ -749,7 +748,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
     {
       memcpy(f->get_content(), result, read_status.return_value);
     }
-    place(f, storage_level, fi);
+    fplace(f, storage_level, fi);
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
