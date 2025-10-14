@@ -132,6 +132,7 @@ FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
       has_opened =
           get_fs_driver(storage_level)
               ->fopen_stream(fi, mode) == 1;
+      debug_write("fopen has opened descriptor for file " + std::string(path) + ": " + std::to_string(has_opened));
       stream = fi->get_file_stream(storage_level);
     }
     else
@@ -1260,9 +1261,9 @@ HierarchicalDataPlane::base_fread_from_storage(FileInfo *fi, char *result,
               << " could not be found anywhere. Requested level: " +
                      std::to_string(level) + " max level permitted: " +
                      std::to_string(found_level - 1) +
-                     ". Level 0 descriptor: " +
+                     ". Level 0 stream: " +
                      std::to_string((long) fi->get_file_stream(0)) +
-                     ". Level 1 descriptor: " +
+                     ". Level 1 stream: " +
                      std::to_string((long) fi->get_file_stream(1)) +
                      ". Exiting...\n";
     exit(1);
