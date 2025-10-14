@@ -1261,9 +1261,9 @@ HierarchicalDataPlane::base_fread_from_storage(FileInfo *fi, char *result,
                      std::to_string(level) + " max level permitted: " +
                      std::to_string(found_level - 1) +
                      ". Level 0 descriptor: " +
-                     std::to_string(fi->get_file_descriptor(0)) +
+                     std::to_string((long) fi->get_file_stream(0)) +
                      ". Level 1 descriptor: " +
-                     std::to_string(fi->get_file_descriptor(1)) +
+                     std::to_string((long) fi->get_file_stream(1)) +
                      ". Exiting...\n";
     exit(1);
   }
