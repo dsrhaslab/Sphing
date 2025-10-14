@@ -748,7 +748,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
     {
       memcpy(f->get_content(), result, read_status.return_value);
     }
-    fplace(f, storage_level, fi);
+    place(f, storage_level, fi);
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
