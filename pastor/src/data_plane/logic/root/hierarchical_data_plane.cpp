@@ -668,7 +668,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
   // be changes in parallel
   int storage_level = fi->get_storage_level();
   size_t requested_size =
-      n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
+      size + offset > fi->_get_size() ? fi->_get_size() - offset : size;
 
   /**
    * Lucena: Don't Understand what this block of code is supposed to do and when
@@ -705,7 +705,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
   {
     ssize_t r = distribution_policy->get_data_from_other_workers(
-        fi, offset, n, result);
+        fi, offset, size*n, result);
     if (r > 0)
       return r;
   }
