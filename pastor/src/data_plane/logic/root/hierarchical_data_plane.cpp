@@ -384,7 +384,7 @@ int HierarchicalDataPlane::fclose(FILE *stream) {
     {
       if (is_file_system(i))
       {
-        int has_closed = get_fs_driver(i)->close_descriptor(fi, true) == 1;
+        int has_closed = get_fs_driver(i)->fclose_stream(fi, true) == 1;
         if (profiler && has_closed)
         {
           profiler->submit_client_metadata_request("fclose", i);
