@@ -443,6 +443,48 @@ int FileSystemDriver::open_descriptor(FileInfo *fi, int flags, bool _64_option,
   return 0;
 }
 
+int FileSystemDriver::fclose_stream(FileInfo *fi, bool client_close) {
+  std::unique_lock<std::mutex> ul(*fi->get_mutex());
+  auto &di = fi->get_stream_info(BaseDataStorageDriver::level);
+  // ignore close to not open fd. This occurs when placement is slower than
+  // client read.
+  if (std::get<0>(di) == nullptr) {
+    return 0;
+  }
+  // Ignore close when client has't read. This avoid the case where placement
+  // opens and the client closes right after it. This would cause the placement
+  // write to fail
+  if (client_close && std::get<1>(di) == 0) {
+    return 0;
+  }
+
+  int n_readers = client_close ? --std::get<1>(di) + std::get<2>(di)
+                               : std::get<1>(di) + --std::get<2>(di);
+  if (n_readers == 0) {
+    // int res = 0;
+    if (transparent_api) {
+      passthrough_lib_fclose(std::get<0>(di));
+    } else {
+      fclose(std::get<0>(di));
+    }
+    // int c = std::get<1>(di);
+    // int p = std::get<2>(di);
+    // int last_fd = std::get<0>(di);
+    // std::cout << "--" <<  fi->get_name() << "--" << "->final_close on level:
+    // " << BaseDataStorageDriver::level << " c_value: " << c << ", p_value: "
+    // << p << " ,result: " << res << " ,last_fd: " << last_fd << std::endl;
+    std::get<0>(di) = nullptr;
+    return 1;
+  }
+  // int c = std::get<1>(di);
+  // int p = std::get<2>(di);
+  // int fd = std::get<0>(di);
+  // std::cout << "--" << fi->get_name() << "--" << "->close on level: " <<
+  // BaseDataStorageDriver::level << " c_value: " << c << ", p_value: " << p <<
+  // " ,fd: " << fd << std::endl;
+  return 0;
+}
+
 int FileSystemDriver::close_descriptor(FileInfo *fi, bool client_close) {
   std::unique_lock<std::mutex> ul(*fi->get_mutex());
   auto &di = fi->get_descriptor_info(BaseDataStorageDriver::level);

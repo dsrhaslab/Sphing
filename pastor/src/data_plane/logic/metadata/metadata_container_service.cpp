@@ -76,7 +76,7 @@ T *MetadataContainerService<T>::get_metadata_from_stream(FILE *stream) {
   const std::lock_guard<std::mutex> lock(test_mutex);
   auto it = file_streams_to_info.find(stream);
   if (it == file_streams_to_info.end()) {
-    //std::cout << "could not get metadata from fildes" << std::endl;
+    std::cout << "could not get metadata from stream" << std::endl;
     return nullptr;
   } else {
     return it->second;

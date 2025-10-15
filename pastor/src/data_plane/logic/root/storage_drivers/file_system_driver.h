@@ -43,6 +43,7 @@ public:
     int close_descriptor(FileInfo* fi, bool client_close);
     int upper_level_conditional_close_descriptor(FileInfo* fi);
     int fopen_stream(FileInfo *fi, const char *mode);
+    int fclose_stream(FileInfo *fi, bool client_close);
     int open_descriptor(FileInfo* fi, int flags, mode_t mode, bool _64_option, bool client_open);
     int open_descriptor(FileInfo* fi, int flags, bool _64_option, bool client_open);
     void enable_transparent_api();
