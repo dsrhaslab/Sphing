@@ -87,9 +87,9 @@ extern "C" size_t fread(void *ptr,
  * @param stream
  * @return
  */
-extern "C" size_t fwrite(const void *ptr,
+/*extern "C" size_t fwrite(const void *ptr,
               size_t size, size_t n,
-              FILE *stream);
+              FILE *stream);*/
 
 /**
  * open:
