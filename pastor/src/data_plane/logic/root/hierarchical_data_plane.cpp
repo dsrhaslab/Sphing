@@ -527,9 +527,9 @@ size_t HierarchicalDataPlane::fread(char *ptr, size_t size, size_t n, FILE *stre
   auto *fi = metadata_container->get_metadata_from_stream(stream);
   if (!fi)
   {
-    debug_write("Stray fread(" + std::to_string((long) stream) + ", ..., " +
+    /*debug_write("Stray fread(" + std::to_string((long) stream) + ", ..., " +
                 std::to_string(size) + ", " + std::to_string(n) + ") " + 
-                " From Lustre . PID = " + std::to_string(getpid()));
+                " From Lustre . PID = " + std::to_string(getpid()));*/
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_fread(ptr, size, n, stream);
   } else {
