@@ -25,7 +25,7 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
     if (worker != self_ip) {
       std::string debug_message_3 = self_ip + ": testing if sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
-                                        " and size " + std::to_string(requested_size) + 
+                                        " and size " + std::to_string(n) + 
                                         " to worker " + worker;
       debug_write(debug_message_3);
       if (worker_files_map.find(worker) != worker_files_map.end() &&
