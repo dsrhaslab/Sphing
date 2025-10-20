@@ -23,6 +23,11 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
                                                        size_t n, char *result) {
   for (auto worker : workers_ip) {
     if (worker != self_ip) {
+      std::string debug_message_3 = self_ip + ": testing if sending exchange request: " + 
+                                        fi->get_name() + " of offset " + std::to_string(offset) + 
+                                        " and size " + std::to_string(requested_size) + 
+                                        " to worker " + worker;
+      debug_write(debug_message_3);
       if (worker_files_map.find(worker) != worker_files_map.end() &&
           !worker_files_map[worker].empty() && 
           std::find(worker_files_map[worker].begin(),
@@ -41,11 +46,11 @@ ssize_t DistMonarchPolicy::get_data_from_other_workers(FileInfo *fi,
           } else {
             messaging = new TcpMessaging(self_ip, workers_ip, debug_logger);
           }
-          std::string debug_message_3 = self_ip + ": sending exchange request: " + 
+          /*std::string debug_message_3 = self_ip + ": sending exchange request: " + 
                                         fi->get_name() + " of offset " + std::to_string(offset) + 
                                         " and size " + std::to_string(requested_size) + 
                                         " to worker " + worker;
-          debug_write(debug_message_3);
+          debug_write(debug_message_3);*/
           r = messaging->send_exchange_request(worker, fi, result, offset,
             requested_size, debug_logger);
           count++;
