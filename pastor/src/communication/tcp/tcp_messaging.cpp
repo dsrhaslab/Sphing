@@ -273,7 +273,7 @@ void TcpMessaging::inform_placement_to_workers(
       + fi->get_name() + " to worker " + worker_ip;
       _debug_write(debug_message);
     } else {
-      _debug_write("Error connecting to worker: " + strerror(errno));
+      _debug_write("Error connecting to worker: " + worker + " - " + strerror(errno));
     }
     close(client);
   }
