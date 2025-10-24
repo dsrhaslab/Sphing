@@ -377,7 +377,9 @@ int HierarchicalDataPlane::fclose(FILE *stream) {
   debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
               ". PID =  " + std::to_string(getpid()));
 
-  // Close all open fd for this file.
+  fi->set_offset(0);
+
+  // Close all open streams for this file.
   if (fi->has_shareable_file_descriptors())
   {
     for (int i = 0; i < storage_hierarchy_size; i++)
