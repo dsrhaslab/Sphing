@@ -111,7 +111,7 @@ void TcpMessaging::exchanger(std::vector<std::string> workers_ip,
                         (socklen_t *)&c_size);
 
     if (client == -1) {
-      _debug_write("Error: accept_exchanger " + strerror(errno));
+      perror("Error: accept_exchanger");
       continue;
     }
 
@@ -162,14 +162,14 @@ void TcpMessaging::sender(int client, std::string self_ip, std::string file,
   else {
     debug_message = self_ip + ": Tried reading " + std::to_string(size) + " from " + file +
                     " on offset " + std::to_string(offset) + " and read " + std::to_string(r) + " characters.";
-    _debug_write(debug_message);
+    perror(debug_message.c_str());
   }
 
   shutdown(client, SHUT_WR);
   for (;;) {
     ssize_t res = recv(client, buf, size, 0);
     if (res < 0) {
-      _debug_write("Error: reading " + strerror(errno));
+      perror("Error: reading");
     }
     if (!res)
       break;
@@ -186,7 +186,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
   int client = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
   if (client < 0) {
-    _debug_write("error creating socket - send_exchange_request: " + strerror(errno));
+    perror("error creating socket - send_exchange_request:");
     // std::cout << "Error creating socket - send_exchange_request" <<
     // std::endl;
     return -1;
@@ -233,7 +233,7 @@ ssize_t TcpMessaging::send_exchange_request(std::string worker, FileInfo *fi,
                                   "; worker " + worker + " ; file " + fi->get_name() + 
                                   "; offset " + std::to_string(offset) + "; size " + std::to_string(requested_size) + 
                                   " - " + strerror(errno);
-      _debug_write(debug_message);
+      perror(debug_message.c_str());
       return -2;
     }
   }
@@ -248,7 +248,7 @@ void TcpMessaging::inform_placement_to_workers(
   for (std::string worker_ip : workers_ip) {
     int client = socket(AF_INET, SOCK_STREAM, 0);
     if (client < 0) {
-      _debug_write("Error creating socket: " + strerror(errno));
+      perror("Error creating socket:");
       exit(1);
     }
     int port_server = UPDATER_PORT;
@@ -273,7 +273,8 @@ void TcpMessaging::inform_placement_to_workers(
       + fi->get_name() + " to worker " + worker_ip;
       _debug_write(debug_message);
     } else {
-      _debug_write("Error connecting to worker: " + worker_ip + " - " + strerror(errno));
+      std::string debug_message = "Error connecting to worker: " + worker_ip;
+      perror(debug_message.c_str());
     }
     close(client);
   }
