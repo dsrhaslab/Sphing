@@ -23,13 +23,13 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
                                                        size_t n, char *result) {
 
   std::string chosen_worker;
-  if (file_workers_map.find(fi->get_name()) != file_workers_map.end()) {
-    
-    if (file_workers_map[fi->get_name()].size() == 0)
-      return 0;
+  if (file_workers_map.find(fi->get_name()) != file_workers_map.end())
+    return 0;
+  
+  if (file_workers_map[fi->get_name()].size() == 0)
+    return 0;
 
-    chosen_worker = worker_chooser->choose_worker_for_file(file_workers_map[fi->get_name()]);
-  }
+  chosen_worker = worker_chooser->choose_worker_for_file(file_workers_map[fi->get_name()]);
 
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
