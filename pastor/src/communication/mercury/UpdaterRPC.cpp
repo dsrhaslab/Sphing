@@ -41,29 +41,27 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
     _debug_write("Inform_Placement_To_Workers: Start, filename: " + fi->get_name());
     hg_addr_t worker_addr;
     for (std::string worker : workers_ip) {
-        if (worker != self_ip) {
-            std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
-                        TRANSFER_DEVICE + worker + ":" + std::to_string(PORT);
-            mercury_engine->address_lookup(addr.c_str(), &worker_addr);
+        std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
+                    TRANSFER_DEVICE + worker + ":" + std::to_string(PORT);
+        mercury_engine->address_lookup(addr.c_str(), &worker_addr);
 
-            /* create handle to represent this rpc operation */
-            hg_handle_t handle;
-            mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
+        /* create handle to represent this rpc operation */
+        hg_handle_t handle;
+        mercury_engine->create_hg_handler(worker_addr, this->hg_id, &handle);
 
-            updater_rpc_in_t input;
-            input.filename = fi->get_name().c_str();
-            input.worker = self_ip.c_str();
+        updater_rpc_in_t input;
+        input.filename = fi->get_name().c_str();
+        input.worker = self_ip.c_str();
 
-            //_debug_write(self_ip + ": Informing " + worker + " of file " + input.filename);
-            hg_return_t ret;
-            ret = HG_Forward(handle, NULL, NULL, &input);
-            assert(ret == 0);
+        //_debug_write(self_ip + ": Informing " + worker + " of file " + input.filename);
+        hg_return_t ret;
+        ret = HG_Forward(handle, NULL, NULL, &input);
+        assert(ret == 0);
 
-            /* clean up resources consumed by this rpc */
-            HG_Destroy(handle);
+        /* clean up resources consumed by this rpc */
+        HG_Destroy(handle);
 
-            mercury_engine->address_free(worker_addr);
-        }
+        mercury_engine->address_free(worker_addr);
     }
 }
 
