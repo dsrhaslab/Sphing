@@ -169,10 +169,10 @@ Status<ssize_t> PlacementHandler::push_down_placement(File *f) {
   // search for a storage level with empty space except the last level
   int level = data_plane_->alloc_free_level(f->get_info(), 0);
   if (level >= 0) {
-    data_plane_->debug_write(
+    /*data_plane_->debug_write(
         f->get_info()->get_name() +
         " came from source. Found storage space on level: " +
-        std::to_string(level));
+        std::to_string(level));*/
     // alloc is made with alloc_free_level
     return targeted_placement(f, level, false);
   } else {
