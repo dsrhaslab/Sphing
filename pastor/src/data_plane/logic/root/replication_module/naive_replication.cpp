@@ -62,6 +62,23 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
       r == requested_size) { // lança numa thread o prefetcher para no
                               // caso de TFRecords ir buscar o resto
                               // dos ficheiros
+                              
+    if (does_prefetch) {
+      bool is_file_in_prefetch_map = false;
+      {
+      boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
+      is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
+      
+      while (!is_file_in_prefetch_map) {
+        is_file_in_prefetch_map = ((*files_caching)
+                  .emplace(fi->get_name(),
+                          std::pair<int, char *>(requested_size, new char[fi->_get_size()])))
+                .second;
+              }
+      memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
+      }
+    }
+
     char *prefetch_result = (char *) malloc(sizeof(char) * requested_size);
     memcpy(prefetch_result, result, requested_size);
     std::thread mem_prefetcher(&NaiveReplication::mem_prefetcher, this,
@@ -94,21 +111,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   bool is_file_in_prefetch_map = false;
 
   ssize_t total_file_size = fi->_get_size();
-
-  if (does_prefetch) {
-    {
-    boost::unique_lock<boost::shared_mutex> lock(*erase_mutex);
-    is_file_in_prefetch_map = (*files_caching).find(fi->get_name()) != (*files_caching).end();
-    
-    while (!is_file_in_prefetch_map) {
-      is_file_in_prefetch_map = ((*files_caching)
-                .emplace(fi->get_name(),
-                        std::pair<int, char *>(requested_size, new char[total_file_size])))
-              .second;
-            }
-    memcpy((*files_caching)[fi->get_name()].second, result, requested_size);
-    }
-  }
 
   int i = 0;
   ssize_t offset = requested_size;
