@@ -237,7 +237,7 @@ NaiveReplication::NaiveReplication(
   workers_ip = workers_ip_;
   erase_mutex = erase_mutex_;
   files_caching = files_caching_;
-  file_workers_map = std::map<std::string, std::pair<std::vector<std::string>, int>>();
+  file_workers_map = std::map<std::string, std::pair<std::vector<std::string>, std::atomic_int>>();
   debug_logger = debug_logger_;
   data_plane = data_plane_;
   storage_hierarchical_matrix = storage_hierarchical_matrix_;
