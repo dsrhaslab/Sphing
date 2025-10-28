@@ -30,7 +30,7 @@ public:
   std::vector<std::string> workers_ip;
   boost::shared_mutex *erase_mutex;
   std::map<std::string, std::pair<std::atomic_int, char *>> *files_caching;
-  std::map<std::string, std::pair<std::vector<std::string>, std::atomic_int>> file_workers_map;
+  std::map<std::string, std::pair<std::vector<std::string>, int>> file_workers_map;
   Logger *debug_logger;
   HierarchicalDataPlane *data_plane;
   std::vector<std::vector<DataStorageDriver *>> *storage_hierarchical_matrix;
