@@ -12,10 +12,15 @@
 #endif
 
 void NaiveReplication::update(std::string worker, std::string file) {
-  if (file_workers_map.find(file) == file_workers_map.end())
-    file_workers_map.insert({file, std::vector<std::string>()});
 
-  file_workers_map[file].push_back(worker);
+  if (file_workers_map.find(file) == file_workers_map.end())
+    file_workers_map.insert({file, std::make_pair(std::vector<std::string>(), 0)});
+
+  if (worker == self_ip) {
+    file_workers_map[file].second += 1;
+  } else {
+    file_workers_map[file].first.push_back(worker);
+  }
 }
 
 ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
@@ -26,10 +31,10 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
   if (file_workers_map.find(fi->get_name()) == file_workers_map.end())
     return 0;
   
-  if (file_workers_map[fi->get_name()].size() == 0)
+  if (file_workers_map[fi->get_name()].first.size() == 0)
     return 0;
 
-  chosen_worker = worker_chooser->choose_worker_for_file(file_workers_map[fi->get_name()]);
+  chosen_worker = worker_chooser->choose_worker_for_file(file_workers_map[fi->get_name()].first);
 
   size_t requested_size =
       n + offset > fi->_get_size() ? fi->_get_size() - offset : n;
@@ -203,7 +208,7 @@ bool NaiveReplication::reshapes_to_full_request() {
 
 bool NaiveReplication::should_store_file(std::string self_ip, FileInfo *fi) {
   bool result = file_workers_map.find(fi->get_name()) == file_workers_map.end() ||
-  file_workers_map[fi->get_name()].size() < replication_factor;
+  file_workers_map[fi->get_name()].first.size() + file_workers_map[fi->get_name()].second < replication_factor;
   return result;
 } 
 
@@ -232,7 +237,7 @@ NaiveReplication::NaiveReplication(
   workers_ip = workers_ip_;
   erase_mutex = erase_mutex_;
   files_caching = files_caching_;
-  file_workers_map = std::map<std::string, std::vector<std::string>>();
+  file_workers_map = std::map<std::string, std::pair<std::vector<std::string>, int>>();
   debug_logger = debug_logger_;
   data_plane = data_plane_;
   storage_hierarchical_matrix = storage_hierarchical_matrix_;
