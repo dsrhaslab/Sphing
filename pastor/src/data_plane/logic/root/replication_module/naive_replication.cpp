@@ -95,10 +95,16 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
 
   if (!does_prefetch && !should_store_file(self_ip, fi)) {
     return;
+  } 
+
+  if (does_prefetch) {
+    _debug_write("mem_prefetcher for file " + 
+                  fi->get_name() + " located at worker " + worker);
   }
 
-  _debug_write("mem_prefetcher for file " + 
-                fi->get_name() + " located at worker " + worker);
+  if (should_store_file(self_ip, fi)) {
+    _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
+  }
 
   File *file = new File(fi);
   /*char *file = new char[MAX_FILE_SIZE];
@@ -151,7 +157,6 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
   }
 
   data_plane->place(file, fi->get_storage_level(), fi);
-  _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
   free(result);
 }
 
