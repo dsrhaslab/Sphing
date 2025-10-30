@@ -731,14 +731,13 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
       is_file_system(storage_level))
   {
     check_fopen_phase(fi, storage_level);
-    debug_write("DEBUG! SHAREABLE FILE DESCRIPTORS");
   }
   Status<size_t> read_status = fread_from_storage(
       fi, result, offset, requested_size, n, storage_level);
   // Started reading must be called after read so that the first read opens de
   // file if fs driver.
 
-  if (read_status.state == SUCCESS)
+  if (read_status.state == SUCCESS || read_status.state == MISS)
   {
     debug_message = "Finished reading from level " + std::to_string(storage_level) +
                   " file " + fi->get_name() + " with offset: " + std::to_string(offset) +
@@ -751,6 +750,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
       memcpy(f->get_content(), result, read_status.return_value);
     }
     place(f, storage_level, fi);
+    get_fs_driver(storage_level)->fopen_stream(fi, "a+");
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
@@ -1057,7 +1057,7 @@ void HierarchicalDataPlane::check_fopen_phase(FileInfo *fi, int storage_level)
     if (fi->get_file_descriptor(storage_level) == -1)
     {
       has_opened = get_fs_driver(storage_level)
-                       ->fopen_stream(fi, O_RDONLY) == 1;
+                       ->fopen_stream(fi, "r") == 1;
       if (profiler && has_opened)
       {
         profiler->submit_client_metadata_request("fopen", storage_level);
@@ -1071,7 +1071,7 @@ void HierarchicalDataPlane::check_fopen_phase(FileInfo *fi, int storage_level)
   else
   {
     has_opened = get_fs_driver(storage_level)
-                     ->fopen_stream(fi, O_RDONLY) == 1;
+                     ->fopen_stream(fi, "r") == 1;
     if (profiler && has_opened)
     {
       profiler->submit_client_metadata_request("fopen", storage_level);
@@ -1088,10 +1088,10 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
     if (fi->get_file_descriptor(storage_level) == -1)
     {
       has_opened = get_fs_driver(storage_level)
-                       ->fopen_stream(fi, O_RDONLY) == 1;
+                       ->open_descriptor(fi, O_RDONLY, false, true) == 1;
       if (profiler && has_opened)
       {
-        profiler->submit_client_metadata_request("fopen", storage_level);
+        profiler->submit_client_metadata_request("open", storage_level);
       }
     }
   }
@@ -1102,10 +1102,10 @@ void HierarchicalDataPlane::check_open_phase(FileInfo *fi, int storage_level)
   else
   {
     has_opened = get_fs_driver(storage_level)
-                     ->fopen_stream(fi, O_RDONLY) == 1;
+                     ->open_descriptor(fi, O_RDONLY, false, true) == 1;
     if (profiler && has_opened)
     {
-      profiler->submit_client_metadata_request("fopen", storage_level);
+      profiler->submit_client_metadata_request("open", storage_level);
     }
   }
 }
@@ -1272,7 +1272,7 @@ HierarchicalDataPlane::base_fread_from_storage(FileInfo *fi, char *result,
 
   if (found_level != level)
   {
-    s = MISS;
+    s.state = MISS;
     // f->get_info()->set_storage_level(found_level);
 
     debug_write("File : " + fi->get_name() +
