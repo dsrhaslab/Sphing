@@ -750,8 +750,8 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
       memcpy(f->get_content(), result, read_status.return_value);
     }
     place(f, storage_level, fi);
-    get_fs_driver(storage_level)->fopen_stream(fi, "a+");
-    get_fs_driver(storage_level)->close_descriptor(fi, true);
+    //get_fs_driver(storage_level)->fopen_stream(fi, "a+");
+    //get_fs_driver(storage_level)->close_descriptor(fi, true);
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
