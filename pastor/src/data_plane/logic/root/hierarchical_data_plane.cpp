@@ -64,7 +64,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   profiler = nullptr;
   profiling_service = nullptr;
   transparent_api = false;
-  uses_large_seq_reads = true;
+  uses_large_seq_reads = false;
   epoch_size_signal = 0;
   std::cout << "HP" << std::endl
             << std::flush;
@@ -1055,7 +1055,7 @@ void HierarchicalDataPlane::check_fopen_phase(FileInfo *fi, int storage_level)
   bool has_opened = true;
   if (uses_large_seq_reads)
   {
-    if (fi->get_file_descriptor(storage_level) == -1)
+    if (fi->get_file_stream(storage_level) == nullptr)
     {
       has_opened = get_fs_driver(storage_level)
                        ->fopen_stream(fi, "r") == 1;
