@@ -751,6 +751,7 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
     }
     place(f, storage_level, fi);
     get_fs_driver(storage_level)->fopen_stream(fi, "a+");
+    get_fs_driver(storage_level)->close_descriptor(fi, true);
 
   } else {
     debug_message = "Failed reading file " + fi->get_name() + " with offset: " + std::to_string(offset) +
@@ -1120,11 +1121,11 @@ void HierarchicalDataPlane::check_fclose_phase(FileInfo *fi,
   if (offset + requested_size >= fi->_get_size() &&
       is_file_system(storage_level))
   {
-    has_closed = get_fs_driver(storage_level)->close_descriptor(fi, true) == 1;
+    has_closed = get_fs_driver(storage_level)->fclose_stream(fi, true) == 1;
 
     if (profiler && has_closed)
     {
-      profiler->submit_client_metadata_request("close", storage_level);
+      profiler->submit_client_metadata_request("fclose", storage_level);
     }
   }
   if (fi->storage_changed())
@@ -1133,11 +1134,11 @@ void HierarchicalDataPlane::check_fclose_phase(FileInfo *fi,
     if (fi->get_file_descriptor(fi->get_last_storage_read()) != -1)
     {
       has_closed = get_fs_driver(fi->get_last_storage_read())
-                       ->close_descriptor(fi, true) == 1;
+                       ->fclose_stream(fi, true) == 1;
 
       if (profiler && has_closed)
       {
-        profiler->submit_client_metadata_request("close",
+        profiler->submit_client_metadata_request("fclose",
                                                  fi->get_last_storage_read());
       }
     }
