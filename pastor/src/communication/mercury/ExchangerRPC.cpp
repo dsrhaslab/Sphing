@@ -72,7 +72,11 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     mercury_engine->address_free(worker_addr);
 
-    pthread_cond_wait(&state->done_cond, &state->done_mutex);
+    pthread_mutex_lock(&state->done_mutex);
+    while (!state->cond) {
+        pthread_cond_wait(&state->done_cond, &state->done_mutex);
+    }
+    pthread_mutex_unlock(&state->done_mutex);
 
     /* decode response */
     state->Get_Output();
@@ -173,6 +177,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     //_debug_write("Got response");
 
+    exchanger_state->cond = true;
     pthread_cond_signal(&exchanger_state->done_cond);
 
     return HG_SUCCESS;
