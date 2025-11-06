@@ -87,6 +87,7 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
 
   }
 
+  total_bytes_read += r;
   return r;
 }
 
@@ -154,6 +155,7 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
     }
 
     offset += r;
+    total_bytes_read += r;
   }
 
   data_plane->place(file, fi->get_storage_level(), fi);

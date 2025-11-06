@@ -34,6 +34,8 @@ class HierarchicalDataPlaneBuilder;
 class ControlHandler;
 
 class HierarchicalDataPlane : public DataPlane {
+  uint64_t total_NLS_read = 0;
+  uint64_t total_PFS_read = 0;
   int neighbours_index;
   int storage_sync_timeout;
   // int matrix_index;

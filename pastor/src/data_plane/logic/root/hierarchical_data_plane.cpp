@@ -91,6 +91,10 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { 
+  std::string end_message = "Total bytes read from other peers: " + std::to_string(distribution_policy->total_bytes_read) + "\n" +
+                            "Total bytes read from NLS: " + std::to_string(total_NLS_read) + "\n" +
+                            "Total bytes read from PFS: " + std::to_string(total_PFS_read) + "\n";
+  std::cout << end_message << std::endl;
   delete profiling_service; 
   delete control_handler; 
 }
@@ -1260,6 +1264,11 @@ HierarchicalDataPlane::base_fread_from_storage(FileInfo *fi, char *result,
         fi, result, offset, size, n);
     if (s.state == NOT_FOUND)
       found_level += 1;
+    else if (found_level == 0) {
+      total_NLS_read += s.return_value;
+    } else {
+      total_PFS_read += s.return_value;
+    }
   }
   if (s.state == NOT_FOUND)
   {
