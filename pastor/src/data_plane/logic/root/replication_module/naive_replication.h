@@ -42,6 +42,7 @@ public:
   bool random_peer = true;
   WorkerChooser *worker_chooser;
 
+  uint64_t get_total_bytes_read();
   bool performs_eviction();
   std::vector<std::string>
   get_files_that_worker_is_responsible_for(std::string self_ip);

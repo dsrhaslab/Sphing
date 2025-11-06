@@ -11,6 +11,10 @@
 #define _debug_write(msg) debug_logger->_write(std::string("[NaiveReplication] ") + msg)
 #endif
 
+uint64_t NaiveReplication::get_total_bytes_read() {
+  return total_bytes_read;
+}
+
 void NaiveReplication::update(std::string worker, std::string file) {
 
   if (file_workers_map.find(file) == file_workers_map.end())

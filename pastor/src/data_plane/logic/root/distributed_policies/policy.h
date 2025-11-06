@@ -8,8 +8,8 @@
 
 class Policy {
 public:
-  uint64_t total_bytes_read;
   bool does_prefetch;
+  virtual uint64_t get_total_bytes_read() = 0;
   virtual std::vector<std::string>
   get_files_that_worker_is_responsible_for(std::string self_ip) = 0;
   virtual bool performs_eviction() = 0;

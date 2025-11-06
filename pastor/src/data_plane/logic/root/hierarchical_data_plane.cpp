@@ -91,7 +91,7 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { 
-  std::string end_message = "Total bytes read from other peers: " + std::to_string(distribution_policy->total_bytes_read) + "\n" +
+  std::string end_message = "Total bytes read from other peers: " + std::to_string(distribution_policy->get_total_bytes_read()) + "\n" +
                             "Total bytes read from NLS: " + std::to_string(total_NLS_read) + "\n" +
                             "Total bytes read from PFS: " + std::to_string(total_PFS_read) + "\n";
   std::cout << end_message << std::endl;
