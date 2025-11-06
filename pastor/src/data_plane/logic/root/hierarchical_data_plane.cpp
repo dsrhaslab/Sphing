@@ -2116,7 +2116,7 @@ void HierarchicalDataPlane::set_policy(std::string policy)
 {
   std::string debug_message = "[HierarchicalDataPlane, " + self_ip + "] Policy: " + policy;
   std::cout << debug_message << std::endl;
-  if (policy == "DistMonarch")
+  /*if (policy == "DistMonarch")
   {
     distribution_policy = new DistMonarchPolicy(
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
@@ -2128,7 +2128,7 @@ void HierarchicalDataPlane::set_policy(std::string policy)
         self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger,
         &storage_hierarchical_matrix, &matrix_index, storage_hierarchy_size,
         control_handler, USE_MERCURY);
-  } else if (policy == "naive_rep") {
+  } else*/ if (policy == "naive_rep") {
     debug_write("Naive Replication started");
     distribution_policy = new NaiveReplication(
       self_ip, workers_ip, &erase_mutex, &files_caching, debug_logger, this,
