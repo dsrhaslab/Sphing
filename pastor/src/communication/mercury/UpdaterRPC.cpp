@@ -38,7 +38,7 @@ UpdaterRPC::~UpdaterRPC() {
 
 void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string &self_ip, FileInfo *fi) {
 
-    _debug_write("Inform_Placement_To_Workers: Start, filename: " + fi->get_name());
+    /*_debug_write("Inform_Placement_To_Workers: Start, filename: " + fi->get_name());*/
     hg_addr_t worker_addr;
     for (std::string worker : workers_ip) {
         std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +

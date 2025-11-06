@@ -103,9 +103,9 @@ void NaiveReplication::mem_prefetcher(std::string worker, char *result,
                   fi->get_name() + " located at worker " + worker);
   }
 
-  if (should_store_file(self_ip, fi)) {
+  /*if (should_store_file(self_ip, fi)) {
     _debug_write("Placing file " + fi->get_name() + " in NLS requested from peer");
-  }
+  }*/
 
   File *file = new File(fi);
   /*char *file = new char[MAX_FILE_SIZE];

@@ -8,7 +8,7 @@ std::string ChooseRandomWorker::choose_worker_for_file(
     std::vector<std::string> &worker_vector
 ) 
 {
-    _debug_write("Choosing Worker");
+    /*_debug_write("Choosing Worker");*/
     return worker_vector.at(std::rand() % worker_vector.size());
 }
 

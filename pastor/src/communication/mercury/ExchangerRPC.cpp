@@ -64,8 +64,8 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     assert(ret == HG_SUCCESS);
     state->bulk_handle = state->in.bulk_handle;
 
-    _debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in.filename + 
-        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);
+    /*_debug_write(self_ip + ": Send_Exchange_Request - Sent Bulk Transfer for file " + state->in.filename + 
+        " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker);*/
 
     ret = HG_Forward(handle, ExchangerRPC::rpc_callback, state, &state->in);
     assert(ret == HG_SUCCESS);
@@ -82,9 +82,9 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     state->Get_Output();
     ssize_t r = state->out.ret;
 
-    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
+    /*_debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
         " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker + 
-        " with output " + std::to_string(state->out.ret));
+        " with output " + std::to_string(state->out.ret));*/
 
     /*printf("Message recv: %s\n", result);*/
 

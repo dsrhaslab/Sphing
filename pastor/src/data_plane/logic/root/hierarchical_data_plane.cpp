@@ -148,9 +148,9 @@ FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
     }
     metadata_container->store_stream(stream, fi);
     
-    debug_write("fopen(" + std::string(path) +
+    /*debug_write("fopen(" + std::string(path) +
                 ") = " + std::to_string((long) stream) +
-                ". PID =  " + std::to_string(getpid()));
+                ". PID =  " + std::to_string(getpid()));*/
 
     return stream;
   }
@@ -381,8 +381,8 @@ int HierarchicalDataPlane::fclose(FILE *stream) {
     return res;
   }
 
-  debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
-              ". PID =  " + std::to_string(getpid()));
+  /*debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
+              ". PID =  " + std::to_string(getpid()));*/
 
   fi->set_offset(0);
 
@@ -543,10 +543,10 @@ size_t HierarchicalDataPlane::fread(char *ptr, size_t size, size_t n, FILE *stre
         ->passthrough_lib_fread(ptr, size, n, stream);
   } else {
     int storage_level = fi->get_storage_level();
-    debug_write("fread(" + std::to_string((long) stream) + " = " + fi->get_name() + ", ..., " +
+    /*debug_write("fread(" + std::to_string((long) stream) + " = " + fi->get_name() + ", ..., " +
                 std::to_string(size) + ", " + std::to_string(n) + ") " + 
                 " From: " + std::to_string(storage_level) +
-                " . PID = " + std::to_string(getpid()));
+                " . PID = " + std::to_string(getpid()));*/
     
     size_t offset = inner_fread(fi, ptr, fi->get_offset(), size, n);
     fi->add_offset(offset);
@@ -748,10 +748,10 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
 
   if (read_status.state == SUCCESS || read_status.state == MISS)
   {
-    debug_message = "Finished reading from level " + std::to_string(storage_level) +
+    /*debug_message = "Finished reading from level " + std::to_string(storage_level) +
                   " file " + fi->get_name() + " with offset: " + std::to_string(offset) +
                   " and returned size " + std::to_string(read_status.return_value);
-    debug_write(debug_message);
+    debug_write(debug_message);*/
 
     auto *f = new File(fi, offset, read_status.return_value);
     if (f->is_full_read()) // Lucena: This is tested twice in the same flow without change
