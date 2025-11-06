@@ -26,6 +26,7 @@ private:
   uint replication_factor = 2;
 
 public:
+  bool does_prefetch = false;
   uint64_t total_bytes_read = 0;
   std::string self_ip;
   std::vector<std::string> workers_ip;

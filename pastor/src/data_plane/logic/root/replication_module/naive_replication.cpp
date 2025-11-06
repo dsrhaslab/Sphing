@@ -87,7 +87,8 @@ ssize_t NaiveReplication::get_data_from_other_workers(FileInfo *fi,
 
   }
 
-  total_bytes_read += r;
+  if (r > 0)
+    total_bytes_read += r;
   return r;
 }
 
