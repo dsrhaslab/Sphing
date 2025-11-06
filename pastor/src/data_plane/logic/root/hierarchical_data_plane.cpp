@@ -90,7 +90,10 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
   std::cout << "self_ip: " << self_ip << std::endl;
 }
 
-HierarchicalDataPlane::~HierarchicalDataPlane() { delete profiling_service; delete control_handler; }
+HierarchicalDataPlane::~HierarchicalDataPlane() { 
+  delete profiling_service; 
+  delete control_handler; 
+}
 
 absl::string_view
 HierarchicalDataPlane::decode_filename(absl::string_view full_path)
@@ -682,26 +685,28 @@ size_t HierarchicalDataPlane::base_fread(FileInfo *fi, char *result,
    **/
 
    bool found;
-   {
-     boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
+   if (distribution_policy->does_prefetch) {
+    {
+      boost::shared_lock<boost::shared_mutex> lock(erase_mutex);
 
-     found = files_caching.find(fi->get_name()) != files_caching.end();
-     if (found && files_caching[fi->get_name()].first > offset)
-     {
-       memcpy(result, files_caching[fi->get_name()].second + offset,
-              requested_size);
-       
-       std::string debug_message = "Found file " + fi->get_name() + 
-         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
-         std::to_string(files_caching[fi->get_name()].first);
-       debug_write(debug_message);
+      found = files_caching.find(fi->get_name()) != files_caching.end();
+      if (found && files_caching[fi->get_name()].first > offset)
+      {
+        memcpy(result, files_caching[fi->get_name()].second + offset,
+                requested_size);
+        
+        std::string debug_message = "Found file " + fi->get_name() + 
+          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " + 
+          std::to_string(files_caching[fi->get_name()].first);
+        debug_write(debug_message);
 
-       return requested_size;
-     } else if (found) {
-       std::string debug_message = "Found but not returned file " + fi->get_name() + 
-         " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
-         std::to_string(files_caching[fi->get_name()].first);  
-     }
+        return requested_size;
+      } else if (found) {
+        std::string debug_message = "Found but not returned file " + fi->get_name() + 
+          " in prefetch map. Offset: " + std::to_string(offset) + "; first: " +       
+          std::to_string(files_caching[fi->get_name()].first);  
+      }
+    }
    }
 
   if (storage_level == storage_hierarchical_matrix[matrix_index].size() - 1)
