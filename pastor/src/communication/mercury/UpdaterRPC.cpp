@@ -84,5 +84,7 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
 
   HG_Free_input(handle, &input);
 
+  HG_Destroy(handle);
+
   return HG_SUCCESS;
 }
