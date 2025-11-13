@@ -79,21 +79,21 @@ MercuryMessaging::MercuryMessaging(std::string self_ip_,
     std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE + self_ip + 
     ":" + std::to_string(PORT), HG_TRUE, debug_logger_);
 
-    for (std::string worker : workers_ip) {
+    /*for (std::string worker : workers_ip) {
       addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
         worker + ":" + std::to_string(PORT);
     
       mercury_engine->address_lookup(addr.c_str(), &merc_addr);
       worker_addr_map.insert({worker, merc_addr});
-    }
+    }*/
 
 }
 
 MercuryMessaging::~MercuryMessaging() {
 
-  for (std::string worker : workers_ip) {
+  /*for (std::string worker : workers_ip) {
     mercury_engine->address_free(worker_addr_map[worker]);
-  }
+  }*/
 
   delete this->updater_rpc;
   delete this->exchanger_rpc;

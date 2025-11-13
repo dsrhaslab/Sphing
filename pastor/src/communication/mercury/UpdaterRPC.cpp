@@ -40,10 +40,10 @@ void UpdaterRPC::run_RPC(std::vector<std::string> &workers_ip, const std::string
 
     /*_debug_write("Inform_Placement_To_Workers: Start, filename: " + fi->get_name());*/
     hg_addr_t worker_addr;
-    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
     for (std::string worker : workers_ip) {
-        
-        hg_addr_t worker_addr = singleton->worker_addr_map[worker];
+        std::string addr = std::string(TRANSFER_PROTOCOL) + "://" +
+                    TRANSFER_DEVICE + worker + ":" + std::to_string(PORT);
+        mercury_engine->address_lookup(addr.c_str(), &worker_addr);
 
         /* create handle to represent this rpc operation */
         hg_handle_t handle;
