@@ -37,11 +37,8 @@ ExchangerRPC::~ExchangerRPC() {
 
 ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &worker, FileInfo *fi, uint32_t offset, uint64_t requested_size, char *result) {
 
-    hg_addr_t worker_addr;
-    std::string addr = std::string(TRANSFER_PROTOCOL) + "://" + TRANSFER_DEVICE +
-                    worker + ":" + std::to_string(PORT);
-    mercury_engine->address_lookup(addr.c_str(), &worker_addr);
-
+    MercuryMessaging *singleton = MercuryMessaging::Get_Instance();
+    hg_addr_t worker_addr = singleton->worker_addr_map[worker];
     /* create handle to represent this rpc operation */
     hg_handle_t handle;
     hg_return_t ret;
@@ -69,8 +66,6 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
 
     ret = HG_Forward(handle, ExchangerRPC::rpc_callback, state, &state->in);
     assert(ret == HG_SUCCESS);
-
-    mercury_engine->address_free(worker_addr);
 
     pthread_mutex_lock(&state->done_mutex);
     while (!state->cond) {

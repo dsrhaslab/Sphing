@@ -7,6 +7,8 @@
 #include "mercury_engine.h"
 #include <mercury.h>
 #include <mutex>
+#include <boost/thread/locks.hpp>
+#include <boost/thread/shared_mutex.hpp>
 
 #define PORT 50051
 #define TRANSFER_PROTOCOL "ofi+verbs"
@@ -15,7 +17,7 @@
 class MercuryMessaging : public Messaging {
 
 private:
-  static std::mutex singleton_mutex_;
+  static boost::shared_mutex singleton_mutex_;
 
 protected:
   MercuryMessaging(std::string self_ip, std::vector<std::string> workers_ip,
@@ -37,6 +39,8 @@ public:
   
   std::mutex updater_mutex;
   std::mutex exchanger_mutex;
+
+  std::map<std::string, hg_addr_t> worker_addr_map;
   
   static MercuryMessaging *singleton;
   MercuryMessaging(MercuryMessaging &other) = delete;
