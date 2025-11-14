@@ -220,18 +220,18 @@ int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
   {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, mode, _64_option);
-    {
+    /*{
       if (_64_option)
       {
         /*debug_write("Stray open64_variadic(" + std::string(pathname) + ") = " +
-                    std::to_string(fd) + ". PID =  " + std::to_string(getpid()));*/
+                    std::to_string(fd) + ". PID =  " + std::to_string(getpid()));
       }
       else
       {
-        /*debug_write("Stray open_variadic(" + std::string(pathname) + ") = " +
-                    std::to_string(fd) + ". PID =  " + std::to_string(getpid()));*/
+        debug_write("Stray open_variadic(" + std::string(pathname) + ") = " +
+                    std::to_string(fd) + ". PID =  " + std::to_string(getpid()));
       }
-    }
+    }*/
     // always assumes that the last level is file system
     return fd;
   }
