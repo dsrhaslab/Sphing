@@ -78,7 +78,7 @@ hg_return_t UpdaterRPC::rpc_call(hg_handle_t handle) {
   const std::string file(input.filename);
   const std::string worker(input.worker);
 
-  _debug_write("Triggered Updater Handler. filename: " + file + "; worker: " + worker);
+  //_debug_write("Triggered Updater Handler. filename: " + file + "; worker: " + worker);
 
   singleton->policy->update(worker, file);
 
