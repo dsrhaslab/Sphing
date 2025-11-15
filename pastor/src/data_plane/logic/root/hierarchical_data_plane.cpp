@@ -120,8 +120,8 @@ FILE* HierarchicalDataPlane::fopen(const char *path, const char *mode) {
     FILE *stream = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_fopen(path, mode);
     
-    /*debug_write("Stray fopen(" + std::string(path) + ", " + std::string(mode) + ") = " +
-                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));*/
+    debug_write("Stray fopen(" + std::string(path) + ", " + std::string(mode) + ") = " +
+                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));
     
     // always assumes that the last level is file system
     return stream;
@@ -166,8 +166,8 @@ FILE *HierarchicalDataPlane::fdopen(int fd, const char *mode) {
     FILE *stream = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_fdopen(fd, mode);
     
-    /*debug_write("Stray fdopen(" + std::to_string(fd) + ", " + std::string(mode) + ") = " +
-                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));*/
+    debug_write("Stray fdopen(" + std::to_string(fd) + ", " + std::string(mode) + ") = " +
+                std::to_string((long) stream) + ". PID =  " + std::to_string(getpid()));
     
     // always assumes that the last level is file system
     return stream;
@@ -220,10 +220,10 @@ int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
   {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, mode, _64_option);
-    /*{
+    {
       if (_64_option)
       {
-        /*debug_write("Stray open64_variadic(" + std::string(pathname) + ") = " +
+        debug_write("Stray open64_variadic(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID =  " + std::to_string(getpid()));
       }
       else
@@ -231,7 +231,7 @@ int HierarchicalDataPlane::open(const char *pathname, int flags, mode_t mode,
         debug_write("Stray open_variadic(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID =  " + std::to_string(getpid()));
       }
-    }*/
+    }
     // always assumes that the last level is file system
     return fd;
   }
@@ -290,7 +290,7 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
   {
     int fd = get_fs_driver(storage_hierarchy_size - 1)
                  ->passthrough_lib_open(pathname, flags, _64_option);
-    /*{
+    {
       if (_64_option)
       {
         debug_write("Stray open64(" + std::string(pathname) + ") = " +
@@ -298,10 +298,10 @@ int HierarchicalDataPlane::open(const char *pathname, int flags,
       }
       else
       {
-        /*debug_write("Stray open(" + std::string(pathname) + ") = " +
+        debug_write("Stray open(" + std::string(pathname) + ") = " +
                     std::to_string(fd) + ". PID =  " + std::to_string(getpid()));
       }
-    }*/
+    }
     // always assumes that the last level is file system
     return fd;
   }
@@ -376,13 +376,13 @@ int HierarchicalDataPlane::fclose(FILE *stream) {
     int res = get_fs_driver(storage_hierarchy_size - 1)
                   ->passthrough_lib_fclose(stream);
 
-    /*debug_write("Stray fclose(" + std::to_string((long) stream) + ") = " +
-                std::to_string(res) + ". PID =  " + std::to_string(getpid()));*/
+    debug_write("Stray fclose(" + std::to_string((long) stream) + ") = " +
+                std::to_string(res) + ". PID =  " + std::to_string(getpid()));
     return res;
   }
 
-  /*debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
-              ". PID =  " + std::to_string(getpid()));*/
+  debug_write("fclose(" + std::to_string((long) stream) + " = " + fi->get_name() + ") = " + std::to_string(0) +
+              ". PID =  " + std::to_string(getpid()));
 
   fi->set_offset(0);
 
@@ -439,8 +439,8 @@ int HierarchicalDataPlane::close(int fildes)
     int res = get_fs_driver(storage_hierarchy_size - 1)
                   ->passthrough_lib_close(fildes);
 
-    /*debug_write("Stray close(" + std::to_string(fildes) + ") = " +
-                std::to_string(res) + ". PID =  " + std::to_string(getpid()));*/
+    debug_write("Stray close(" + std::to_string(fildes) + ") = " +
+                std::to_string(res) + ". PID =  " + std::to_string(getpid()));
     return res;
   }
 
@@ -514,18 +514,18 @@ ssize_t HierarchicalDataPlane::read(int fildes, char *result, size_t nbyte)
   auto *fi = metadata_container->get_metadata_from_fildes(fildes);
   if (!fi)
   {
-    /*debug_write("Stray read(" + std::to_string(fildes) + ", ..., " +
+    debug_write("Stray read(" + std::to_string(fildes) + ", ..., " +
                 std::to_string(nbyte) + ") " + 
-                " From Lustre . PID = " + std::to_string(getpid()));*/
+                " From Lustre . PID = " + std::to_string(getpid()));
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_read(fildes, result, nbyte);
   } else {
     int storage_level = fi->get_storage_level();
-    /*debug_write("read(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
+    debug_write("read(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
                 std::to_string(nbyte) + ") " +
                 " From: " + std::to_string(storage_level) +
                 " . PID = " + std::to_string(getpid()));
-    */
+    
     uint64_t offset = inner_read(fi, result, fi->get_offset(), nbyte, false);
     fi->add_offset(offset);
     return offset;
@@ -536,17 +536,17 @@ size_t HierarchicalDataPlane::fread(char *ptr, size_t size, size_t n, FILE *stre
   auto *fi = metadata_container->get_metadata_from_stream(stream);
   if (!fi)
   {
-    /*debug_write("Stray fread(" + std::to_string((long) stream) + ", ..., " +
+    debug_write("Stray fread(" + std::to_string((long) stream) + ", ..., " +
                 std::to_string(size) + ", " + std::to_string(n) + ") " + 
-                " From Lustre . PID = " + std::to_string(getpid()));*/
+                " From Lustre . PID = " + std::to_string(getpid()));
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_fread(ptr, size, n, stream);
   } else {
     int storage_level = fi->get_storage_level();
-    /*debug_write("fread(" + std::to_string((long) stream) + " = " + fi->get_name() + ", ..., " +
+    debug_write("fread(" + std::to_string((long) stream) + " = " + fi->get_name() + ", ..., " +
                 std::to_string(size) + ", " + std::to_string(n) + ") " + 
                 " From: " + std::to_string(storage_level) +
-                " . PID = " + std::to_string(getpid()));*/
+                " . PID = " + std::to_string(getpid()));
     
     size_t offset = inner_fread(fi, ptr, fi->get_offset(), size, n);
     fi->add_offset(offset);
@@ -567,15 +567,15 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
     {
       if (_64_option)
       {
-        /*debug_write("Stray pread64(" + std::to_string(fildes) + ", ..., " +
+        debug_write("Stray pread64(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
-                    ")" + " From Lustre . PID = " + std::to_string(getpid()));*/
+                    ")" + " From Lustre . PID = " + std::to_string(getpid()));
       }
       else
       {
-        /*debug_write("Stray pread(" + std::to_string(fildes) + ", ..., " +
+        debug_write("Stray pread(" + std::to_string(fildes) + ", ..., " +
                     std::to_string(nbyte) + ", " + std::to_string(offset) +
-                    ")" + " From Lustre . PID = " + std::to_string(getpid()));*/
+                    ")" + " From Lustre . PID = " + std::to_string(getpid()));
       }
     }
     return get_fs_driver(storage_hierarchy_size - 1)
@@ -585,17 +585,17 @@ ssize_t HierarchicalDataPlane::pread(int fildes, char *result, size_t nbyte,
     int storage_level = fi->get_storage_level();
     if (_64_option)
     {
-      /*debug_write("pread64(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
+      debug_write("pread64(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
                   std::to_string(nbyte) + ", " + std::to_string(offset) + ")" +
                   " From: " + std::to_string(storage_level) +
-                  " . PID = " + std::to_string(getpid()));*/
+                  " . PID = " + std::to_string(getpid()));
     }
     else
     {
-      /*debug_write("pread(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
+      debug_write("pread(" + std::to_string(fildes) + " = " + fi->get_name() + ", ..., " +
                   std::to_string(nbyte) + ", " + std::to_string(offset) + ")" +
                   " From: " + std::to_string(storage_level) +
-                  " . PID = " + std::to_string(getpid()));*/
+                  " . PID = " + std::to_string(getpid()));
     }
   }
   return inner_read(fi, result, offset, nbyte, _64_option);
@@ -1346,11 +1346,11 @@ void *HierarchicalDataPlane::mmap(void *addr, size_t length, int prot,
       std::ostringstream address;
       address << addr;
       std::string addr_name = address.str();
-      /*debug_write("Stray mmap(" + addr_name + ", " + std::to_string(length) +
+      debug_write("Stray mmap(" + addr_name + ", " + std::to_string(length) +
                   ", " + std::to_string(prot) + ", " +
                   std::to_string(flags) + ", " + std::to_string(fd) + ", " +
                   std::to_string(offset) +
-                  "). PID =  " + std::to_string(getpid()));*/
+                  "). PID =  " + std::to_string(getpid()));
     }
     return get_fs_driver(storage_hierarchy_size - 1)
         ->passthrough_lib_mmap(addr, length, prot, flags, fd, offset);
