@@ -177,10 +177,10 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     _debug_write("Got response");
 
-    pthread_mutex_lock(&state->done_mutex);
+    pthread_mutex_lock(&exchanger_state->done_mutex);
     exchanger_state->cond = true;
     pthread_cond_signal(&exchanger_state->done_cond);
-    pthread_mutex_unlock(&state->done_mutex);
+    pthread_mutex_unlock(&exchanger_state->done_mutex);
 
     return HG_SUCCESS;
 }
