@@ -82,9 +82,9 @@ ssize_t ExchangerRPC::run_RPC(const std::string &self_ip, const std::string &wor
     state->Get_Output();
     ssize_t r = state->out.ret;
 
-    /*_debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
+    _debug_write(self_ip + ": Send_Exchange_Request - FINISHED Bulk Transfer for file " + state->in.filename + 
         " at offset " + std::to_string(state->in.offset) + " of size " + std::to_string(state->in.requested_size) + " to worker " + worker + 
-        " with output " + std::to_string(state->out.ret));*/
+        " with output " + std::to_string(state->out.ret));
 
     /*printf("Message recv: %s\n", result);*/
 
@@ -191,7 +191,7 @@ hg_return_t ExchangerRPC::rpc_bt_callback(const struct hg_cb_info* info) {
     hg_return_t ret;
 
     ExchangerState *state = (ExchangerState *)info->arg;
-    //_debug_write("Finished Sending File with ret " + std::to_string(state->out.ret));
+    _debug_write("Finished Sending File with ret " + std::to_string(state->out.ret));
 
     ret = HG_Respond(state->handle, NULL, NULL, &state->out);
     assert(ret == HG_SUCCESS);
