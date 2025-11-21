@@ -175,7 +175,7 @@ hg_return_t ExchangerRPC::rpc_callback(const struct hg_cb_info* info) {
 
     ExchangerState* exchanger_state = (ExchangerState*)info->arg;
 
-    //_debug_write("Got response");
+    _debug_write("Got response");
 
     exchanger_state->cond = true;
     pthread_cond_signal(&exchanger_state->done_cond);
