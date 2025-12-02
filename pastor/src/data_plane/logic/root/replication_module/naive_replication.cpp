@@ -12,7 +12,7 @@
 #endif
 
 uint64_t NaiveReplication::get_total_bytes_read() {
-  return total_bytes_read;
+  return total_bytes_read.exchange(0);
 }
 
 void NaiveReplication::update(std::string worker, std::string file) {

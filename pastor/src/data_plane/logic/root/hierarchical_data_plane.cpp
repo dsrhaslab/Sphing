@@ -91,12 +91,25 @@ HierarchicalDataPlane::HierarchicalDataPlane(int id, int ws, int nw,
 }
 
 HierarchicalDataPlane::~HierarchicalDataPlane() { 
-  std::string end_message = "Total bytes read from other peers: " + std::to_string(distribution_policy->get_total_bytes_read()) + "\n" +
-                            "Total bytes read from NLS: " + std::to_string(total_NLS_read) + "\n" +
-                            "Total bytes read from PFS: " + std::to_string(total_PFS_read) + "\n";
+  std::string end_message = "Ending message: Total bytes read from other peers: " + std::to_string(distribution_policy->get_total_bytes_read()) + "\n" +
+                            "Total bytes read from NLS: " + std::to_string(total_NLS_read.exchange(0)) + "\n" +
+                            "Total bytes read from PFS: " + std::to_string(total_PFS_read.exchange(0)) + "\n";
   std::cout << end_message << std::endl;
   delete profiling_service; 
-  delete control_handler; 
+  delete control_handler;
+}
+
+void HierarchicalDataPlane::byte_timeout_log() {
+
+  while (true) {
+    std::this_thread::sleep_for(timeout);
+    std::string end_message = "[" + std::to_string(logged_times) + "] " +
+                              "Total bytes read from other peers: " + std::to_string(distribution_policy->get_total_bytes_read()) + "\n" +
+                              "Total bytes read from NLS: " + std::to_string(total_NLS_read.exchange(0)) + "\n" +
+                              "Total bytes read from PFS: " + std::to_string(total_PFS_read.exchange(0)) + "\n";
+    logged_times += 1;
+    std::cout << end_message << std::endl;
+  }
 }
 
 absl::string_view
@@ -1869,6 +1882,9 @@ void HierarchicalDataPlane::metadata_init()
   auto exchanger = std::thread(&Messaging::exchanger, messaging, workers_ip,
                                self_ip, distribution_policy);
   exchanger.detach();
+
+  auto byte_timeout_log = std::thread(&HierarchicalDataPlane::byte_timeout_log, this);
+  byte_timeout_log.detach();
 
   debug_write("Metadata container initialized!");
 

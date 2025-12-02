@@ -34,8 +34,11 @@ class HierarchicalDataPlaneBuilder;
 class ControlHandler;
 
 class HierarchicalDataPlane : public DataPlane {
-  uint64_t total_NLS_read = 0;
-  uint64_t total_PFS_read = 0;
+  std::atomic_uint64_t total_NLS_read = 0;
+  std::atomic_uint64_t total_PFS_read = 0;
+  std::chrono::duration<int> timeout  = std::chrono::duration<int>(60);
+  uint64_t             logged_times   = 0;
+
   int neighbours_index;
   int storage_sync_timeout;
   // int matrix_index;
@@ -102,6 +105,7 @@ public:
 private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,
                                  int number_of_workers, int hierarchy_size);
+  void HierarchicalDataPlane::byte_timeout_log();
   int get_storage_hierarchical_matrix_index(int rank, int worker_id);
   Status<size_t> base_fread_from_storage(FileInfo *fi, char *result,
                                          uint64_t offset, size_t size, size_t n, int level);

@@ -27,7 +27,7 @@ private:
 
 public:
   bool does_prefetch = false;
-  uint64_t total_bytes_read = 0;
+  std::atomic_uint64_t total_bytes_read = 0;
   std::string self_ip;
   std::vector<std::string> workers_ip;
   boost::shared_mutex *erase_mutex;
