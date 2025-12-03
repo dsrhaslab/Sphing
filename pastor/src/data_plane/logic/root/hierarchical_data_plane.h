@@ -105,7 +105,7 @@ public:
 private:
   explicit HierarchicalDataPlane(int instance_id, int world_size,
                                  int number_of_workers, int hierarchy_size);
-  void HierarchicalDataPlane::byte_timeout_log();
+  void byte_timeout_log();
   int get_storage_hierarchical_matrix_index(int rank, int worker_id);
   Status<size_t> base_fread_from_storage(FileInfo *fi, char *result,
                                          uint64_t offset, size_t size, size_t n, int level);
