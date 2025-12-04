@@ -21,6 +21,8 @@
 #include "hierarchical_data_plane.h"
 #include "hierarchical_data_plane_builder.h"
 
+using namespace std::chrono_literals;
+
 #define MAX_MEM_COPY 1024 * 1024 * 8 // 1MB
 
 #define USE_HVAC 0
@@ -102,7 +104,7 @@ HierarchicalDataPlane::~HierarchicalDataPlane() {
 void HierarchicalDataPlane::byte_timeout_log() {
 
   while (true) {
-    std::this_thread::sleep_for(timeout);
+    std::this_thread::sleep_for(60s);
     std::string end_message = "[" + std::to_string(logged_times) + "] " +
                               "Total bytes read from other peers: " + std::to_string(distribution_policy->get_total_bytes_read()) + "\n" +
                               "Total bytes read from NLS: " + std::to_string(total_NLS_read.exchange(0)) + "\n" +

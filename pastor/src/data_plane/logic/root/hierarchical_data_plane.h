@@ -36,7 +36,6 @@ class ControlHandler;
 class HierarchicalDataPlane : public DataPlane {
   std::atomic_uint64_t total_NLS_read = 0;
   std::atomic_uint64_t total_PFS_read = 0;
-  std::chrono::duration<int> timeout  = std::chrono::duration<int>(60);
   uint64_t             logged_times   = 0;
 
   int neighbours_index;
